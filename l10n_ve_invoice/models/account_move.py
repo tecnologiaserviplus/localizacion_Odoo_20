@@ -114,8 +114,12 @@ class AccountMove(models.Model):
             self.invoice_date = fields.Date.today()
 
     def action_post(self):
-        
+        if self.env.context.get('install_mode') or self.env.context.get('module'):
+            return super().action_post()
+            
         for record in self:
+            if record.company_id.account_fiscal_country_id.code != 'VE':
+                continue
             if record.move_type in ("out_invoice", "in_invoice", "out_refund", "in_refund"):
                 for line in record.invoice_line_ids:
                     if line.display_type in ("line_section", "line_note"):

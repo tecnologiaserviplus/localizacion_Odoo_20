@@ -107,7 +107,7 @@ class TestAccountMoveApiCalls(TransactionCase):
                 [("type", "=", "bank"), ("currency_id", "=", self.currency_usd.id)],
                 limit=1,
             )
-            or Journal.create(
+            or Journal.with_context(chart_template_load=True).create(
                 {
                     "name": "Banco USD",
                     "code": "BNKUS",
