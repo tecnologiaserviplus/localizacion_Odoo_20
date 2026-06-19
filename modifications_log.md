@@ -122,3 +122,13 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Problema:** Odoo.sh falló críticamente abortando la instalación con el error `FileNotFoundError: [Errno 2] No such file or directory: '/home/odoo/src/user/l10n_binaural/data/res_currency_data.xml'`. El módulo `l10n_binaural` estaba declarando en su `__manifest__.py` una lista de archivos CSV y XML dentro de una carpeta `data/` que no existe en el módulo (la carpeta está vacía). Esto provocaba que toda la transacción de base de datos de Postgres abortara, causando luego errores en cascada (`InFailedSqlTransaction`).
 
 **Solución:** Se vació la lista `"data": []` en el archivo `l10n_binaural/__manifest__.py` para coincidir con la versión original de Odoo 17, eliminando las referencias a los archivos inexistentes.
+
+## 2026-06-19 - Corrección de validaciones de impuestos y productos en datos demo (`l10n_ve_accountant`)
+
+**Problema 1 (DatatypeMismatch):** Ocurría un error `column "tax_id" is of type integer but expression is of type boolean` al intentar crear productos de demostración. La causa era el método `_enforce_single_tax` en `product_template.py` que intentaba asignar impuestos obligatorios. Si la compañía no tenía impuestos configurados, el impuesto se evaluaba como vacío (`False`), forzando una inserción SQL inválida de `False` en lugar de un ID numérico de impuesto.
+
+**Solución 1:** Se modificó el método `_enforce_single_tax` de `l10n_ve_accountant/models/product_template.py` para verificar explícitamente que los objetos `sale_tax` y `purchase_tax` contengan un registro válido antes de intentar añadir su ID a la lista de impuestos del producto. También se agregó `getattr` para evitar problemas con `root_id`.
+
+**Problema 2 (ValidationError):** Ocurría un error `All added lines must indicate the product` al instalar los datos contables demo de Odoo. El módulo `l10n_ve_accountant` introduce una restricción rígida en las líneas de facturas obligando a tener un producto. Los datos de prueba estándar (facturas por descuentos, redondeos, etc.) a veces no tienen producto asociado.
+
+**Solución 2:** Se modificó la restricción `_check_product_id` en `l10n_ve_accountant/models/account_move.py` para evadirse si la carga se está ejecutando en modo de instalación (`install_mode`, `install_demo` o `module`), lo que permite que la data de prueba suba sin ser rechazada por la restricción de localización.

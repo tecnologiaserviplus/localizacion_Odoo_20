@@ -1197,6 +1197,8 @@ class AccountMove(models.Model):
 
     @api.constrains("invoice_line_ids")
     def _check_product_id(self):
+        if self.env.context.get('install_mode') or self.env.context.get('install_demo') or self.env.context.get('module'):
+            return
         for moves in self:
             if moves.move_type == "entry":
                 continue
