@@ -41,3 +41,14 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 +    "installable": False,
  }
 ```
+```
+
+## 2026-06-19 - Creación de archivos `__init__.py` faltantes en `account_fiscal_year_closing`
+
+**Problema:** Odoo arrojó el error `ValueError: External ID not found in the system: account_fiscal_year_closing.model_account_fiscalyear_closing`. Esto ocurría porque el módulo `account_fiscal_year_closing` no tenía archivos `__init__.py` en su raíz ni en su carpeta `models`, lo que impedía que Odoo cargara los modelos de Python antes de intentar instalar las reglas de seguridad y las vistas.
+
+**Solución:** Se crearon los archivos `__init__.py` necesarios para que el intérprete de Python y Odoo reconozcan la carpeta como un paquete y registren los modelos correctamente.
+
+**Nuevos archivos creados:**
+- `custom_addons/account_fiscal_year_closing/__init__.py` (con `from . import models`)
+- `custom_addons/account_fiscal_year_closing/models/__init__.py` (con `from . import account_fiscalyear_closing` y `from . import account_fiscalyear_closing_template`)
