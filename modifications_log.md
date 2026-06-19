@@ -215,3 +215,15 @@ Esto ocurre porque en Odoo 19 el tipo de cuenta `equity_unallocated` (Resultados
 
 **SoluciÃ³n:**
 - Se reemplazaron todas las ocurrencias de `"equity_unallocated"` por `"equity"` en la columna `account_type` dentro de los archivos CSV de configuraciÃ³n (`account.account-ve_binaural.csv`).
+
+## 2026-06-19 - Error de Carga JS en Vistas (Widget iot-mf-button)
+
+**Problema:** Al intentar registrar facturas (o abrir cualquier vista donde estuviera el botón de impresión fiscal), la interfaz de usuario de Odoo explotaba mostrando un modal rojo: \KeyNotFoundError: Cannot find key "iot-mf-button" in the "view_widgets" registry\.
+Esto significa que la vista XML pedía inyectar un widget llamado \iot-mf-button\, pero el motor de JavaScript (OWL) nunca lo encontró. Analizando \iot_fiscal_machine.js\ descubrimos por qué: el archivo tenía una importación obsoleta de \IoTConnectionErrorDialog\ (que Odoo eliminó en la v19) y un import roto de \DeviceController\ (ahora vive en \@iot_base/device_controller\). Al intentar cargar estas dependencias fantasmas, el navegador abortaba la lectura del script silenciosamente y el componente nunca se registraba en OWL.
+
+**Solución:**
+- En \l10n_ve_iot_mf/static/src/js/iot_fiscal_machine.js\:
+  - Se corrigió el import de \DeviceController\ apuntando al alias correcto de Odoo 19: \@iot_base/device_controller\.
+  - Se eliminó la importación de \IoTConnectionErrorDialog\.
+  - Se reemplazaron las llamadas \	his.dialog.add(IoTConnectionErrorDialog)\ por notificaciones estándar de advertencia (\	his.notification.add\).
+  - Se corrigió el uso de la función indefinida \onIoTError()\ dentro de la estructura \catch\, la cual también hubiera causado bloqueos en tiempo de ejecución.

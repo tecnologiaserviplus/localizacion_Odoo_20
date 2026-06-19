@@ -2,11 +2,10 @@
 
 import { Widget } from "@web/views/widgets/widget";
 import { registry } from "@web/core/registry";
-import { DeviceController } from "@iot/device_controller";
+import { DeviceController } from "@iot_base/device_controller";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onWillStart } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
-import { IoTConnectionErrorDialog } from '@iot/iot_connection_error_dialog';
 
 const PRINT_ACTIONS = Object.freeze({
   OUT_INVOICE: "print_out_invoice",
@@ -70,7 +69,7 @@ export class IoTFiscalMachineComponent extends Component {
 
   }
   showFailedConnection() {
-    this.dialog.add(IoTConnectionErrorDialog, { href: url });
+    this.notification.add(_t("Connection to printer failed"), { type: "danger" });
   }
   get iotDevice() {
     return this.device
@@ -437,7 +436,10 @@ export class IoTFiscalMachineComponent extends Component {
       }
 
     }catch(error){
-      onIoTError(error.data.message, this.notification)
+      this.notification.add(error.data ? error.data.message : error.message, {
+        title: _t("Connection to printer failed"),
+        type: "danger",
+      });
     }
   }
 
@@ -470,7 +472,7 @@ export class IoTFiscalMachineComponent extends Component {
   }
 
   doWarnFail(url) {
-    this.dialog.add(IoTConnectionErrorDialog, { href: url });
+    this.notification.add(_t("Connection to printer failed"), { type: "danger" });
   }
 }
 
