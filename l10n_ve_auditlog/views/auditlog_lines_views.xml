@@ -5,9 +5,8 @@
     <field name="arch" type="xml">
       <list string="Audit logs lines">
         <field name="model" />
-        <field name="field" />
+        <field name="field_id" />
         <field name="author_id" />
-        <field name="field_type" />
         <field name="new_value_char" />
         <field name="old_value_char" />
         <field name="new_value_datetime" />
@@ -18,19 +17,17 @@
         <field name="old_value_integer" />
         <field name="new_value_text" />
         <field name="old_value_text" />
-        <field name="new_value_monetary" />
-        <field name="old_value_monetary" />
       </list>
     </field>
   </record>
 
   <record id="l10n_ve_auditlog_lines_search" model="ir.ui.view">
     <field name="name">l10n_ve.mail.tracking.value.audits.search</field>
-    <field name="model">mail.message</field>
+    <field name="model">mail.tracking.value</field>
     <field name="arch" type="xml">
       <search string="Audit logs Search">
         <filter name="model" domain="[]" context="{'group_by': 'model'}" />
-        <filter name="date" domain="[]" context="{'group_by': 'date:day'}" />
+        <filter name="date" domain="[]" context="{'group_by': 'create_date:day'}" />
         <filter name="author" domain="[]" context="{'group_by': 'author_id'}" />
       </search>
     </field>

@@ -159,6 +159,15 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 
 ## 2026-06-19 - Renombrado de archivos CSV de plantillas en `l10n_ve_binaural`
 
-**Problema:** Tras corregir el mapeo de cuentas, el sistema seguía fallando indicando que la cuenta `111305` no existía (`ValueError: External ID not found in the system: account.1_account_activa_account_111305`). El problema era que Odoo nunca estaba cargando los archivos CSV de la localización. Al declarar la plantilla con `@template('ve_binaural')`, Odoo asume que los archivos CSV se llamarán o bien genéricamente `account.account.csv` o con el sufijo de la plantilla `account.account-ve_binaural.csv`. Los archivos estaban nombrados con el sufijo `-ve` (`account.account-ve.csv`), lo que ocasionaba que Odoo los ignorara por completo durante la instalación.
+**Problema:** Tras corregir el mapeo de cuentas, el sistema seguía fallando indicando que la cuenta `111305` no existía (`ValueError: External ID not found in the system: account.1_account_activa_account_111305`). El problema era que Odoo nunca estaba cargando los archivos CSV de la localización. Al declarar la plantilla con `@template('ve_binaural')`, Odoo asume estrictamente que los archivos CSV llevarán el sufijo de dicha plantilla (ej. `account.account-ve_binaural.csv`). Los archivos estaban nombrados con el sufijo `-ve` (`account.account-ve.csv`), lo que ocasionaba que Odoo no encontrara el archivo esperado y abortara silenciosamente la carga de la data.
 
-**Solución:** Se renombraron los archivos en el directorio `l10n_ve_binaural/data/template/` eliminando el sufijo `-ve` (quedando como `account.account.csv`, `account.tax.csv` y `account.tax.group.csv`). De esta forma Odoo los autodetecta y carga las cuentas en base de datos.
+**Solución:** Se renombraron los archivos en el directorio `l10n_ve_binaural/data/template/` cambiándoles el sufijo de `-ve` a `-ve_binaural` (quedando como `account.account-ve_binaural.csv`, `account.tax-ve_binaural.csv` y `account.tax.group-ve_binaural.csv`). De esta forma, Odoo los detecta como parte de la plantilla `ve_binaural` y carga las cuentas correctamente en la base de datos.
+
+## 2026-06-19 - Corrección de vistas del módulo `l10n_ve_auditlog` para Odoo 19
+
+**Problema:** Odoo.sh fallaba al compilar el módulo `l10n_ve_auditlog` con el error `odoo.tools.convert.ParseError: while parsing /home/odoo/src/user/l10n_ve_auditlog/views/auditlog_lines_views.xml:2 Error while validating view near: ... Field "field" does not exist in model "mail.tracking.value"`. Este problema ocurre porque el modelo `mail.tracking.value` ha cambiado sustancialmente en las versiones recientes de Odoo. Campos como `field`, `field_type`, `new_value_monetary` y `old_value_monetary` ya no existen. Además, la vista de búsqueda estaba apuntando al modelo incorrecto (`mail.message` en lugar de `mail.tracking.value`) y agrupando por un campo `date` inexistente.
+
+**Solución:** Se modificó el archivo `l10n_ve_auditlog/views/auditlog_lines_views.xml` realizando las siguientes acciones:
+- Se reemplazó `<field name="field" />` por `<field name="field_id" />`.
+- Se eliminaron los campos obsoletos (`field_type`, `new_value_monetary`, `old_value_monetary`).
+- En la vista de búsqueda, se corrigió el modelo para que sea `mail.tracking.value` y se cambió la agrupación de `date` por `create_date`, que es el campo estándar de Odoo para la fecha de creación de los registros.

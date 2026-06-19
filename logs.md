@@ -1,7 +1,9 @@
+Odoo Server Error
+
 RPC_ERROR
 Odoo Server Error
 
-Occured on tecnologiaserviplus-test-19-main-33792689.dev.odoo.com on model res.config.settings on 2026-06-19 18:08:06 GMT
+Occured on tecnologiaserviplus-test-19-main-33793017.dev.odoo.com on model res.config.settings on 2026-06-19 18:18:32 GMT
 
 Traceback (most recent call last):
   File "/home/odoo/src/odoo/odoo/http.py", line 2302, in _serve_db
@@ -69,10 +71,10 @@ Traceback (most recent call last):
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/addons/base/models/ir_model.py", line 2283, in _xmlid_lookup
     raise ValueError('External ID not found in the system: %s' % xmlid)
-ValueError: External ID not found in the system: account.1_account_activa_account_111305
+ValueError: External ID not found in the system: account.3_account_activa_account_111305
 
 The above server error caused the following client error:
 RPC_ERROR: Odoo Server Error
     RPC_ERROR
-        at makeErrorFromResponse (https://tecnologiaserviplus-test-19-main-33792689.dev.odoo.com/web/assets/2817c94/web.assets_web.min.js:3200:165)
-        at XMLHttpRequest.<anonymous> (https://tecnologiaserviplus-test-19-main-33792689.dev.odoo.com/web/assets/2817c94/web.assets_web.min.js:3207:13)
+        at makeErrorFromResponse (https://tecnologiaserviplus-test-19-main-33793017.dev.odoo.com/web/assets/9acfda2/web.assets_web.min.js:3200:165)
+        at XMLHttpRequest.<anonymous> (https://tecnologiaserviplus-test-19-main-33793017.dev.odoo.com/web/assets/9acfda2/web.assets_web.min.js:3207:13)
