@@ -177,4 +177,15 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 
 **Solución:** 
 - En `l10n_ve_auditlog/views/auditlogs_views.xml`, se reemplazó la etiqueta obsoleta `<tree>` por `<list>`, la cual es el estándar requerido en Odoo 19 para vistas de lista.
-- En `l10n_ve_binaural/demo/demo_company.xml`, se corrigió la llamada a la función `try_loading` para que apunte correctamente a la plantilla `<value>ve_binaural</value>` en lugar de `ve`.
+
+## 2026-06-19 - Resolución de cascada de errores (Odoo.sh Demo y Tests)
+
+**Problema:** Una secuencia de errores en los logs reveló los siguientes problemas:
+1. (18:34:20) **Demo Data Crash:** Al intentar instalar el módulo de Contabilidad y cargar la data demo, el proceso abortaba con `odoo.exceptions.UserError: The URL is not configured in the company settings`. Este provocaba una reacción en cadena de errores de llave foránea (`product_taxes_rel`, etc.) porque la transacción se cancelaba. El causante era que el módulo `l10n_ve_invoice_digital` sobrescribía la función estándar `get_base_url()` de `mail.thread`, rompiendo cualquier proceso de Odoo que intentara enviar mensajes/actividades si la URL de TFHKA no estaba configurada.
+2. (18:34:00) **XPath Inválido en POS:** `l10n_ve_pos_mf/views/pos_config.xml` fallaba con `Element '<xpath expr="//div...">' cannot be located` debido a que la vista de Odoo 19 de POS IoT cambió su estructura de clases HTML.
+3. (18:33:59) **Tests Fallidos:** El test `test_04_generate_document_digital_success` fallaba indicando `Invalid field account.account.company_id`. En Odoo 18/19 las cuentas usan `company_ids` (multi-compañía) en vez de `company_id`.
+
+**Solución:** 
+- En `l10n_ve_invoice_digital/models/account_move.py`, se renombró el método a `_get_tfhka_base_url()` y se actualizó su llamado, evitando así interceptar los métodos core de Odoo.
+- En `l10n_ve_pos_mf/views/pos_config.xml`, se reescribieron los XPath para que apunten a los elementos por su nombre/for (`<label for="iface_printer_id">`) en vez de usar indexación frágil de clases `[1]/div[2]`.
+- En `l10n_ve_invoice_digital/tests/test_account_move.py`, se actualizó la búsqueda y creación del helper `acc()` para utilizar el campo relacional `company_ids`.
