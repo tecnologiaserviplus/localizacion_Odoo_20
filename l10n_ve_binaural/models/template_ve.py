@@ -10,10 +10,10 @@ class AccountChartTemplate(models.AbstractModel):
     def _get_ve_binaural_template_data(self):
         return {
             "code_digits": "7",
-            "property_account_receivable_id": "account_activa_account_1122001",
-            "property_account_payable_id": "account_activa_account_2122001",
-            "property_account_expense_categ_id": "account_activa_account_7151001",
-            "property_account_income_categ_id": "account_activa_account_5111001",
+            "property_account_receivable_id": "account_activa_account_111305",
+            "property_account_payable_id": "account_activa_account_211010",
+            "property_account_expense_categ_id": "account_activa_account_6160",
+            "property_account_income_categ_id": "account_activa_account_4105",
             "name": _("Venezuela - Binaural"),
         }
 
@@ -25,9 +25,9 @@ class AccountChartTemplate(models.AbstractModel):
                 "bank_account_code_prefix": "1113",
                 "cash_account_code_prefix": "1111",
                 "transfer_account_code_prefix": "1129003",
-                "account_default_pos_receivable_account_id": "account_activa_account_1122003",
-                "income_currency_exchange_account_id": "account_activa_account_9212003",
-                "expense_currency_exchange_account_id": "account_activa_account_9113006",
+                "account_default_pos_receivable_account_id": "account_activa_account_111305",
+                "income_currency_exchange_account_id": "account_activa_account_71050102",
+                "expense_currency_exchange_account_id": "account_activa_account_72050102",
                 "account_sale_tax_id": "tax1sale",
                 "account_purchase_tax_id": "tax1purchase",
             },

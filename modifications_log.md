@@ -150,3 +150,9 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Problema:** La base de datos abortó la actualización del esquema con `odoo.schema: column "default_advance_customer_account_id" of relation "res_partner" contains null values`. El modelo `res.partner` definía estos campos como `required=True` dependientes de la compañía, lo cual rompe la tabla de partners existente (que contiene campos nulos para estos nuevos atributos) durante las actualizaciones de Odoo.
 
 **Solución:** Se cambiaron los atributos de `required=True` a `required=False` en el modelo de `res_partner.py` dentro de `l10n_ve_igtf`.
+
+## 2026-06-19 - Corrección de mapeo de cuentas contables en la localización Binaural
+
+**Problema:** Al intentar instalar el plan de cuentas de la localización desde la configuración, el sistema fallaba con `ValueError: External ID not found in the system: account.1_account_activa_account_1122001`. El archivo `template_ve.py` del módulo `l10n_ve_binaural` contenía mapeos hardcodeados de cuentas "por cobrar", "por pagar", "ingresos" y "egresos" que apuntaban a IDs (`1122001`, `2122001`, etc.) que no existían dentro de la data maestra cargada en su archivo `account.account-ve.csv`.
+
+**Solución:** Se modificó `l10n_ve_binaural/models/template_ve.py` y se actualizaron las referencias por defecto (`property_account_receivable_id`, `property_account_payable_id`, `account_default_pos_receivable_account_id`, y las de diferencia cambiaria) para apuntar exactamente a las cuentas reales declaradas en el CSV maestro de Binaural (por ejemplo, `111305` para cuentas por cobrar comerciales, `211010` para proveedores, `71050102` para ganancias por diferencial cambiario).
