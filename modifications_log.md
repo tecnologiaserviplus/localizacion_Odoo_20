@@ -207,3 +207,11 @@ Este error sucedía en `account.account-ve_binaural.csv` debido a que la columna
 
 **Solución:**
 - Se corrió un script masivo sobre todos los archivos `.csv` en `l10n_ve_binaural/data/template/` para convertir todos los `"false"` a `"False"` y `"true"` a `"True"`. Con esto, Odoo 19 podrá interpretar y evaluar correctamente la columna de configuración booleana de las cuentas.
+
+## 2026-06-19 - Error de Tipo de Cuenta Obsoleto (`equity_unallocated`)
+
+**Problema:** Al intentar cargar el plan de cuentas, Odoo arrojó el error `ValueError: Wrong value for account.account.account_type: 'equity_unallocated'`.
+Esto ocurre porque en Odoo 19 el tipo de cuenta `equity_unallocated` (Resultados Acumulados / Ganancias no asignadas) fue eliminado del core y consolidado bajo el tipo general `equity` (Patrimonio).
+
+**Solución:**
+- Se reemplazaron todas las ocurrencias de `"equity_unallocated"` por `"equity"` en la columna `account_type` dentro de los archivos CSV de configuración (`account.account-ve_binaural.csv`).
