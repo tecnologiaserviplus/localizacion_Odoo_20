@@ -80,3 +80,27 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 +
 +    name = fields.Char(default="Unbalanced Move")
 ```
+
+## 2026-06-19 - Migración de vistas `<tree>` a `<list>` en asistente
+
+**Problema:** Tras agregar el campo `name` al modelo, Odoo seguía arrojando error (`Field "account_id" does not exist in model "account.fiscalyear.closing.unbalanced.move"`). Esto se debe a que la etiqueta `<tree>` dentro de los formularios ha quedado obsoleta en las nuevas versiones de Odoo (18/19), y al usarse, Odoo se confunde y asume que los campos declarados dentro pertenecen al modelo padre en lugar del modelo hijo.
+
+**Solución:** Se reemplazó la etiqueta `<tree>` por la etiqueta moderna `<list>` en el archivo `account_fiscal_year_closing_unbalanced_move_views.xml` (específicamente dentro del campo `line_ids`).
+
+**Diff:**
+```diff
+--- a/custom_addons/account_fiscal_year_closing/wizards/account_fiscal_year_closing_unbalanced_move_views.xml
++++ b/custom_addons/account_fiscal_year_closing/wizards/account_fiscal_year_closing_unbalanced_move_views.xml
+@@ -30,7 +30,7 @@
+                 <field name="line_ids">
+-                    <tree>
++                    <list>
+                         <field name="name" />
+                         <field name="account_id" />
+                         <field name="partner_id" />
+                         <field name="debit" sum="Total debit" />
+                         <field name="credit" sum="Total credit" />
+-                    </tree>
++                    </list>
+                 </field>
+```
