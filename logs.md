@@ -1,12 +1,201 @@
-2026-06-19 17:04:33,644 27 ERROR ? odoo.addons.account.models.chart_template: Error while loading accounting demo data 
+2026-06-19 17:16:32,721 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.tools.translate: no translation language detected, skipping translation <frame at 0x7b3e6731b2a0, file '/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py', line 381, code AccountFiscalyearClosingConfig> 
+Stack (most recent call last):
+  File "/home/odoo/src/odoo/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/home/odoo/src/odoo/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/home/odoo/src/odoo/odoo/cli/server.py", line 127, in run
+    main(args)
+  File "/home/odoo/src/odoo/odoo/cli/server.py", line 118, in main
+    rc = server.start(preload=config['db_name'], stop=stop)
+  File "/home/odoo/src/odoo/odoo/service/server.py", line 1630, in start
+    rc = server.run(preload, stop)
+  File "/home/odoo/src/odoo/odoo/service/server.py", line 702, in run
+    rc = preload_registries(preload)
+  File "/home/odoo/src/odoo/odoo/service/server.py", line 1544, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module, install_modules=config['init'], upgrade_modules=config['update'], reinit_modules=config['reinit'])
+  File "/home/odoo/src/odoo/odoo/tools/func.py", line 88, in locked
+    return func(inst, *args, **kwargs)
+  File "/home/odoo/src/odoo/odoo/orm/registry.py", line 199, in new
+    load_modules(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 464, in load_modules
+    load_module_graph(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 178, in load_module_graph
+    load_openerp_module(package.name)
+  File "/home/odoo/src/odoo/odoo/modules/module.py", line 506, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/__init__.py", line 3, in <module>
+    from . import account_fiscalyear_closing
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py", line 348, in <module>
+    class AccountFiscalyearClosingConfig(models.Model):
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py", line 381, in AccountFiscalyearClosingConfig
+    _("Code must be unique per fiscal year closing!"),
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 580, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 569, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 560, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+
+2026-06-19 17:16:41,802 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.name: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,804 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.company_id: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,805 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.check_draft_moves: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,806 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.year: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,807 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.date_start: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,808 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.date_end: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,809 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.date_opening: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,810 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.closing_template_id: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:41,811 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.fields: Field account.fiscalyear.closing.move_config_ids: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:49,655 21 WARNING tecnologiaserviplus-test-19-main-33791080 odoo.modules.loading: Transient module states were reset 
+
+2026-06-19 17:16:49,659 21 ERROR tecnologiaserviplus-test-19-main-33791080 odoo.registry: Failed to load registry 
+
+2026-06-19 17:16:49,660 21 CRITICAL tecnologiaserviplus-test-19-main-33791080 odoo.service.server: Failed to initialize database `tecnologiaserviplus-test-19-main-33791080`. 
 Traceback (most recent call last):
-  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 250, in _load
-    self._install_demo(company.with_env(self.env))
-  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 262, in _install_demo
-    self.with_context(install_mode=True).sudo().with_context(skip_pdf_attachment_generation=True)._load_data(self._get_demo_data(company))
-  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 697, in _load_data
-    created_records[model] = self.with_context(lang='en_US').env[model]._load_records(all_records_vals)
-                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/service/server.py", line 1544, in preload_registries
+    registry = Registry.new(dbname, update_module=update_module, install_modules=config['init'], upgrade_modules=config['update'], reinit_modules=config['reinit'])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/tools/func.py", line 88, in locked
+    return func(inst, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/orm/registry.py", line 199, in new
+    load_modules(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 464, in load_modules
+    load_module_graph(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 217, in load_module_graph
+    load_data(env, idref, 'init', kind='data', package=package)
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 59, in load_data
+    convert_file(env, package.name, filename, idref, mode, noupdate=kind == 'demo')
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 687, in convert_file
+    with file_open(pathname, 'rb', env=env) as fp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/tools/misc.py", line 285, in file_open
+    return open(path, mode, encoding=encoding)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/odoo/src/user/l10n_binaural/data/res_currency_data.xml'
+
+2026-06-19 17:16:54,321 27 WARNING ? odoo.registry: Model attribute '_sql_constraints' is no longer supported, please define models.Constraint on the model. 
+
+2026-06-19 17:16:55,236 27 WARNING ? odoo.tools.translate: no translation language detected, skipping translation <frame at 0x757a663ee0c0, file '/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py', line 381, code AccountFiscalyearClosingConfig> 
+Stack (most recent call last):
+  File "/home/odoo/src/odoo/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/home/odoo/src/odoo/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/home/odoo/src/odoo/odoo/cli/module.py", line 109, in run
+    parsed_args.func(parsed_args)
+  File "/home/odoo/src/odoo/odoo/cli/module.py", line 188, in _force_demo
+    with self._create_env_context(parsed_args.db_name) as env:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+  File "/home/odoo/src/odoo/odoo/cli/module.py", line 140, in _create_env_context
+    with Registry.new(db_name).cursor() as cr:
+  File "/home/odoo/src/odoo/odoo/tools/func.py", line 88, in locked
+    return func(inst, *args, **kwargs)
+  File "/home/odoo/src/odoo/odoo/orm/registry.py", line 199, in new
+    load_modules(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 464, in load_modules
+    load_module_graph(
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 178, in load_module_graph
+    load_openerp_module(package.name)
+  File "/home/odoo/src/odoo/odoo/modules/module.py", line 506, in load_openerp_module
+    __import__(qualname)
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/__init__.py", line 1, in <module>
+    from . import models
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/__init__.py", line 3, in <module>
+    from . import account_fiscalyear_closing
+  File "<frozen importlib._bootstrap>", line 1415, in _handle_fromlist
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py", line 348, in <module>
+    class AccountFiscalyearClosingConfig(models.Model):
+  File "/home/odoo/src/user/account_fiscal_year_closing/models/account_fiscalyear_closing.py", line 381, in AccountFiscalyearClosingConfig
+    _("Code must be unique per fiscal year closing!"),
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 580, in get_text_alias
+    module, lang = _get_translation_source(1)
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 569, in _get_translation_source
+    lang = lang or _get_lang(frame, default_lang)
+  File "/home/odoo/src/odoo/odoo/tools/translate.py", line 560, in _get_lang
+    _logger.log(log_level, 'no translation language detected, skipping translation %s', frame, stack_info=True)
+
+2026-06-19 17:16:55,238 27 WARNING ? odoo.registry: Model attribute '_sql_constraints' is no longer supported, please define models.Constraint on the model. 
+
+2026-06-19 17:16:55,238 27 WARNING ? odoo.registry: Model attribute '_sql_constraints' is no longer supported, please define models.Constraint on the model. 
+
+2026-06-19 17:16:55,805 27 INFO ? odoo.modules.loading: 111 modules loaded in 2.40s, 0 queries (+0 extra) 
+
+2026-06-19 17:16:55,937 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.name: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,937 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.company_id: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,937 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.check_draft_moves: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,937 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.year: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,937 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.date_start: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,938 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.date_end: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,938 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.date_opening: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,938 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.closing_template_id: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+2026-06-19 17:16:55,938 27 WARNING ? odoo.fields: Field account.fiscalyear.closing.move_config_ids: unknown parameter 'states', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it 
+
+
+2026-06-19 17:16:59,049 27 WARNING ? odoo.modules.loading: Module analytic demo data failed to install, installed without demo data 
+Traceback (most recent call last):
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 605, in _tag_root
+    f(rec)
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 460, in _tag_record
+    record = model._load_records([data], self.mode == 'update')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/orm/models.py", line 5194, in _load_records
     records = self._load_records_create([data['values'] for data in to_create])
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -16,150 +205,99 @@ Traceback (most recent call last):
   File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
     return method(self, vals_list)
            ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/enterprise/account_accountant/models/account_bank_statement.py", line 66, in create
-    statements = super().create(vals_list)
-                 ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 324, in create
+  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 328, in create
     threads = super(MailThread, self).create(vals_list)
               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
     return method(self, vals_list)
            ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_bank_statement.py", line 363, in create
-    container['records'] = stmts = super().create(vals_list)
-                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4709, in create
-    records = self._create(data_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4937, in _create
-    field.create([
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 728, in create
-    self.write_batch(record_values, True)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 754, in write_batch
-    self.write_real(records_commands_list, create)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 1038, in write_real
-    flush()
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 994, in flush
-    comodel.create(to_create)
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/enterprise/account_online_synchronization/models/account_bank_statement.py", line 33, in create
-    bank_statement_lines = super().create(vals_list)
-                           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/enterprise/account_accountant/models/account_bank_statement.py", line 1852, in create
-    statement_lines = super().create(vals_list)
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_bank_statement_line.py", line 420, in create
-    st_lines.move_id.action_post()
-  File "/home/odoo/src/odoo/addons/sale/models/account_move.py", line 85, in action_post
-    res = super(AccountMove, self).action_post()
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_move.py", line 6105, in action_post
-    self._post(soft=False)
-  File "/home/odoo/src/odoo/addons/sale/models/account_move.py", line 119, in _post
-    posted = super()._post(soft)
-             ^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/purchase_stock/models/account_invoice.py", line 117, in _post
-    return super()._post(soft)
-           ^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/enterprise/account_reports/models/account_move.py", line 41, in _post
-    posted_moves = super()._post(soft)
-                   ^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/stock_account/models/account_move.py", line 40, in _post
-    res = super()._post(soft)
-          ^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/enterprise/account_accountant/models/account_move.py", line 114, in _post
-    posted = super()._post(soft)
-             ^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_move.py", line 5700, in _post
-    to_post.write({
-  File "/home/odoo/src/odoo/addons/purchase/models/account_invoice.py", line 189, in write
-    res = super(AccountMove, self).write(vals)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_move.py", line 3969, in write
-    self.flush_recordset()  # Ensure that the name is correctly computed
-    ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6375, in flush_recordset
-    self._recompute_recordset(fnames)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6944, in _recompute_recordset
-    self._recompute_field(field, self._ids)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6958, in _recompute_field
-    field.recompute(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/sequence_mixin.py", line 186, in _compute_split_sequence
-    sequence = record[record._sequence_field] or ''
-               ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/user/od_journal_sequence/models/account_move.py", line 30, in _compute_name_by_sequence
-    name = seq.next_by_id(sequence_date=move.date)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/addons/base/models/ir_sequence.py", line 275, in next_by_id
-    return self._next(sequence_date=sequence_date)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/addons/base/models/ir_sequence.py", line 270, in _next
-    return seq_date.with_context(ir_sequence_date_range=seq_date.date_from, ir_sequence_date=dt.replace(tzinfo=None))._next()
-                                                                                             ^^^^^^^^^^^^^^^^^^^^^^^
-TypeError: 'tzinfo' is an invalid keyword argument for replace()
+  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4742, in create
+    records._check_company()
+  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4097, in _check_company
+    raise UserError("\n".join(lines))
+odoo.exceptions.UserError: Uh-oh! You’ve got some company inconsistencies here:
+- “Our Super Product - Acme Corporation” belongs to company “” while “Customer” (partner_id: 'Acme Corporation') belongs to another company.
+To avoid a mess, no company crossover is allowed!
 
+The above exception was the direct cause of the following exception:
 
-2026-06-19 17:04:37,177 27 ERROR ? odoo.tools.convert.init: Could not eval({'company_ids': [(4, ref('l10n_ve.demo_company_ve'))]}) for None in {'install_demo': True, 'lang': None} 
-
-2026-06-19 17:04:37,179 27 WARNING ? odoo.modules.loading: Module l10n_ve_binaural demo data failed to install, installed without demo data 
 Traceback (most recent call last):
-  File "/home/odoo/src/odoo/odoo/tools/safe_eval.py", line 408, in safe_eval
-    return unsafe_eval(c, globals_dict, None)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "", line 1, in <module>
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 589, in id_get
-    return self.model_id_get(id_str, raise_if_not_found)[1]
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 593, in model_id_get
-    return self.env['ir.model.data']._xmlid_to_res_model_res_id(id_str, raise_if_not_found=raise_if_not_found)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 73, in load_demo
+    load_data(env(su=True, context=dict(env.context, install_demo=True)), idref, mode, kind='demo', package=package)
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 59, in load_data
+    convert_file(env, package.name, filename, idref, mode, noupdate=kind == 'demo')
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 693, in convert_file
+    convert_xml_import(env, module, fp, idref, mode, noupdate)
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 792, in convert_xml_import
+    obj.parse(doc.getroot())
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 663, in parse
+    self._tag_root(de)
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 605, in _tag_root
+    f(rec)
+  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 618, in _tag_root
+    raise ParseError('while parsing %s:%s, somewhere inside\n%s' % (
+odoo.tools.convert.ParseError: while parsing /home/odoo/src/odoo/addons/analytic/data/analytic_account_demo.xml:24, somewhere inside
+<record id="analytic_our_super_product" model="account.analytic.account">
+            <field name="name">Our Super Product</field>
+            <field name="partner_id" ref="base.res_partner_2"/>
+            <field name="plan_id" ref="analytic.analytic_plan_projects"/>
+            <field name="company_id" eval="False"/>
+        </record>
+
+2026-06-19 17:17:16,566 27 ERROR ? odoo.sql_db: bad query: b'RELEASE SAVEPOINT "b4f33550-6c02-11f1-9886-d635376f8abf"'
+ERROR: savepoint "b4f33550-6c02-11f1-9886-d635376f8abf" does not exist
+ 
+
+2026-06-19 17:17:16,566 27 WARNING ? odoo.modules.loading: Module l10n_ve_binaural demo data failed to install, installed without demo data 
+Traceback (most recent call last):
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 72, in load_demo
+    with env.cr.savepoint(flush=False):
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 116, in __exit__
+    self.close(rollback=exc_type is not None)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 120, in close
+    self._close(rollback)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 128, in _close
+    self._cr.execute('RELEASE SAVEPOINT "%s"' % self.name)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 440, in execute
+    self._obj.execute(query, params)
+psycopg2.errors.InvalidSavepointSpecification: savepoint "b4f33550-6c02-11f1-9886-d635376f8abf" does not exist
+
+2026-06-19 17:17:16,567 27 ERROR ? odoo.sql_db: bad query: b"SELECT model, res_id FROM ir_model_data WHERE module='base' AND name='demo_failure_todo'"
+ERROR: current transaction is aborted, commands ignored until end of transaction block
+ 
+Traceback (most recent call last):
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 72, in load_demo
+    with env.cr.savepoint(flush=False):
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 116, in __exit__
+    self.close(rollback=exc_type is not None)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 120, in close
+    self._close(rollback)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 128, in _close
+    self._cr.execute('RELEASE SAVEPOINT "%s"' % self.name)
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 440, in execute
+    self._obj.execute(query, params)
+psycopg2.errors.InvalidSavepointSpecification: savepoint "b4f33550-6c02-11f1-9886-d635376f8abf" does not exist
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/odoo/src/odoo/odoo-bin", line 6, in <module>
+    odoo.cli.main()
+  File "/home/odoo/src/odoo/odoo/cli/command.py", line 133, in main
+    command().run(args)
+  File "/home/odoo/src/odoo/odoo/cli/module.py", line 109, in run
+    parsed_args.func(parsed_args)
+  File "/home/odoo/src/odoo/odoo/cli/module.py", line 189, in _force_demo
+    force_demo(env)
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 103, in force_demo
+    load_demo(env, package, {}, 'init')
+  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 81, in load_demo
+    todo = env.ref('base.demo_failure_todo', raise_if_not_found=False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/orm/environments.py", line 166, in ref
+    res_model, res_id = self['ir.model.data']._xmlid_to_res_model_res_id(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/addons/base/models/ir_model.py", line 2290, in _xmlid_to_res_model_res_id
     return self._xmlid_lookup(xmlid)
            ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -169,97 +307,10 @@ Traceback (most recent call last):
   File "/home/odoo/src/odoo/odoo/tools/cache.py", line 155, in lookup
     value = self.method(*args, **kwargs)
             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/addons/base/models/ir_model.py", line 2283, in _xmlid_lookup
-    raise ValueError('External ID not found in the system: %s' % xmlid)
-ValueError: External ID not found in the system: l10n_ve.demo_company_ve
+  File "/home/odoo/src/odoo/odoo/addons/base/models/ir_model.py", line 2280, in _xmlid_lookup
+    self.env.cr.execute(query, [module, name])
+  File "/home/odoo/src/odoo/odoo/sql_db.py", line 440, in execute
+    self._obj.execute(query, params)
+psycopg2.errors.InFailedSqlTransaction: current transaction is aborted, commands ignored until end of transaction block
 
-During handling of the above exception, another exception occurred:
-
-Traceback (most recent call last):
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 605, in _tag_root
-    f(rec)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 273, in _tag_function
-    _eval_xml(self, rec, env)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 184, in _eval_xml
-    args.append(_eval_xml(self, child, env))
-                ^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 99, in _eval_xml
-    return safe_eval(a_eval, context)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/tools/safe_eval.py", line 414, in safe_eval
-    raise ValueError('%r while evaluating\n%r' % (e, expr))
-ValueError: ValueError('External ID not found in the system: l10n_ve.demo_company_ve') while evaluating
-"{'company_ids': [(4, ref('l10n_ve.demo_company_ve'))]}"
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 73, in load_demo
-    load_data(env(su=True, context=dict(env.context, install_demo=True)), idref, mode, kind='demo', package=package)
-  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 59, in load_data
-    convert_file(env, package.name, filename, idref, mode, noupdate=kind == 'demo')
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 693, in convert_file
-    convert_xml_import(env, module, fp, idref, mode, noupdate)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 792, in convert_xml_import
-    obj.parse(doc.getroot())
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 663, in parse
-    self._tag_root(de)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 618, in _tag_root
-    raise ParseError('while parsing %s:%s, somewhere inside\n%s' % (
-odoo.tools.convert.ParseError: while parsing /home/odoo/src/user/l10n_ve_binaural/demo/demo_company.xml:24, somewhere inside
-<function model="res.users" name="write">
-        <value eval="[ref('base.user_root'), ref('base.user_admin'), ref('base.user_demo')]"/>
-        <value eval="{'company_ids': [(4, ref('l10n_ve.demo_company_ve'))]}"/>
-    </function>
-
-2026-06-19 17:04:37,185 27 INFO ? odoo.modules.loading: Module purchase: loading demo 
-
-2026-06-19 17:04:37,185 27 INFO ? odoo.modules.loading: loading purchase/data/purchase_demo.xml 
-
-2026-06-19 17:04:37,793 27 INFO ? odoo.modules.loading: Module stock_barcode: loading demo 
-
-2026-06-19 17:04:37,793 27 INFO ? odoo.modules.loading: loading stock_barcode/data/demo.xml 
-
-2026-06-19 17:04:38,074 27 INFO ? odoo.modules.loading: Module account_bank_statement_import: loading demo 
-
-2026-06-19 17:04:38,074 27 INFO ? odoo.modules.loading: loading account_bank_statement_import/demo/partner_bank.xml 
-
-2026-06-19 17:04:38,100 27 INFO ? odoo.modules.loading: Module point_of_sale: loading demo 
-
-2026-06-19 17:04:38,100 27 INFO ? odoo.modules.loading: loading point_of_sale/data/demo_data.xml 
-
-2026-06-19 17:04:38,146 27 WARNING ? odoo.modules.loading: Module point_of_sale demo data failed to install, installed without demo data 
-Traceback (most recent call last):
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 605, in _tag_root
-    f(rec)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 273, in _tag_function
-    _eval_xml(self, rec, env)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 197, in _eval_xml
-    result = method(*args, **kwargs)
-             ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/point_of_sale/models/pos_config.py", line 1169, in load_onboarding_furniture_scenario
-    journal, payment_methods_ids = self._create_journal_and_payment_methods(
-                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/point_of_sale/models/pos_config.py", line 1051, in _create_journal_and_payment_methods
-    raise UserError(_('Ensure that there is an existing bank journal. Check if chart of accounts is installed in your company.'))
-odoo.exceptions.UserError: Ensure that there is an existing bank journal. Check if chart of accounts is installed in your company.
-
-The above exception was the direct cause of the following exception:
-
-Traceback (most recent call last):
-  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 73, in load_demo
-    load_data(env(su=True, context=dict(env.context, install_demo=True)), idref, mode, kind='demo', package=package)
-  File "/home/odoo/src/odoo/odoo/modules/loading.py", line 59, in load_data
-    convert_file(env, package.name, filename, idref, mode, noupdate=kind == 'demo')
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 693, in convert_file
-    convert_xml_import(env, module, fp, idref, mode, noupdate)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 792, in convert_xml_import
-    obj.parse(doc.getroot())
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 663, in parse
-    self._tag_root(de)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 605, in _tag_root
-    f(rec)
-  File "/home/odoo/src/odoo/odoo/tools/convert.py", line 618, in _tag_root
-    raise ParseError('while parsing %s:%s, somewhere inside\n%s' % (
-odoo.tools.convert.ParseError: while parsing /home/odoo/src/odoo/addons/point_of_sale/data/demo_data.xml:4, somewhere inside
-<function model="pos.config" name="load_onboarding_furniture_scenario"/>
+odoo-bin process returned error code 1. Please check install.log

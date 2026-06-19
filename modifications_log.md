@@ -116,3 +116,9 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Problema:** Al intentar cargar los datos demo de `l10n_ve_binaural`, el sistema abortaba con el error `ValueError: External ID not found in the system: l10n_ve.demo_company_ve`. Ocurre que el archivo `demo_company.xml` intentaba referenciar a la compañía de prueba usando el prefijo `l10n_ve.`, pero el registro realmente se crea sin prefijo dentro del mismo módulo (quedando como `l10n_ve_binaural.demo_company_ve`). Este fallo en cadena causaba a su vez que fallara la instalación de la data demo de `point_of_sale` (por no tener plan de cuentas instalado la compañía de prueba).
 
 **Solución:** Se corrigió el archivo `l10n_ve_binaural/demo/demo_company.xml` eliminando el prefijo erróneo `l10n_ve.` y usando la referencia local o completa correcta (`l10n_ve_binaural.demo_company_ve`).
+
+## 2026-06-19 - Corrección de dependencias de archivos inexistentes en `l10n_binaural`
+
+**Problema:** Odoo.sh falló críticamente abortando la instalación con el error `FileNotFoundError: [Errno 2] No such file or directory: '/home/odoo/src/user/l10n_binaural/data/res_currency_data.xml'`. El módulo `l10n_binaural` estaba declarando en su `__manifest__.py` una lista de archivos CSV y XML dentro de una carpeta `data/` que no existe en el módulo (la carpeta está vacía). Esto provocaba que toda la transacción de base de datos de Postgres abortara, causando luego errores en cascada (`InFailedSqlTransaction`).
+
+**Solución:** Se vació la lista `"data": []` en el archivo `l10n_binaural/__manifest__.py` para coincidir con la versión original de Odoo 17, eliminando las referencias a los archivos inexistentes.
