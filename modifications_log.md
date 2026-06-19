@@ -170,4 +170,11 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Solución:** Se modificó el archivo `l10n_ve_auditlog/views/auditlog_lines_views.xml` realizando las siguientes acciones:
 - Se reemplazó `<field name="field" />` por `<field name="field_id" />`.
 - Se eliminaron los campos obsoletos (`field_type`, `new_value_monetary`, `old_value_monetary`).
-- En la vista de búsqueda, se corrigió el modelo para que sea `mail.tracking.value` y se cambió la agrupación de `date` por `create_date`, que es el campo estándar de Odoo para la fecha de creación de los registros.
+
+## 2026-06-19 - Corrección de vistas obsoletas en `l10n_ve_auditlog` y carga de data demo en `l10n_ve_binaural`
+
+**Problema:** Odoo.sh abortó con `Invalid view type: 'tree'` en `l10n_ve_auditlog/views/auditlogs_views.xml`. Además, la instalación fallaba con `ERROR: insert or update on table "product_taxes_rel" violates foreign key constraint` debido a que la data demo de `l10n_ve_binaural` (`demo_company.xml`) estaba intentando cargar la plantilla contable `ve` en lugar de `ve_binaural`, lo que ocasionaba inconsistencias con los impuestos.
+
+**Solución:** 
+- En `l10n_ve_auditlog/views/auditlogs_views.xml`, se reemplazó la etiqueta obsoleta `<tree>` por `<list>`, la cual es el estándar requerido en Odoo 19 para vistas de lista.
+- En `l10n_ve_binaural/demo/demo_company.xml`, se corrigió la llamada a la función `try_loading` para que apunte correctamente a la plantilla `<value>ve_binaural</value>` en lugar de `ve`.
