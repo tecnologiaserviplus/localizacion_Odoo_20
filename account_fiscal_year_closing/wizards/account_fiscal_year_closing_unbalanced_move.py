@@ -7,6 +7,8 @@ class AccountFiscalYearClosingUnbalancedMove(models.TransientModel):
     _name = "account.fiscalyear.closing.unbalanced.move"
     _description = "Account fiscalyear closing unbalanced move"
 
+    name = fields.Char(default="Unbalanced Move")
+
     journal_id = fields.Many2one(
         comodel_name="account.journal",
         string="Journal",

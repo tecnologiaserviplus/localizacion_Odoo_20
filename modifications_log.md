@@ -63,3 +63,20 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 - `custom_addons/account_fiscal_year_closing/security/ir.model.access.csv`
 - Toda la carpeta `custom_addons/account_fiscal_year_closing/wizards/`
 - Actualización de los `__init__.py` para importar estos nuevos elementos.
+
+## 2026-06-19 - Parche para error de validación de vista en Odoo 19
+
+**Problema:** Odoo 19 arrojó el error `Field "name" does not exist in model "account.fiscalyear.closing.unbalanced.move"` al intentar cargar la vista del asistente `account_fiscal_year_closing_unbalanced_move_views.xml`. Al parecer, el validador de vistas de Odoo 19 requiere que el modelo principal tenga un campo `name` (probablemente para los títulos de los cuadros de diálogo o breadcrumbs) cuando hay campos dentro de árboles en formularios.
+
+**Solución:** Se añadió un campo `name` por defecto en el modelo transitorio `account.fiscalyear.closing.unbalanced.move`.
+
+**Diff:**
+```diff
+--- a/custom_addons/account_fiscal_year_closing/wizards/account_fiscal_year_closing_unbalanced_move.py
++++ b/custom_addons/account_fiscal_year_closing/wizards/account_fiscal_year_closing_unbalanced_move.py
+@@ -7,2 +7,4 @@
+     _name = "account.fiscalyear.closing.unbalanced.move"
+     _description = "Account fiscalyear closing unbalanced move"
++
++    name = fields.Char(default="Unbalanced Move")
+```
