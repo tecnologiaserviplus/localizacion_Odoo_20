@@ -132,3 +132,21 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Problema 2 (ValidationError):** Ocurría un error `All added lines must indicate the product` al instalar los datos contables demo de Odoo. El módulo `l10n_ve_accountant` introduce una restricción rígida en las líneas de facturas obligando a tener un producto. Los datos de prueba estándar (facturas por descuentos, redondeos, etc.) a veces no tienen producto asociado.
 
 **Solución 2:** Se modificó la restricción `_check_product_id` en `l10n_ve_accountant/models/account_move.py` para evadirse si la carga se está ejecutando en modo de instalación (`install_mode`, `install_demo` o `module`), lo que permite que la data de prueba suba sin ser rechazada por la restricción de localización.
+
+## 2026-06-19 - Corrección de vistas obsoletas en `l10n_ve_auditlog`
+
+**Problema:** Error de validación XML `Invalid view type: 'tree'`. A partir de Odoo 19, el elemento `<tree>` en las vistas XML ha sido completamente reemplazado y renombrado a `<list>`. El módulo aún usaba la sintaxis antigua.
+
+**Solución:** Se reemplazaron las etiquetas `<tree>` por `<list>` en el archivo `l10n_ve_auditlog/views/auditlog_lines_views.xml`.
+
+## 2026-06-19 - Prevención de error Singleton de moneda en `l10n_ve_accountant`
+
+**Problema:** Error crítico `ValueError: Expected singleton: res.currency()` durante la instalación de extractos bancarios demo. En `account_bank_statement_line.py`, la línea `if not self.env.company.foreign_currency_id.is_zero(...)` asumía que la compañía ya tenía asignada una moneda extranjera, lo cual no es cierto en instalaciones limpias.
+
+**Solución:** Se agregó una validación de existencia `if self.env.company.foreign_currency_id and ...` antes de invocar los métodos del objeto de moneda.
+
+## 2026-06-19 - Corrección de error de esquema SQL en `l10n_ve_igtf`
+
+**Problema:** La base de datos abortó la actualización del esquema con `odoo.schema: column "default_advance_customer_account_id" of relation "res_partner" contains null values`. El modelo `res.partner` definía estos campos como `required=True` dependientes de la compañía, lo cual rompe la tabla de partners existente (que contiene campos nulos para estos nuevos atributos) durante las actualizaciones de Odoo.
+
+**Solución:** Se cambiaron los atributos de `required=True` a `required=False` en el modelo de `res_partner.py` dentro de `l10n_ve_igtf`.
