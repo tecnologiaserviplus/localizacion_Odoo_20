@@ -199,3 +199,11 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Solución:**
 - En `l10n_ve_invoice/models/account_move.py`, se relajó la validación para que **solo** se aplique si la empresa tiene configurado a Venezuela (`VE`) como país fiscal, y si **no** estamos en modo instalación (`install_mode` / `module`). Así, la data demo genérica pasa limpia.
 - En `l10n_ve_invoice_digital/tests/test_account_move.py`, se corrigió la creación del diario bancario en el entorno de pruebas, inyectando `with_context(chart_template_load=True)` para que Odoo salte la restricción estricta de cuentas al configurar el entorno de tests.
+
+## 2026-06-19 - Error de instalación de Localización (literal_eval)
+
+**Problema:** Al intentar configurar el plan de cuentas de la localización de Venezuela, la base de datos de Odoo generaba un error interno fatal: `ValueError: malformed node or string on line 1: <ast.Name object>`. 
+Este error sucedía en `account.account-ve_binaural.csv` debido a que la columna de conciliación (`reconcile`) contenía valores `"false"` o `"true"` en minúsculas. Al Odoo 19 intentar transformar ese texto directamente a código Python (usando la librería `ast.literal_eval`), fallaba estrepitosamente porque en Python los booleanos son `False` o `True` con inicial mayúscula.
+
+**Solución:**
+- Se corrió un script masivo sobre todos los archivos `.csv` en `l10n_ve_binaural/data/template/` para convertir todos los `"false"` a `"False"` y `"true"` a `"True"`. Con esto, Odoo 19 podrá interpretar y evaluar correctamente la columna de configuración booleana de las cuentas.

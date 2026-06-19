@@ -1,540 +1,93 @@
-2026-06-19 18:47:03,365 28 ERROR ? odoo.sql_db: bad query: b'INSERT INTO "stock_picking" ("carrier_id", "create_date", "create_uid", "has_deadline_issue", "is_consignment_readonly", "is_digitalized", "is_locked", "location_dest_id", "location_id", "move_type", "name", "origin", "package_qty", "partner_id", "picking_properties", "picking_type_id", "priority", "scheduled_date", "state_guide_dispatch", "type_of_return", "user_id", "write_date", "write_uid") VALUES (2, \'2026-06-19T18:46:38.504037\'::timestamp, 1, false, false, false, true, 2, 5, \'direct\', \'WH/OUT/00055\', \'outgoing shipment\', 0, 11, NULL, 2, \'0\', \'2026-06-19T18:47:03\'::timestamp, \'to_invoice\', \'n/a\', NULL, \'2026-06-19T18:46:38.504037\'::timestamp, 1) RETURNING "id"'
-ERROR: insert or update on table "stock_picking" violates foreign key constraint "stock_picking_carrier_id_fkey"
-DETAIL:  Key (carrier_id)=(2) is not present in table "delivery_carrier".
+Odoo Server Error
 
-2026-06-19 18:46:51,278 28 ERROR ? odoo.addons.account.demo.account_demo: Error while posting demo data 
+RPC_ERROR
+Odoo Server Error
+
+Occured on tecnologiaserviplus-test-19-main-33794374.dev.odoo.com on model res.config.settings on 2026-06-19 19:04:20 GMT
+
 Traceback (most recent call last):
-  File "/home/odoo/src/odoo/addons/account/demo/account_demo.py", line 96, in _post_load_demo_data
-    move.action_post()
-  File "/home/odoo/src/user/l10n_ve_donation/models/account_move.py", line 53, in action_post
-    res = super().action_post()
-          ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_payment_extension/models/account_move.py", line 223, in action_post
-    res = super().action_post()
-          ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/pos_sale/models/account_move.py", line 24, in action_post
-    res = super().action_post()
-          ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_invoice/models/account_move.py", line 124, in action_post
-    raise ValidationError(_("Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax."))
-odoo.exceptions.ValidationError: Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax.
-
-2026-06-19 18:46:30,653 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.tests.result: 0 failed, 5 error(s) of 5 tests when loading database 'tecnologiaserviplus-test-19-main-33794030' 
-
-2026-06-19 18:46:02,198 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.modules.loading: At least one test failed when loading the modules.
-
-2026-06-19 18:45:52,125 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.modules.loading: Module l10n_ve_invoice_digital: 0 failures, 4 errors of 4 tests 
-
-2026-06-19 18:45:51,389 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ERROR: TestAccountMoveApiCalls.test_01_query_numbering_success
-Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_invoice_digital/tests/test_account_move.py", line 110, in setUp
-    or Journal.create(
-       ^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 21, in create
-    return super().create(vals_list)
+  File "/home/odoo/src/odoo/odoo/http.py", line 2302, in _serve_db
+    return service_model.retrying(serve_func, env=self.env)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/service/model.py", line 188, in retrying
+    result = func()
+             ^^^^^^
+  File "/home/odoo/src/odoo/odoo/http.py", line 2357, in _serve_ir_http
+    response = self.dispatcher.dispatch(rule.endpoint, args)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/http.py", line 2572, in dispatch
+    result = self.request.registry['ir.http']._dispatch(endpoint)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/addons/base/models/ir_http.py", line 353, in _dispatch
+    result = endpoint(**request.params)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/http.py", line 811, in route_wrapper
+    result = endpoint(self, *args, **params_ok)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/web/controllers/dataset.py", line 38, in call_button
+    action = call_kw(request.env[model], method, args, kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/service/model.py", line 97, in call_kw
+    result = method(recs, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/odoo/addons/base/models/res_config.py", line 372, in execute
+    self.set_values()
+  File "/home/odoo/src/odoo/addons/sale_management/models/res_config_settings.py", line 24, in set_values
+    super().set_values()
+  File "/home/odoo/src/odoo/addons/sale/wizard/res_config_settings.py", line 124, in set_values
+    super().set_values()
+  File "/home/odoo/src/odoo/addons/point_of_sale/models/res_config_settings.py", line 193, in set_values
+    super(ResConfigSettings, self).set_values()
+  File "/home/odoo/src/odoo/addons/purchase/models/res_config_settings.py", line 38, in set_values
+    super().set_values()
+  File "/home/odoo/src/odoo/addons/stock/models/res_config_settings.py", line 101, in set_values
+    super().set_values()
+  File "/home/odoo/src/odoo/addons/account/models/res_config_settings.py", line 223, in set_values
+    self.env['account.chart.template'].try_loading(self.chart_template, company=self.company_id)
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 171, in try_loading
+    return self._load(template_code, company, install_demo, force_create)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 226, in _load
+    data = self._get_chart_template_data(template_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/enterprise/account_accountant/models/account_chart_template.py", line 31, in _get_chart_template_data
+    data = super()._get_chart_template_data(chart_template)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 832, in _get_chart_template_data
+    data = func(self, template_code)
            ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 60, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 1127, in _get_account_account
+    return self._parse_csv(template_code, 'account.account')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 1333, in _parse_csv
+    key.split('/')[0]: evaluate(key, value, model_fields)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/odoo/addons/account/models/chart_template.py", line 1320, in evaluate
+    return ast.literal_eval(value)
            ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/od_journal_sequence/models/account_journal.py", line 101, in create
-    return super(AccountJournal, self).create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
+  File "/home/odoo/src/odoo/odoo/_monkeypatches/ast.py", line 28, in literal_eval
+    return orig_literal_eval(expr)
            ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 1036, in create
-    journals = super(AccountJournal, self.with_context(mail_create_nolog=True)).create(vals_list)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_alias_mixin_optional.py", line 92, in create
-    records = super().create(valid_vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 328, in create
-    threads = super(MailThread, self).create(vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4742, in create
-    records._check_company()
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4058, in _check_company
-    corecords = record.sudo()[name]
-                ~~~~~~~~~~~~~^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 482, in _compute_inbound_payment_method_line_ids
-    journal.inbound_payment_method_line_ids = pay_method_line_ids_commands
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1825, in __set__
-    self.write(protected_records, value)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 733, in write
-    self.write_batch([(records, value)])
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 754, in write_batch
-    self.write_real(records_commands_list, create)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 1038, in write_real
-    flush()
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 994, in flush
-    comodel.create(to_create)
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4709, in create
-    records = self._create(data_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4947, in _create
-    records._validate_fields(name for data in data_list for name in data['stored'])
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/odoo/addons/account/models/account_payment_method.py", line 148, in _ensure_unique_name_for_journal
-    self.journal_id._check_payment_method_line_ids_multiplicity()
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 639, in _check_payment_method_line_ids_multiplicity
-    lines = journal[f'{payment_type}_payment_method_line_ids']
-            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4957, in _compute_field_value
-    self.filtered('id')._validate_fields(fnames)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 37, in _check_payment_method_line_accounts
-    raise UserError(_("All payment methods must have an assigned account."))
-odoo.exceptions.UserError: All payment methods must have an assigned account.
- 
-
-2026-06-19 18:45:51,395 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: Starting TestAccountMoveApiCalls.test_02_get_last_document_number_success ... 
-
-2026-06-19 18:45:51,552 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ====================================================================== 
-
-2026-06-19 18:45:51,552 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ERROR: TestAccountMoveApiCalls.test_02_get_last_document_number_success
-Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_invoice_digital/tests/test_account_move.py", line 110, in setUp
-    or Journal.create(
-       ^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 21, in create
-    return super().create(vals_list)
+  File "/usr/lib/python3.12/ast.py", line 112, in literal_eval
+    return _convert(node_or_string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ast.py", line 111, in _convert
+    return _convert_signed_num(node)
            ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/od_journal_sequence/models/account_journal.py", line 101, in create
-    return super(AccountJournal, self).create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 1036, in create
-    journals = super(AccountJournal, self.with_context(mail_create_nolog=True)).create(vals_list)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_alias_mixin_optional.py", line 92, in create
-    records = super().create(valid_vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 328, in create
-    threads = super(MailThread, self).create(vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4742, in create
-    records._check_company()
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4058, in _check_company
-    corecords = record.sudo()[name]
-                ~~~~~~~~~~~~~^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 482, in _compute_inbound_payment_method_line_ids
-    journal.inbound_payment_method_line_ids = pay_method_line_ids_commands
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1825, in __set__
-    self.write(protected_records, value)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 733, in write
-    self.write_batch([(records, value)])
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 754, in write_batch
-    self.write_real(records_commands_list, create)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 1038, in write_real
-    flush()
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 994, in flush
-    comodel.create(to_create)
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4709, in create
-    records = self._create(data_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4947, in _create
-    records._validate_fields(name for data in data_list for name in data['stored'])
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/odoo/addons/account/models/account_payment_method.py", line 148, in _ensure_unique_name_for_journal
-    self.journal_id._check_payment_method_line_ids_multiplicity()
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 639, in _check_payment_method_line_ids_multiplicity
-    lines = journal[f'{payment_type}_payment_method_line_ids']
-            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4957, in _compute_field_value
-    self.filtered('id')._validate_fields(fnames)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 37, in _check_payment_method_line_accounts
-    raise UserError(_("All payment methods must have an assigned account."))
-odoo.exceptions.UserError: All payment methods must have an assigned account.
- 
+  File "/usr/lib/python3.12/ast.py", line 85, in _convert_signed_num
+    return _convert_num(node)
+           ^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/ast.py", line 76, in _convert_num
+    _raise_malformed_node(node)
+  File "/usr/lib/python3.12/ast.py", line 73, in _raise_malformed_node
+    raise ValueError(msg + f': {node!r}')
+ValueError: malformed node or string on line 1: <ast.Name object at 0x7aefb678cb10>
 
-2026-06-19 18:45:51,558 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: Starting TestAccountMoveApiCalls.test_03_generate_document_data_success ... 
-
-2026-06-19 18:45:51,717 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ====================================================================== 
-
-2026-06-19 18:45:51,717 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ERROR: TestAccountMoveApiCalls.test_03_generate_document_data_success
-Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_invoice_digital/tests/test_account_move.py", line 110, in setUp
-    or Journal.create(
-       ^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 21, in create
-    return super().create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/od_journal_sequence/models/account_journal.py", line 101, in create
-    return super(AccountJournal, self).create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 1036, in create
-    journals = super(AccountJournal, self.with_context(mail_create_nolog=True)).create(vals_list)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_alias_mixin_optional.py", line 92, in create
-    records = super().create(valid_vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 328, in create
-    threads = super(MailThread, self).create(vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4742, in create
-    records._check_company()
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4058, in _check_company
-    corecords = record.sudo()[name]
-                ~~~~~~~~~~~~~^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 482, in _compute_inbound_payment_method_line_ids
-    journal.inbound_payment_method_line_ids = pay_method_line_ids_commands
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1825, in __set__
-    self.write(protected_records, value)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 733, in write
-    self.write_batch([(records, value)])
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 754, in write_batch
-    self.write_real(records_commands_list, create)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 1038, in write_real
-    flush()
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 994, in flush
-    comodel.create(to_create)
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4709, in create
-    records = self._create(data_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4947, in _create
-    records._validate_fields(name for data in data_list for name in data['stored'])
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/odoo/addons/account/models/account_payment_method.py", line 148, in _ensure_unique_name_for_journal
-    self.journal_id._check_payment_method_line_ids_multiplicity()
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 639, in _check_payment_method_line_ids_multiplicity
-    lines = journal[f'{payment_type}_payment_method_line_ids']
-            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4957, in _compute_field_value
-    self.filtered('id')._validate_fields(fnames)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 37, in _check_payment_method_line_accounts
-    raise UserError(_("All payment methods must have an assigned account."))
-odoo.exceptions.UserError: All payment methods must have an assigned account.
- 
-
-2026-06-19 18:45:51,723 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: Starting TestAccountMoveApiCalls.test_04_generate_document_digital_success ... 
-
-2026-06-19 18:45:51,898 21 INFO tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ====================================================================== 
-
-2026-06-19 18:45:51,898 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.addons.l10n_ve_invoice_digital.tests.test_account_move: ERROR: TestAccountMoveApiCalls.test_04_generate_document_digital_success
-Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_invoice_digital/tests/test_account_move.py", line 110, in setUp
-    or Journal.create(
-       ^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 21, in create
-    return super().create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/od_journal_sequence/models/account_journal.py", line 101, in create
-    return super(AccountJournal, self).create(vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 1036, in create
-    journals = super(AccountJournal, self.with_context(mail_create_nolog=True)).create(vals_list)
-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_alias_mixin_optional.py", line 92, in create
-    records = super().create(valid_vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 328, in create
-    threads = super(MailThread, self).create(vals_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4742, in create
-    records._check_company()
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4058, in _check_company
-    corecords = record.sudo()[name]
-                ~~~~~~~~~~~~~^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4952, in _compute_field_value
-    determine(field.compute, self)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 81, in determine
-    return needle(*args)
-           ^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 482, in _compute_inbound_payment_method_line_ids
-    journal.inbound_payment_method_line_ids = pay_method_line_ids_commands
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1825, in __set__
-    self.write(protected_records, value)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 733, in write
-    self.write_batch([(records, value)])
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 754, in write_batch
-    self.write_real(records_commands_list, create)
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 1038, in write_real
-    flush()
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 994, in flush
-    comodel.create(to_create)
-  File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 365, in create
-    return method(self, vals_list)
-           ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4709, in create
-    records = self._create(data_list)
-              ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4947, in _create
-    records._validate_fields(name for data in data_list for name in data['stored'])
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/odoo/addons/account/models/account_payment_method.py", line 148, in _ensure_unique_name_for_journal
-    self.journal_id._check_payment_method_line_ids_multiplicity()
-  File "/home/odoo/src/odoo/addons/account/models/account_journal.py", line 639, in _check_payment_method_line_ids_multiplicity
-    lines = journal[f'{payment_type}_payment_method_line_ids']
-            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 6686, in __getitem__
-    return self._fields[key].__get__(self)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 931, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields_relational.py", line 45, in __get__
-    return super().__get__(records, owner)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1667, in __get__
-    self.recompute(record)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1893, in recompute
-    apply_except_missing(self.compute_value, recs)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1863, in apply_except_missing
-    func(records)
-  File "/home/odoo/src/odoo/odoo/orm/fields.py", line 1917, in compute_value
-    records._compute_field_value(self)
-  File "/home/odoo/src/odoo/addons/mail/models/mail_thread.py", line 484, in _compute_field_value
-    return super()._compute_field_value(field)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 4957, in _compute_field_value
-    self.filtered('id')._validate_fields(fnames)
-  File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
-    check(records)
-  File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 37, in _check_payment_method_line_accounts
-    raise UserError(_("All payment methods must have an assigned account."))
-odoo.exceptions.UserError: All payment methods must have an assigned account.
- 
-
-2026-06-19 18:45:51,901 21 ERROR tecnologiaserviplus-test-19-main-33794030 odoo.tests.result: Test suite halted: max failed tests already reached (5). Remaining tests will be skipped. 
+The above server error caused the following client error:
+RPC_ERROR: Odoo Server Error
+    RPC_ERROR
+        at makeErrorFromResponse (https://tecnologiaserviplus-test-19-main-33794374.dev.odoo.com/web/assets/4a6eeb6/web.assets_web.min.js:3200:165)
+        at XMLHttpRequest.<anonymous> (https://tecnologiaserviplus-test-19-main-33794374.dev.odoo.com/web/assets/4a6eeb6/web.assets_web.min.js:3207:13)
