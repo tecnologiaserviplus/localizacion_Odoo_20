@@ -52,3 +52,15 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 **Nuevos archivos creados:**
 - `custom_addons/account_fiscal_year_closing/__init__.py` (con `from . import models`)
 - `custom_addons/account_fiscal_year_closing/models/__init__.py` (con `from . import account_fiscalyear_closing` y `from . import account_fiscalyear_closing_template`)
+
+## 2026-06-19 - Restauración de archivos faltantes en `account_fiscal_year_closing`
+
+**Problema:** Al resolver el problema de los `__init__.py`, surgió un nuevo error: `TypeError: Model 'account.fiscalyear.closing' inherits from non-existing model 'account.fiscalyear.closing.abstract'`. Esto reveló que la persona que copió la localización de Odoo 17 a Odoo 19 olvidó copiar varios archivos esenciales del módulo `account_fiscal_year_closing`, entre ellos los modelos abstractos, la carpeta `wizards` y otros.
+
+**Solución:** Se copiaron los archivos faltantes exactamente desde la versión de Odoo 17 que funcionaba hacia Odoo 19, y se actualizaron los `__init__.py`.
+
+**Archivos/Carpetas copiados de Odoo 17:**
+- `custom_addons/account_fiscal_year_closing/models/account_fiscalyear_closing_abstract.py`
+- `custom_addons/account_fiscal_year_closing/models/account_move.py`
+- Toda la carpeta `custom_addons/account_fiscal_year_closing/wizards/`
+- Actualización de los `__init__.py` para importar estos nuevos elementos.
