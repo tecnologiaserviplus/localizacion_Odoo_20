@@ -23,3 +23,21 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
      ],
      "data": [
 ```
+
+## 2026-06-19 - Deshabilitar instalación de `l10n_ve_price_list`
+
+**Problema:** Tras solucionar la dependencia en `l10n_ve_accountant`, Odoo.sh intentó instalar `l10n_ve_price_list` (ya sea por pruebas automáticas o despliegue global), el cual también depende de `account_invoice_pricelist` y hereda fuertemente de sus vistas. Este módulo no existía en la Odoo 17 funcional.
+
+**Solución:** Se agregó `"installable": False` en su `__manifest__.py` para que Odoo ignore por completo el módulo y no intente instalarlo ni cargar sus vistas.
+
+**Diff:**
+```diff
+--- a/custom_addons/l10n_ve_price_list/__manifest__.py
++++ b/custom_addons/l10n_ve_price_list/__manifest__.py
+@@ -17,5 +17,6 @@
+     ],
+     "application": True,
+     "images": ["static/description/icon.png"],
++    "installable": False,
+ }
+```
