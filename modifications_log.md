@@ -104,3 +104,15 @@ Este archivo mantiene un registro de los cambios realizados para estabilizar y p
 +                    </list>
                  </field>
 ```
+
+## 2026-06-19 - Corrección de error de fecha en secuencias (`od_journal_sequence`)
+
+**Problema:** Al cargar datos demo o crear facturas, ocurrió un error `TypeError: 'tzinfo' is an invalid keyword argument for replace()` en `ir_sequence.py`. Esto se debe a que en Odoo 19 el método `next_by_id()` requiere que el argumento `sequence_date` sea un objeto `datetime` (no `date`), ya que internamente intenta usar el método `replace(tzinfo=None)`.
+
+**Solución:** Se modificó el archivo `od_journal_sequence/models/account_move.py` para convertir `move.date` (que es de tipo `date`) en un objeto `datetime` (agregando la hora mínima) antes de pasarlo a `sequence_date`.
+
+## 2026-06-19 - Corrección de referencias demo en `l10n_ve_binaural`
+
+**Problema:** Al intentar cargar los datos demo de `l10n_ve_binaural`, el sistema abortaba con el error `ValueError: External ID not found in the system: l10n_ve.demo_company_ve`. Ocurre que el archivo `demo_company.xml` intentaba referenciar a la compañía de prueba usando el prefijo `l10n_ve.`, pero el registro realmente se crea sin prefijo dentro del mismo módulo (quedando como `l10n_ve_binaural.demo_company_ve`). Este fallo en cadena causaba a su vez que fallara la instalación de la data demo de `point_of_sale` (por no tener plan de cuentas instalado la compañía de prueba).
+
+**Solución:** Se corrigió el archivo `l10n_ve_binaural/demo/demo_company.xml` eliminando el prefijo erróneo `l10n_ve.` y usando la referencia local o completa correcta (`l10n_ve_binaural.demo_company_ve`).

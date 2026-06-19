@@ -27,7 +27,17 @@ class AccountMove(models.Model):
                     seq = move.journal_id.refund_sequence_id
                 else:
                     seq = move.journal_id.sequence_id
-                name = seq.next_by_id(sequence_date=move.date)
+                
+                from datetime import datetime
+                seq_date = None
+                if move.date:
+                    # Convert to datetime to avoid tzinfo error in Odoo 19 ir_sequence.py
+                    if isinstance(move.date, datetime):
+                        seq_date = move.date
+                    else:
+                        seq_date = datetime.combine(move.date, datetime.min.time())
+                
+                name = seq.next_by_id(sequence_date=seq_date)
             move.name = name
             move._compute_payment_reference()
 
