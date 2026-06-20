@@ -4,7 +4,7 @@ import { Widget } from "@web/views/widgets/widget";
 import { registry } from "@web/core/registry";
 import { DeviceController } from "@iot_base/device_controller";
 import { useService } from "@web/core/utils/hooks";
-import { Component, onWillStart } from "@odoo/owl";
+import { Component, onWillStart, xml, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 
 const PRINT_ACTIONS = Object.freeze({
@@ -24,9 +24,6 @@ function onIoTActionResult(data, notification) {
     });
   }
 }
-
-
-const { xml, useState } = owl;
 
 export class IoTFiscalMachineComponent extends Component {
   setup() {
