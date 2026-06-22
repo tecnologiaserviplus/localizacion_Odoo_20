@@ -58,9 +58,8 @@ class PaymentConcept(models.Model):
                     concepts_dict[clean_name] = []
                 
                 percentage = float(row['porcentaje'])
-                sustraendo = float(row['sustraendo_bs'])
+                aplica_sustraendo = row.get('aplica_sustraendo', 'False').lower() == 'true'
                 usa_tarifa_2 = row.get('usa_tarifa_2', 'False').lower() == 'true'
-                apply_subtracting = sustraendo > 0
                 
                 if usa_tarifa_2:
                     tariff = self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension', raise_if_not_found=False)
@@ -71,19 +70,19 @@ class PaymentConcept(models.Model):
                     # Buscar o crear la tarifa regular (fees.retention)
                     tariff = self.env['fees.retention'].search([
                         ('percentage', '=', percentage),
-                        ('apply_subtracting', '=', apply_subtracting),
+                        ('apply_subtracting', '=', aplica_sustraendo),
                         ('status', '=', True)
                     ], limit=1)
                     
                     if not tariff:
                         tariff_name = f"{percentage}%"
-                        if apply_subtracting:
+                        if aplica_sustraendo:
                             tariff_name += " (Aplica Sustraendo)"
                         
                         tariff = self.env['fees.retention'].create({
                             'name': tariff_name,
                             'percentage': percentage,
-                            'apply_subtracting': apply_subtracting,
+                            'apply_subtracting': aplica_sustraendo,
                             'tax_unit_ids': tax_unit.id,
                             'status': True,
                             'accumulated_rate': False
@@ -99,7 +98,7 @@ class PaymentConcept(models.Model):
 
                 concepts_dict[clean_name].append({
                     'code': code_val,
-                    'pay_from': 0.13 if apply_subtracting else 0.00,
+                    'pay_from': 0.13 if aplica_sustraendo else 0.00,
                     'percentage_tax_base': float(row['base_imponible']),
                     'tariff_id': tariff.id,
                     'type_person_id': type_person_id
