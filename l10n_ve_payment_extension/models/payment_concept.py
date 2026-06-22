@@ -38,10 +38,12 @@ class PaymentConcept(models.Model):
             ('natural', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id,
             ('natural', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id,
             ('juridica', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id,
-            ('juridica', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id,
         }
 
-        # No need to check for tax_unit as we are not creating tariffs anymore
+        tax_unit = self.env['tax.unit'].search([('status', '=', True)], limit=1)
+        if not tax_unit:
+            _logger.error("No hay Unidades Tributarias activas, no se pueden crear tarifas de ISLR.")
+            return
 
         concepts_dict = {}
         
