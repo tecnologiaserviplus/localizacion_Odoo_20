@@ -1,8 +1,11 @@
+import csv
+from odoo.modules import get_module_resource
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError, ValidationError
 
 import logging
 _logger = logging.getLogger(__name__)
+
 class PaymentConcept(models.Model):
     _name = "payment.concept"
     _description = "Payment Concept"
@@ -17,318 +20,114 @@ class PaymentConcept(models.Model):
     @api.constrains("line_payment_concept_ids")
     def _constraint_line_payment_concept_ids(self):
         for record in self:
-            type_person_id = []
+            type_person_ids = []
             for line in record.line_payment_concept_ids:
-                if line.type_person_id.id in type_person_id:
+                if line.type_person_id.id in type_person_ids:
                     continue
-                    # raise UserError(_("The type of person cannot be repeated."))
                 else:
-                    type_person_id.append(line.type_person_id.id)
+                    type_person_ids.append(line.type_person_id.id)
 
     @api.model
-    def _handle_payment_concept_one(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_one_l10n_ve_payment_extension'
-        name_concept = 'Honorarios Profesionales Pagados a'
-        
-        concept_lines = [
-            {
-                'code': 2,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 4,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 3,
-                'pay_from': 0.00,
-                'percentage_tax_base': 90,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_two_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 5,
-                'pay_from': 0.00,
-                'percentage_tax_base': 90,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            }
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
-
-        if not new_concept_lines:
+    def _load_islr_concepts_from_csv(self):
+        file_path = get_module_resource('l10n_ve_payment_extension', 'data', 'decreto_1818.csv')
+        if not file_path:
+            _logger.warning("No se encontró el archivo decreto_1818.csv para cargar conceptos ISLR.")
             return
 
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)
+        type_person_map = {
+            ('natural', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id,
+            ('natural', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id,
+            ('juridica', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id,
+            ('juridica', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id,
+        }
 
-    @api.model
-    def _handle_payment_concept_two(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_two_l10n_ve_payment_extension'
-        name_concept = 'Gastos de Transporte (Fletes) Pagados a'
-        
-        concept_lines = [
-            {
-                'code': 71,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_second_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 72,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_four_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            }
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
-
-        if not new_concept_lines:
+        tax_unit = self.env['tax.unit'].search([('status', '=', True)], limit=1)
+        if not tax_unit:
+            _logger.error("No hay Unidades Tributarias activas, no se pueden crear tarifas de ISLR.")
             return
 
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)
+        concepts_dict = {}
         
-    @api.model
-    def _handle_payment_concept_three(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_three_l10n_ve_payment_extension'
-        name_concept = '(Contratista) Ejecución de obras y prestación de servicios en Venezuela pagadas a:'
-        
-        concept_lines = [
-            {
-                'code': 53,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_second_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id 
-            },
-            {
-                'code': 55,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_l10n_ve_percentage_three_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 54,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_two_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 56,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            }      
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
+        with open(file_path, 'r', encoding='utf-8') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                # Limpiar el nombre del concepto (quitar (PNR), (PJD), etc.)
+                clean_name = row['concepto'].replace(' (PNR)', '').replace(' (PNNR)', '').replace(' (PJD)', '').replace(' (PJND)', '').strip()
+                
+                if clean_name not in concepts_dict:
+                    concepts_dict[clean_name] = []
+                
+                percentage = float(row['porcentaje'])
+                sustraendo = float(row['sustraendo_bs'])
+                usa_tarifa_2 = row.get('usa_tarifa_2', 'False').lower() == 'true'
+                apply_subtracting = sustraendo > 0
+                
+                if usa_tarifa_2:
+                    tariff = self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension', raise_if_not_found=False)
+                    if not tariff:
+                        _logger.error("No se encontró la Tarifa N° 2 (Acumulativa) en el sistema.")
+                        continue
+                else:
+                    # Buscar o crear la tarifa regular (fees.retention)
+                    tariff = self.env['fees.retention'].search([
+                        ('percentage', '=', percentage),
+                        ('apply_subtracting', '=', apply_subtracting),
+                        ('status', '=', True)
+                    ], limit=1)
+                    
+                    if not tariff:
+                        tariff_name = f"{percentage}%"
+                        if apply_subtracting:
+                            tariff_name += " (Aplica Sustraendo)"
+                        
+                        tariff = self.env['fees.retention'].create({
+                            'name': tariff_name,
+                            'percentage': percentage,
+                            'apply_subtracting': apply_subtracting,
+                            'tax_unit_ids': tax_unit.id,
+                            'status': True,
+                            'accumulated_rate': False
+                        })
+                
+                type_person_id = type_person_map.get((row['tipo_persona'].lower(), row['residente']))
+                
+                # Para evitar duplicados de código
+                code_val = row['codigo']
+                if code_val.startswith('0'):
+                    # Binaural usa códigos numéricos como enteros (ej: 2 en vez de 002)
+                    code_val = str(int(code_val))
 
-        if not new_concept_lines:
-            return
+                concepts_dict[clean_name].append({
+                    'code': code_val,
+                    'pay_from': 0.13 if apply_subtracting else 0.00,
+                    'percentage_tax_base': float(row['base_imponible']),
+                    'tariff_id': tariff.id,
+                    'type_person_id': type_person_id
+                })
 
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)
-        
-    @api.model
-    def _handle_payment_concept_four(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_four_l10n_ve_payment_extension'
-        name_concept = 'Arrendamiento de bienes muebles pagado a:'
-        
-        concept_lines = [
-            {
-                'code': 61,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id 
-            },
-            {
-                'code': 63,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 62,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_two_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 64,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            } 
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
+        for concept_name, lines in concepts_dict.items():
+            # Validación de líneas existentes
+            new_lines = self.validate_concept_lines(lines)
+            if not new_lines:
+                continue
+                
+            concept = self.env['payment.concept'].search([('name', '=', concept_name)], limit=1)
+            if not concept:
+                self.env['payment.concept'].create({
+                    'name': concept_name,
+                    'status': True,
+                    'line_payment_concept_ids': [(0, 0, line) for line in new_lines]
+                })
+            else:
+                concept.write({
+                    'line_payment_concept_ids': [(0, 0, line) for line in new_lines]
+                })
 
-        if not new_concept_lines:
-            return
-
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)
-
-    @api.model
-    def _handle_payment_concept_five(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_five_l10n_ve_payment_extension'
-        name_concept = 'Arrendamiento o cesión de uso de bienes inmuebles, pagados al arrendador por personas jurídicas, comunidades o los administradores:'
-        
-        concept_lines = [
-            {
-                'code': 57,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id 
-            },
-            {
-                'code': 59,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 58,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_two_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 60,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            }
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
-
-        if not new_concept_lines:
-            return
-
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)
-
-    @api.model
-    def _handle_payment_concept_six(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_six_l10n_ve_payment_extension'
-        name_concept = 'Publicidad, propaganda y venta de espacios pagadas a'
-        
-        concept_lines = [
-            {
-                'code': 83,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id 
-            },
-            {
-                'code': 84,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 85,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 86,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_four_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_seven_l10n_ve_payment_extension').id
-            }
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
-
-        if not new_concept_lines:
-            return
-
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)      
-
-    @api.model
-    def _handle_payment_concept_seven(self):
-        id_concept = 'l10n_ve_payment_extension.payment_concept_seven_l10n_ve_payment_extension'
-        name_concept = 'Comisiones pagadas a'
-        
-        concept_lines = [
-            {
-                'code': 14,
-                'pay_from': 0.13,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_substrat_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id 
-            },
-            {
-                'code': 16,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 15,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_two_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id
-            },
-            {
-                'code': 17,
-                'pay_from': 0.00,
-                'percentage_tax_base': 100,
-                'tariff_id': self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_one_l10n_ve_payment_extension').id,
-                'type_person_id': self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id
-            }
-        ]
-        
-        new_concept_lines = self.validate_concept_lines(concept_lines) 
-
-        if not new_concept_lines:
-            return
-
-        self.create_concept_line(id_concept, name_concept, new_concept_lines)  
-
-        
-    def create_concept_line(self, id_concept, name_concept, new_concept_lines):
-        concept = self.env.ref(id_concept, raise_if_not_found=False)
-        
-        if not concept:
-            concept = self.env['payment.concept'].create({
-                'name': name_concept,
-                'status': True,
-                'line_payment_concept_ids': [(0, 0, line) for line in new_concept_lines]
-            })
-        else:
-            concept.write({
-                'line_payment_concept_ids': [(0, 0, line) for line in new_concept_lines]
-            })
-
-        return
-    
     def validate_concept_lines(self, concept_lines):
         existing_codes = self.env['payment.concept.line'].search([]).mapped('code')
-        return [line for line in concept_lines if str(line['code']) not in existing_codes]
+        # Filtramos por código
+        valid_lines = []
+        for line in concept_lines:
+            if str(line['code']) not in existing_codes:
+                valid_lines.append(line)
+        return valid_lines
