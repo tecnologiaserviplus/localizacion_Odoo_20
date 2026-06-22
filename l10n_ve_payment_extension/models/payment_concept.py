@@ -1,5 +1,5 @@
 import csv
-from odoo.modules import get_module_resource
+import os
 from odoo import api, models, fields, _
 from odoo.exceptions import UserError, ValidationError
 
@@ -29,8 +29,8 @@ class PaymentConcept(models.Model):
 
     @api.model
     def _load_islr_concepts_from_csv(self):
-        file_path = get_module_resource('l10n_ve_payment_extension', 'data', 'decreto_1818.csv')
-        if not file_path:
+        file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'decreto_1818.csv')
+        if not os.path.exists(file_path):
             _logger.warning("No se encontró el archivo decreto_1818.csv para cargar conceptos ISLR.")
             return
 
