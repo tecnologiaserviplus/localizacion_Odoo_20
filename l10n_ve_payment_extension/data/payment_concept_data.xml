@@ -1,5 +1,5 @@
 <odoo>
-    <data noupdate="1">
+    <data noupdate="0">
         <function model="payment.concept" name="_load_islr_concepts_from_csv"/>
     </data>
 </odoo>
