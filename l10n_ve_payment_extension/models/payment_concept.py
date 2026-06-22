@@ -38,6 +38,10 @@ class PaymentConcept(models.Model):
             ('natural', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_l10n_ve_payment_extension').id,
             ('natural', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_two_l10n_ve_payment_extension').id,
             ('juridica', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_three_l10n_ve_payment_extension').id,
+            ('juridica', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_four_l10n_ve_payment_extension').id,
+            ('financiera', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_five_l10n_ve_payment_extension').id,
+            ('otra_pj', 'False'): self.env.ref('l10n_ve_payment_extension.type_person_six_l10n_ve_payment_extension').id,
+            ('radio', 'True'): self.env.ref('l10n_ve_payment_extension.type_person_seven_l10n_ve_payment_extension').id,
         }
 
         tax_unit = self.env['tax.unit'].search([('status', '=', True)], limit=1)
@@ -61,8 +65,8 @@ class PaymentConcept(models.Model):
                     concepts_dict[clean_name] = []
                 
                 percentage = float(row['porcentaje'])
-                aplica_sustraendo = row.get('aplica_sustraendo', 'False').lower() == 'true'
-                usa_tarifa_2 = row.get('usa_tarifa_2', 'False').lower() == 'true'
+                aplica_sustraendo = str(row.get('aplica_sustraendo', 'False')).lower().strip() == 'true'
+                usa_tarifa_2 = str(row.get('usa_tarifa_2', 'False')).lower().strip() == 'true'
                 
                 if usa_tarifa_2:
                     tariff = self.env.ref('l10n_ve_payment_extension.fees_retention_data_percentage_five_l10n_ve_payment_extension', raise_if_not_found=False)
@@ -91,7 +95,13 @@ class PaymentConcept(models.Model):
                             'accumulated_rate': False
                         })
                 
-                type_person_id = type_person_map.get((row['tipo_persona'].lower(), row['residente']))
+                tipo_persona_val = row['tipo_persona'].lower().strip()
+                residente_val = row['residente'].strip()
+                type_person_id = type_person_map.get((tipo_persona_val, residente_val))
+                
+                if not type_person_id:
+                    _logger.error("Tipo de persona no mapeado o no encontrado: %s, %s para el concepto %s", tipo_persona_val, residente_val, clean_name)
+                    continue
                 
                 # Para evitar duplicados de código
                 code_val = row['codigo']
