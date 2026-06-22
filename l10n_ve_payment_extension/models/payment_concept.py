@@ -42,8 +42,12 @@ class PaymentConcept(models.Model):
 
         tax_unit = self.env['tax.unit'].search([('status', '=', True)], limit=1)
         if not tax_unit:
-            _logger.error("No hay Unidades Tributarias activas, no se pueden crear tarifas de ISLR.")
-            return
+            _logger.warning("No hay Unidades Tributarias activas. Creando una por defecto para poder crear tarifas.")
+            tax_unit = self.env['tax.unit'].create({
+                'name': '0,43 (Auto-Generada)',
+                'value': 0.43,
+                'status': True
+            })
 
         concepts_dict = {}
         
