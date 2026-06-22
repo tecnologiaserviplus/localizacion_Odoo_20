@@ -105,28 +105,15 @@ class PaymentConcept(models.Model):
                 })
 
         for concept_name, lines in concepts_dict.items():
-            # Validación de líneas existentes
-            new_lines = self.validate_concept_lines(lines)
-            if not new_lines:
-                continue
-                
             concept = self.env['payment.concept'].search([('name', '=', concept_name)], limit=1)
             if not concept:
                 self.env['payment.concept'].create({
                     'name': concept_name,
                     'status': True,
-                    'line_payment_concept_ids': [(0, 0, line) for line in new_lines]
+                    'line_payment_concept_ids': [(0, 0, line) for line in lines]
                 })
             else:
+                # El comando (5, 0, 0) elimina las líneas existentes para recrearlas con la versión limpia del CSV
                 concept.write({
-                    'line_payment_concept_ids': [(0, 0, line) for line in new_lines]
+                    'line_payment_concept_ids': [(5, 0, 0)] + [(0, 0, line) for line in lines]
                 })
-
-    def validate_concept_lines(self, concept_lines):
-        existing_codes = self.env['payment.concept.line'].search([]).mapped('code')
-        # Filtramos por código
-        valid_lines = []
-        for line in concept_lines:
-            if str(line['code']) not in existing_codes:
-                valid_lines.append(line)
-        return valid_lines
