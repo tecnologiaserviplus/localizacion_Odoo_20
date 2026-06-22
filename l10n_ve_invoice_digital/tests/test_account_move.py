@@ -180,6 +180,7 @@ class TestAccountMoveApiCalls(TransactionCase):
             'amount_type': 'percent',
             'type_tax_use': 'sale',
             'tax_group_id': tax_group.id,
+            'country_id': self.env.ref('base.ve').id,
         })
 
         # Crear el producto

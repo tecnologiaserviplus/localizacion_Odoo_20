@@ -9,6 +9,13 @@ class TestSaleOrderInvoiceStatus(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
 
+        cls.sale_journal = cls.env['account.journal'].create({
+            'name': 'Diario de Ventas de Prueba',
+            'type': 'sale',
+            'code': 'VEN',
+            'company_id': cls.env.company.id,
+        })
+
         cls.customer = cls.env['res.partner'].create({'name': 'Cliente Prueba l10n_ve'})
         cls.product = cls.env['product.product'].create({
             'name': 'Producto de Prueba',
