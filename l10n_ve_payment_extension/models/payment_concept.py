@@ -29,9 +29,9 @@ class PaymentConcept(models.Model):
 
     @api.model
     def _load_islr_concepts_from_csv(self):
-        file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'decreto_1818.csv')
+        file_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'decreto_1808.csv')
         if not os.path.exists(file_path):
-            _logger.warning("No se encontró el archivo decreto_1818.csv para cargar conceptos ISLR.")
+            _logger.warning("No se encontró el archivo decreto_1808.csv para cargar conceptos ISLR.")
             return
 
         type_person_map = {
@@ -74,7 +74,7 @@ class PaymentConcept(models.Model):
                         _logger.error("No se encontró la Tarifa N° 2 (Acumulativa) en el sistema.")
                         continue
                 else:
-                    # Buscar o crear la tarifa regular (fees.retention)
+                    # Buscar la tarifa regular (fees.retention)
                     tariff = self.env['fees.retention'].search([
                         ('percentage', '=', percentage),
                         ('apply_subtracting', '=', aplica_sustraendo),
@@ -82,18 +82,7 @@ class PaymentConcept(models.Model):
                     ], limit=1)
                     
                     if not tariff:
-                        tariff_name = f"{percentage}%"
-                        if aplica_sustraendo:
-                            tariff_name += " (Aplica Sustraendo)"
-                        
-                        tariff = self.env['fees.retention'].create({
-                            'name': tariff_name,
-                            'percentage': percentage,
-                            'apply_subtracting': aplica_sustraendo,
-                            'tax_unit_ids': tax_unit.id,
-                            'status': True,
-                            'accumulated_rate': False
-                        })
+                        raise ValidationError(f"Falta la tarifa de retención de {percentage}% (Sustraendo={aplica_sustraendo}) en el archivo XML de configuración. Por favor, declárela en fees_retention_data.xml.")
                 
                 tipo_persona_val = row['tipo_persona'].lower().strip()
                 residente_val = row['residente'].strip()
