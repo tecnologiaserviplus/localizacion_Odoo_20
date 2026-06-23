@@ -27,6 +27,7 @@
         "data/type_person_data.xml",
         "data/account_withholding_type_data.xml",
         "data/report_paperformat_data.xml",
+        "data/tax_unit_data.xml",
         "data/fees_retention_data.xml",
         "data/payment_concept_data.xml",
         "report/retention_line_report_views.xml",

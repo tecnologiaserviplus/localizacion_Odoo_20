@@ -48,8 +48,8 @@ class PaymentConcept(models.Model):
         if not tax_unit:
             _logger.warning("No hay Unidades Tributarias activas. Creando una por defecto para poder crear tarifas.")
             tax_unit = self.env['tax.unit'].create({
-                'name': '0,43 (Auto-Generada)',
-                'value': 0.43,
+                'name': '43',
+                'value': 43.0,
                 'status': True
             })
 
