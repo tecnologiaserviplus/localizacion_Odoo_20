@@ -574,7 +574,8 @@ class AccountMove(models.Model):
         try:
             payment_data = []
             for record in self:
-                content_data = record.invoice_payments_widget.get("content", [])
+                widget_data = record.invoice_payments_widget
+                content_data = widget_data.get("content", []) if isinstance(widget_data, dict) else []
                 if content_data:
                     for item in content_data:
                         payment = self.get_payment(item.get('account_payment_id'))

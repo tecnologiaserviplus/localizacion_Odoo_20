@@ -44,7 +44,7 @@ class TestAccumulatedRate(TransactionCase):
             })
 
         self.expense_account = self.env['account.account'].search([
-            ('company_id', '=', self.company.id),
+            ('company_ids', 'in', self.company.id),
             ('account_type', '=', 'expense'),
             ('deprecated', '=', False)
         ], limit=1)
@@ -54,13 +54,13 @@ class TestAccumulatedRate(TransactionCase):
                 'name': 'Test Expense Account',
                 'code': '600000',
                 'account_type': 'expense',
-                'company_id': self.company.id,
+                'company_ids': [Command.set([self.company.id])],
                 'reconcile': False,
             })
 
         # Cuenta de pasivo (para partner)
         self.payable_account = self.env['account.account'].search([
-            ('company_id', '=', self.company.id),
+            ('company_ids', 'in', self.company.id),
             ('account_type', '=', 'liability_payable'),
             ('deprecated', '=', False)
         ], limit=1)
@@ -70,7 +70,7 @@ class TestAccumulatedRate(TransactionCase):
                 'name': 'Test Payable Account',
                 'code': '200000',
                 'account_type': 'liability_payable',
-                'company_id': self.company.id,
+                'company_ids': [Command.set([self.company.id])],
                 'reconcile': True,
             })
 
