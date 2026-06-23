@@ -587,9 +587,8 @@ class AccountRetention(models.Model):
             in_invoices_dict[line.move_id] += line
 
         for lines in in_refunds_dict.values():
-            payment_vals["payment_method_id"] = (
-                self.env.ref("account.account_payment_method_manual_in").id,
-            )
+            payment_vals["payment_method_id"] = \
+                self.env.ref("account.account_payment_method_manual_in").id
             payment_vals["payment_type"] = "inbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             payment = Payment.create(payment_vals)
@@ -603,9 +602,8 @@ class AccountRetention(models.Model):
             lines.write({"payment_id": payment.id})
             payment.compute_retention_amount_from_retention_lines()
         for lines in in_invoices_dict.values():
-            payment_vals["payment_method_id"] = (
-                self.env.ref("account.account_payment_method_manual_out").id,
-            )
+            payment_vals["payment_method_id"] = \
+                self.env.ref("account.account_payment_method_manual_out").id
             payment_vals["payment_type"] = "outbound"
             if 'subsidiary' in self.env.company._fields:
                 if self.env.company.subsidiary:
@@ -650,9 +648,8 @@ class AccountRetention(models.Model):
             out_invoices_dict[line.move_id] += line
 
         for lines in out_refunds_dict.values():
-            payment_vals["payment_method_id"] = (
-                self.env.ref("account.account_payment_method_manual_out").id,
-            )
+            payment_vals["payment_method_id"] = \
+                self.env.ref("account.account_payment_method_manual_out").id
             payment_vals["payment_type"] = "outbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             payment = Payment.create(payment_vals)
@@ -666,9 +663,8 @@ class AccountRetention(models.Model):
             lines.write({"payment_id": payment.id})
             payment.compute_retention_amount_from_retention_lines()
         for lines in out_invoices_dict.values():
-            payment_vals["payment_method_id"] = (
-                self.env.ref("account.account_payment_method_manual_in").id,
-            )
+            payment_vals["payment_method_id"] = \
+                self.env.ref("account.account_payment_method_manual_in").id
             payment_vals["payment_type"] = "inbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             if 'subsidiary' in self.env.company._fields:

@@ -55,7 +55,7 @@ class TestAccumulatedRate(TransactionCase):
             self.retention_journal = self.env['account.journal'].create({
                 'name': 'Retention Journal',
                 'code': 'RET',
-                'type': 'general',
+                'type': 'bank',
                 'company_id': self.company.id,
             })
 
