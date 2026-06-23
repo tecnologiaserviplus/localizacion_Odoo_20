@@ -28,7 +28,6 @@
         "data/account_data.xml",
         "data/ir_actions_server.xml",
         "data/paperformats.xml",
-        "data/tax_unit_data.xml",
         "data/res_company_data.xml",
         "views/account_invoice_report.xml",
         "views/account_move.xml",
