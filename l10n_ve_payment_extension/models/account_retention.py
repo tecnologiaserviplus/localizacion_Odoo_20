@@ -1114,7 +1114,16 @@ class AccountRetention(models.Model):
         if not any(tax_ids):
             raise UserError(_("The invoice %s has no tax."), invoice_id.number)
 
-        withholding_amount = invoice_id.partner_id.withholding_type_id.value
+        withholding_partner = (
+            invoice_id.partner_id.commercial_partner_id
+            if invoice_id.partner_id.commercial_partner_id
+            else invoice_id.partner_id
+        )
+        withholding_amount = (
+            withholding_partner.withholding_type_id.value
+            if withholding_partner and withholding_partner.withholding_type_id
+            else 0.0
+        )
         lines_data = []
         tax_groups = invoice_id.tax_totals["subtotals"][0]["tax_groups"]
         for tax_group in tax_groups:

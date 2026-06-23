@@ -380,9 +380,6 @@ class AccountMoveRetention(models.Model):
             "partner_id": self.partner_id.id,
             "journal_id": journals[type_retention].id,
             "payment_type_retention": type_retention,
-            "payment_method_id": self.env.ref(
-                "account.account_payment_method_manual_in"
-            ).id,
             "is_retention": True,
             "foreign_rate": self.foreign_rate,
             "foreign_inverse_rate": self.foreign_inverse_rate,
@@ -403,6 +400,12 @@ class AccountMoveRetention(models.Model):
                     lambda rl: rl.state != "cancel"
                 ).ids
             )
+            
+        journal = self.env['account.journal'].browse(payment_vals["journal_id"])
+        pm_line = journal.outbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+        if not pm_line:
+            pm_line = journal.outbound_payment_method_line_ids[:1]
+        payment_vals["payment_method_line_id"] = pm_line.id
 
         payment = Payment.create(payment_vals)
         retention_vals = {
