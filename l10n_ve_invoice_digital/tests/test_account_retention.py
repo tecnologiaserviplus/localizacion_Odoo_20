@@ -45,8 +45,7 @@ class TestAccumulatedRate(TransactionCase):
 
         self.expense_account = self.env['account.account'].search([
             ('company_ids', 'in', self.company.id),
-            ('account_type', '=', 'expense'),
-            ('deprecated', '=', False)
+            ('account_type', '=', 'expense')
         ], limit=1)
 
         if not self.expense_account:
@@ -61,8 +60,7 @@ class TestAccumulatedRate(TransactionCase):
         # Cuenta de pasivo (para partner)
         self.payable_account = self.env['account.account'].search([
             ('company_ids', 'in', self.company.id),
-            ('account_type', '=', 'liability_payable'),
-            ('deprecated', '=', False)
+            ('account_type', '=', 'liability_payable')
         ], limit=1)
 
         if not self.payable_account:
