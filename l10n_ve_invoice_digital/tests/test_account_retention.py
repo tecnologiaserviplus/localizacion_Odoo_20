@@ -136,9 +136,10 @@ class TestAccumulatedRate(TransactionCase):
             'line_payment_concept_ids': [(4, self.line_concept.id, 0)]
         })
 
-        self.tax_group = self.env['account.tax.group'].search([], limit=1)
+        ve_country_id = self.env.ref('base.ve').id
+        self.tax_group = self.env['account.tax.group'].search([('country_id', '=', ve_country_id)], limit=1)
         if not self.tax_group:
-            self.tax_group = self.env['account.tax.group'].create({'name': 'Test Tax Group'})
+            self.tax_group = self.env['account.tax.group'].create({'name': 'Test Tax Group', 'country_id': ve_country_id})
 
         self.tax_iva16 = self.env['account.tax'].create({
             'name': 'IVA 16%',
@@ -146,6 +147,7 @@ class TestAccumulatedRate(TransactionCase):
             'amount_type': 'percent',
             'type_tax_use': 'sale',
             'tax_group_id': self.tax_group.id,
+            'country_id': ve_country_id,
         })
 
         self.product = self.env['product.product'].create({
