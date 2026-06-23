@@ -52,7 +52,7 @@ class TestAccumulatedRate(TransactionCase):
         ], limit=1)
 
         if not self.retention_journal:
-            self.retention_journal = self.env['account.journal'].create({
+            self.retention_journal = self.env['account.journal'].with_context(install_mode=True).create({
                 'name': 'Retention Journal',
                 'code': 'RET',
                 'type': 'bank',

@@ -587,8 +587,12 @@ class AccountRetention(models.Model):
             in_invoices_dict[line.move_id] += line
 
         for lines in in_refunds_dict.values():
-            payment_vals["payment_method_id"] = \
-                self.env.ref("account.account_payment_method_manual_in").id
+            journal = self.env['account.journal'].browse(payment_vals["journal_id"])
+            pm_line = journal.inbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+            if not pm_line:
+                pm_line = journal.inbound_payment_method_line_ids[:1]
+            payment_vals["payment_method_line_id"] = pm_line.id
+            payment_vals.pop("payment_method_id", None)
             payment_vals["payment_type"] = "inbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             payment = Payment.create(payment_vals)
@@ -602,8 +606,12 @@ class AccountRetention(models.Model):
             lines.write({"payment_id": payment.id})
             payment.compute_retention_amount_from_retention_lines()
         for lines in in_invoices_dict.values():
-            payment_vals["payment_method_id"] = \
-                self.env.ref("account.account_payment_method_manual_out").id
+            journal = self.env['account.journal'].browse(payment_vals["journal_id"])
+            pm_line = journal.outbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+            if not pm_line:
+                pm_line = journal.outbound_payment_method_line_ids[:1]
+            payment_vals["payment_method_line_id"] = pm_line.id
+            payment_vals.pop("payment_method_id", None)
             payment_vals["payment_type"] = "outbound"
             if 'subsidiary' in self.env.company._fields:
                 if self.env.company.subsidiary:
@@ -648,8 +656,12 @@ class AccountRetention(models.Model):
             out_invoices_dict[line.move_id] += line
 
         for lines in out_refunds_dict.values():
-            payment_vals["payment_method_id"] = \
-                self.env.ref("account.account_payment_method_manual_out").id
+            journal = self.env['account.journal'].browse(payment_vals["journal_id"])
+            pm_line = journal.outbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+            if not pm_line:
+                pm_line = journal.outbound_payment_method_line_ids[:1]
+            payment_vals["payment_method_line_id"] = pm_line.id
+            payment_vals.pop("payment_method_id", None)
             payment_vals["payment_type"] = "outbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             payment = Payment.create(payment_vals)
@@ -663,8 +675,12 @@ class AccountRetention(models.Model):
             lines.write({"payment_id": payment.id})
             payment.compute_retention_amount_from_retention_lines()
         for lines in out_invoices_dict.values():
-            payment_vals["payment_method_id"] = \
-                self.env.ref("account.account_payment_method_manual_in").id
+            journal = self.env['account.journal'].browse(payment_vals["journal_id"])
+            pm_line = journal.inbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+            if not pm_line:
+                pm_line = journal.inbound_payment_method_line_ids[:1]
+            payment_vals["payment_method_line_id"] = pm_line.id
+            payment_vals.pop("payment_method_id", None)
             payment_vals["payment_type"] = "inbound"
             payment_vals["foreign_rate"] = lines[0].foreign_currency_rate
             if 'subsidiary' in self.env.company._fields:
@@ -904,6 +920,16 @@ class AccountRetention(models.Model):
                 else "account.account_payment_method_manual_out"
             )
 
+            journal = self.env['account.journal'].browse(journal_id)
+            if payment_type == "inbound":
+                pm_line = journal.inbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+                if not pm_line:
+                    pm_line = journal.inbound_payment_method_line_ids[:1]
+            else:
+                pm_line = journal.outbound_payment_method_line_ids.filtered(lambda l: l.code == 'manual')
+                if not pm_line:
+                    pm_line = journal.outbound_payment_method_line_ids[:1]
+
             payment_vals.append(
                 {
                     "state": "draft",
@@ -912,7 +938,7 @@ class AccountRetention(models.Model):
                     "partner_id": line.move_id.partner_id.id,
                     "journal_id": journal_id,
                     "payment_type_retention": self.type_retention,
-                    "payment_method_id": self.env.ref(payment_method_ref).id,
+                    "payment_method_line_id": pm_line.id,
                     "is_retention": True,
                     "foreign_rate": line.move_id.foreign_rate,
                     "foreign_inverse_rate": line.move_id.foreign_inverse_rate,
