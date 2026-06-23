@@ -53,7 +53,7 @@ class TestAccumulatedRate(TransactionCase):
 
         if not self.retention_journal:
             outstanding_account = self.env['account.account'].search([
-                ('company_id', '=', self.company.id),
+                ('company_ids', 'in', self.company.id),
                 ('account_type', '=', 'asset_cash')
             ], limit=1)
             if not outstanding_account:
@@ -61,7 +61,7 @@ class TestAccumulatedRate(TransactionCase):
                     'name': 'Test Outstanding Account',
                     'code': '1010101010',
                     'account_type': 'asset_cash',
-                    'company_id': self.company.id,
+                    'company_ids': [Command.link(self.company.id)],
                 })
             
             self.retention_journal = self.env['account.journal'].with_context(install_mode=True).create({
