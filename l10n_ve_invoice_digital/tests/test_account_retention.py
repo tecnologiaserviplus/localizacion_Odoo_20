@@ -46,6 +46,28 @@ class TestAccumulatedRate(TransactionCase):
                 'company_id': self.company.id,
             })
 
+        self.retention_journal = self.env['account.journal'].search([
+            ('company_id', '=', self.company.id),
+            ('code', '=', 'RET')
+        ], limit=1)
+
+        if not self.retention_journal:
+            self.retention_journal = self.env['account.journal'].create({
+                'name': 'Retention Journal',
+                'code': 'RET',
+                'type': 'general',
+                'company_id': self.company.id,
+            })
+
+        self.company.write({
+            'iva_supplier_retention_journal_id': self.retention_journal.id,
+            'iva_customer_retention_journal_id': self.retention_journal.id,
+            'islr_supplier_retention_journal_id': self.retention_journal.id,
+            'islr_customer_retention_journal_id': self.retention_journal.id,
+            'municipal_supplier_retention_journal_id': self.retention_journal.id,
+            'municipal_customer_retention_journal_id': self.retention_journal.id,
+        })
+
         self.expense_account = self.env['account.account'].search([
             ('company_ids', 'in', self.company.id),
             ('account_type', '=', 'expense')
