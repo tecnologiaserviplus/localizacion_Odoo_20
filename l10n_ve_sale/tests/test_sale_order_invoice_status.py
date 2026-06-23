@@ -16,7 +16,17 @@ class TestSaleOrderInvoiceStatus(TransactionCase):
             'company_id': cls.env.company.id,
         })
 
-        cls.customer = cls.env['res.partner'].create({'name': 'Cliente Prueba l10n_ve'})
+        cls.acc_receivable = cls.env['account.account'].create({
+            'name': 'Cuentas por Cobrar',
+            'code': '110000',
+            'account_type': 'asset_receivable',
+            'company_ids': [Command.set([cls.env.company.id])],
+            'reconcile': True,
+        })
+        cls.customer = cls.env['res.partner'].create({
+            'name': 'Cliente Prueba l10n_ve',
+            'property_account_receivable_id': cls.acc_receivable.id,
+        })
         cls.acc_income = cls.env['account.account'].create({
             'name': 'Ingresos de Prueba',
             'code': '400000',

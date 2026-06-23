@@ -26,6 +26,8 @@ class TestAccountMoveApiCalls(TransactionCase):
                 "currency_id": self.currency_usd.id,
                 "foreign_currency_id": self.currency_vef.id,
                 "invoice_digital_tfhka": True,
+                "account_fiscal_country_id": self.env.ref('base.ve').id,
+                "country_id": self.env.ref('base.ve').id,
             }
         )
 

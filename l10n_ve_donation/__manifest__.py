@@ -3,8 +3,9 @@
     "version": "19.0.1.0.0",
     "category": "Accounting/Accounting",
     "summary": "Venezuela - Donaciones",
-    "author": "",
-    "website": "",
+    "author": "tecnologiaserviplus",
+    "license": "LGPL-3",
+    "website": "https://serviplusve.com/",
     "depends": [
         "l10n_ve_accountant",
         "l10n_ve_stock",
