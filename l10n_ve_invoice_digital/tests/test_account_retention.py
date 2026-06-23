@@ -52,12 +52,28 @@ class TestAccumulatedRate(TransactionCase):
         ], limit=1)
 
         if not self.retention_journal:
+            outstanding_account = self.env['account.account'].search([
+                ('company_id', '=', self.company.id),
+                ('account_type', '=', 'asset_cash')
+            ], limit=1)
+            if not outstanding_account:
+                outstanding_account = self.env['account.account'].create({
+                    'name': 'Test Outstanding Account',
+                    'code': '1010101010',
+                    'account_type': 'asset_cash',
+                    'company_id': self.company.id,
+                })
+            
             self.retention_journal = self.env['account.journal'].with_context(install_mode=True).create({
                 'name': 'Retention Journal',
                 'code': 'RET',
                 'type': 'bank',
                 'company_id': self.company.id,
+                'default_account_id': outstanding_account.id,
             })
+            
+            for line in self.retention_journal.inbound_payment_method_line_ids + self.retention_journal.outbound_payment_method_line_ids:
+                line.payment_account_id = outstanding_account.id
 
         self.company.write({
             'iva_supplier_retention_journal_id': self.retention_journal.id,
