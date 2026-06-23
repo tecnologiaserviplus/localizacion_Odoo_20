@@ -16,9 +16,12 @@ class TestAccumulatedRate(TransactionCase):
         self.company = self.env.company
         self.currency = self.env.ref("base.VEF")
         self.foreign_currency = self.env.ref("base.USD")
+        ve_country_id = self.env.ref('base.ve').id
         self.env.user.tz = "America/Caracas"
         self.company.write(
             {
+                'country_id': ve_country_id,
+                'account_fiscal_country_id': ve_country_id,
                 'currency_id': self.currency.id,
                 'foreign_currency_id': self.foreign_currency.id, 
                 "username_tfhka": "usuario_prueba",
