@@ -106,7 +106,7 @@ class PaymentConcept(models.Model):
                 # Para evitar duplicados de código
                 code_val = row['codigo']
                 if code_val.startswith('0'):
-                    # Binaural usa códigos numéricos como enteros (ej: 2 en vez de 002)
+                    # Serviplus usa códigos numéricos como enteros (ej: 2 en vez de 002)
                     code_val = str(int(code_val))
 
                 concepts_dict[clean_name].append({

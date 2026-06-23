@@ -72,12 +72,12 @@ msgid "<strong>Contabilizado por</strong>"
 msgstr ""
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.binaural_accountant_inherit_report_payment_receipt_document
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.serviplus_accountant_inherit_report_payment_receipt_document
 msgid "<strong>Cuenta Emisora: </strong>"
 msgstr ""
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.binaural_accountant_inherit_report_payment_receipt_document
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.serviplus_accountant_inherit_report_payment_receipt_document
 msgid "<strong>Cuenta Receptora: </strong>"
 msgstr ""
 
@@ -529,7 +529,7 @@ msgid "Financial Document"
 msgstr "Documento financiero"
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.binaural_accountant_inherit_report_payment_receipt_document
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.serviplus_accountant_inherit_report_payment_receipt_document
 msgid "Firma Autorizada"
 msgstr ""
 
@@ -540,7 +540,7 @@ msgid "Foreign Amount"
 msgstr "Importe Alterno"
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.view_account_tree_inherit_binaural_accountant
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.view_account_tree_inherit_serviplus_accountant
 msgid "Foreign Amount total"
 msgstr ""
 
@@ -875,7 +875,7 @@ msgid "Journal Item"
 msgstr "Apunte contable"
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.binaural_accountant_inherit_report_payment_receipt_document
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.serviplus_accountant_inherit_report_payment_receipt_document
 msgid "La cantidad de"
 msgstr ""
 
@@ -1617,7 +1617,7 @@ msgid "You do not have permissions to create/update a journal with this type."
 msgstr "No tienes permisos para crear/actualizar un diario de este tipo."
 
 #. module: l10n_ve_accountant
-#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.binaural_accountant_inherit_report_payment_receipt_document
+#: model_terms:ir.ui.view,arch_db:l10n_ve_accountant.serviplus_accountant_inherit_report_payment_receipt_document
 msgid "____________________________________________"
 msgstr ""
 

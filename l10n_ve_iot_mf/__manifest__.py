@@ -9,8 +9,8 @@
     "license": "LGPL-3",
     "category": "Accounting",
     "version": "19.0.1.0.1",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "depends": [
         "iot",
         "account",

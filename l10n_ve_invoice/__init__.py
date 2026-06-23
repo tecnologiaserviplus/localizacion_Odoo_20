@@ -2,7 +2,7 @@ from . import controllers
 from . import models
 from . import wizard
 
-old_module = "binaural_invoice"
+old_module = "serviplus_invoice"
 new_module = "l10n_ve_invoice"
 
 def pre_init_hook(env):

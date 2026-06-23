@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <xpath expr="//app[@name='l10n_ve_base']" position="inside">
                 
-                <block title="Advance Payment" name="binaural_advance_payment_settings">
+                <block title="Advance Payment" name="serviplus_advance_payment_settings">
                     <setting help="Passive and reconcilable accounting account">
                         <field name="advance_customer_account_id" />
                     </setting>
@@ -19,7 +19,7 @@
                     </setting>
                 </block>
 
-                <block title="Advance Payment IGTF" name="binaural_igtf_settings">
+                <block title="Advance Payment IGTF" name="serviplus_igtf_settings">
                     
                         <setting string="IGTF Journal">
                             <field name="advance_payment_igtf_journal_id" domain="[('type', '=', 'general')]"/>

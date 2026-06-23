@@ -5,7 +5,7 @@ import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
 export class FiscalMachinePopup extends Component {
-  static template = "binaural_pos_mf.FiscalMachinePopup";
+  static template = "serviplus_pos_mf.FiscalMachinePopup";
   static defaultProps = {
     cancelText: _t("Cancel"),
     title: _t("Fiscal Reports"),

@@ -2,8 +2,8 @@
     "name": "Venezuela - Bloqueo Días Fiscales",
     "summary": "Agrega configuraciones para restringir la creación de facturas.",
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
     "version": "1.0",
     "depends": [

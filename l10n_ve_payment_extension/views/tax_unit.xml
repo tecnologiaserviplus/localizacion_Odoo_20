@@ -3,8 +3,8 @@
 
     <data>
 
-        <record id="view_tax_unit_list_binaural_payment_extension" model="ir.ui.view">
-            <field name="name">view.tax.unit.list.binaural.payment.extension</field>
+        <record id="view_tax_unit_list_serviplus_payment_extension" model="ir.ui.view">
+            <field name="name">view.tax.unit.list.serviplus.payment.extension</field>
             <field name="model">tax.unit</field>
             <field name="arch" type="xml">
                 <list>
@@ -15,8 +15,8 @@
             </field>
         </record>
 
-        <record id="view_tax_unit_form_binaural_payment_extension" model="ir.ui.view">
-            <field name="name">view.tax.unit.form.binaural.payment.extension</field>
+        <record id="view_tax_unit_form_serviplus_payment_extension" model="ir.ui.view">
+            <field name="name">view.tax.unit.form.serviplus.payment.extension</field>
             <field name="model">tax.unit</field>
             <field name="arch" type="xml">
                 <form string="Tax unit">
@@ -36,7 +36,7 @@
             </field>
         </record> 
 
-        <record id="view_search_tax_unit_binaural_payment_extension" model="ir.ui.view">
+        <record id="view_search_tax_unit_serviplus_payment_extension" model="ir.ui.view">
             <field name="name">Tax unit</field>
             <field name="model">tax.unit</field>
             <field name="arch" type="xml">
@@ -46,7 +46,7 @@
             </field>
         </record>
 
-        <record id="action_tax_unit_binaural_payment_extension" model="ir.actions.act_window">
+        <record id="action_tax_unit_serviplus_payment_extension" model="ir.actions.act_window">
             <field name="name">Tax unit</field>
             <field name="res_model">tax.unit</field>
             <field name="type">ir.actions.act_window</field>

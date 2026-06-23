@@ -3,7 +3,7 @@ from . import wizard
 from . import report
 
 from odoo import SUPERUSER_ID, api
-old_module = "binaural_accountant"
+old_module = "serviplus_accountant"
 new_module = "l10n_ve_accountant"
 
 def pre_init_hook(env):
@@ -15,7 +15,7 @@ def reassign_account_data_ids(env):
     
 def reassign_tax_unit_data_ids(env):
     tax_unit_data = {
-        "tax_unit_data_binaural_payment_extension":"tax_unit_data_l10n_ve_payment_extension"        
+        "tax_unit_data_serviplus_payment_extension":"tax_unit_data_l10n_ve_payment_extension"        
     }
     
     for old_name, new_name in tax_unit_data.items():

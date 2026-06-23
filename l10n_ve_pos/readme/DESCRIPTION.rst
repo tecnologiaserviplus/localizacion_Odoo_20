@@ -1,4 +1,4 @@
-#Binaural POS
+#Serviplus POS
 
 Este modulo se encarga de realizar los calculos y guardar los montos en la moneda alterna 
 registrada en la configuracion asi como tambien validaciones.

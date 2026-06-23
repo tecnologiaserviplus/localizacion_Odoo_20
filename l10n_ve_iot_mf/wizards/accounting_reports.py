@@ -6,7 +6,7 @@ from odoo.exceptions import UserError
 import xlsxwriter
 
 
-class WizardAccountingReportsBinauralInvoice(models.TransientModel):
+class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     _inherit = "wizard.accounting.reports"
 
     with_fiscal_machine = fields.Boolean(default=False)

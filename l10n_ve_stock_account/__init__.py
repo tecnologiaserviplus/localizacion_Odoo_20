@@ -1,7 +1,7 @@
 from . import models
 from . import wizard
 
-old_module = "binaural_stock_accountant"
+old_module = "serviplus_stock_accountant"
 new_module = "l10n_ve_stock_account"
 other_module = "l10n_ve_inventory_book"
 

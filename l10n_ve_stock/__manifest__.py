@@ -4,8 +4,8 @@
         Inventario para la localización en Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://www.binauraldev.com",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Stock",
     "version": "19.0.1.0.0",
     "depends": [

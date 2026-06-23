@@ -2,7 +2,7 @@ import logging
 import re
 from odoo import models, fields, api, _
 from odoo.exceptions import MissingError, ValidationError
-from ...tools import binaural_cne_query
+from ...tools import serviplus_cne_query
 
 _logger = logging.getLogger(__name__)
 
@@ -122,7 +122,7 @@ class ResPartner(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         """This function assign the name of the person by the vat number and the prefix of the vat number
-        calling the function get_default_name_by_vat from binaural_cne_query before create the partner
+        calling the function get_default_name_by_vat from serviplus_cne_query before create the partner
 
         Args:
             prefix_vat (string): prefix of the vat number (V)
@@ -138,7 +138,7 @@ class ResPartner(models.Model):
                 name = vals.get("name")
                 vat = vals.get("vat")
                 if prefix_vat == "V" and not name and prefix_vat in ["V", "E"]:
-                    name, flag = binaural_cne_query.get_default_name_by_vat(
+                    name, flag = serviplus_cne_query.get_default_name_by_vat(
                         self, prefix_vat, vat
                     )
                     if not flag:
@@ -172,7 +172,7 @@ class ResPartner(models.Model):
     @api.onchange("vat", "prefix_vat")
     def _onchange_(self):
         """This function assign the name of the person by the vat number and the prefix of the vat number
-        calling the function get_default_name_by_vat from binaural_cne_query
+        calling the function get_default_name_by_vat from serviplus_cne_query
     
         Args:
             prefix_vat (string): prefix of the vat number (V)
@@ -180,7 +180,7 @@ class ResPartner(models.Model):
         """
         if self.vat and not self.name and self.prefix_vat in ["V", "E"]:
             self._check_vat()
-            name, flag = binaural_cne_query.get_default_name_by_vat(self, self.prefix_vat, self.vat)
+            name, flag = serviplus_cne_query.get_default_name_by_vat(self, self.prefix_vat, self.vat)
             if not flag:
                 return
             for record in self:

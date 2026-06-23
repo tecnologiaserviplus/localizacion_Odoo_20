@@ -4,7 +4,7 @@ import { registry } from '@web/core/registry';
 import { IoTConnectionErrorDialog } from '@iot/iot_connection_error_dialog';
 import { IoTLongpolling } from '@iot/iot_longpolling';
 
-export class BinauralIoTLongpolling extends IoTLongpolling {
+export class ServiplusIoTLongpolling extends IoTLongpolling {
   constructor(dialogService) {
     super(...arguments);
     this.POLL_TIMEOUT = 6000000;
@@ -15,7 +15,7 @@ export class BinauralIoTLongpolling extends IoTLongpolling {
 export const iotLongpollingService = {
   dependencies: ['dialog'],
   start(_, { dialog }) {
-    return new BinauralIoTLongpolling(dialog);
+    return new ServiplusIoTLongpolling(dialog);
   }
 };
 

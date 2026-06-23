@@ -1,1 +1,1 @@
-* Anderson Armeya <anderson@binauraldev.com>
+* Anderson Armeya <anderson@serviplusdev.com>

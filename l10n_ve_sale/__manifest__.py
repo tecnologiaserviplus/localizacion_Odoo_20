@@ -4,8 +4,8 @@
         Módulo de Ventas Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Sales/Sales",
     "version": "19.0.1.0.0",
     # any module necessary for this one to work correctly

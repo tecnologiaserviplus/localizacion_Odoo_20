@@ -8,7 +8,7 @@ from .test_igtf_common_partner_special_VEF import IGTFTestCommon
 _logger = logging.getLogger(__name__)
 
 # Tasa de conversión: 1$ = 201.47bs
-# docker exec -u odoo -it proj2 odoo --test-tags igtf -i binaural_advance_payment_igtf --without-demo=True --stop-after-init -d testneuvo5
+# docker exec -u odoo -it proj2 odoo --test-tags igtf -i serviplus_advance_payment_igtf --without-demo=True --stop-after-init -d testneuvo5
 
 @tagged("igtf_test_2", "igtf_run", "-at_install", "post_install")
 class TestIGTFNEW(IGTFTestCommon): 

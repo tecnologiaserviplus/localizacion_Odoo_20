@@ -6,8 +6,8 @@
     "description": """
         Este módulo personaliza las reglas de listas de precio, precios en moneda extranjera y precios unitarios.
     """,
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Purchase",
     "depends": ["account", "account_invoice_pricelist", "l10n_ve_sale"],
     "data": [

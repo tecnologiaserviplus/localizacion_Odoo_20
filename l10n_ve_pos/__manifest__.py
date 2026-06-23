@@ -4,10 +4,10 @@
         Módulo de POS (Punto de Venta) en Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "support": "contacto@binaural.dev",
+    "author": "tecnologiaserviplus",
+    "support": "contacto@serviplus.dev",
     "category": "Point of Sale",
-    "website": "https://binauraldev.com/",
+    "website": "https://serviplusve.com/",
     "version": "1.1",
     # any module necessary for this one to work correctly
     "depends": [

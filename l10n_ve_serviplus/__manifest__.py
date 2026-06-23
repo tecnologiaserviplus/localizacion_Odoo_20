@@ -1,10 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
-    "name": "Venezuela - Binaural",
+    "name": "Venezuela - Serviplus",
     "website": "https://www.odoo.com/documentation/17.0/applications/finance/fiscal_localizations.html",
     "icon": "/account/static/description/l10n.png",
     "countries": ["ve"],
-    "author": "Odoo S.A., Binaural C.A",
+    "author": "Odoo S.A., Serviplus C.A",
     "category": "Accounting/Localizations/Account Charts",
     "description": """
         Chart of Account for Venezuela.

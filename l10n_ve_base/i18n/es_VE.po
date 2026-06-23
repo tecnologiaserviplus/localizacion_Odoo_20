@@ -16,6 +16,6 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: l10n_ve_base
-#: model_terms:ir.ui.view,arch_db:l10n_ve_base.res_config_settings_view_form_binaural_base
-msgid "Binaural Settings"
-msgstr "Configuración Binaural"
+#: model_terms:ir.ui.view,arch_db:l10n_ve_base.res_config_settings_view_form_serviplus_base
+msgid "Serviplus Settings"
+msgstr "Configuración Serviplus"

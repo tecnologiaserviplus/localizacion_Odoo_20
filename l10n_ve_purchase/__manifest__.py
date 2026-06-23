@@ -6,8 +6,8 @@
     "description": """
         Este módulo personaliza el proceso de gestión de compras para cumplir con las regulaciones venezolanas.
     """,
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Purchase",
     "depends": ["purchase", "account"],
     "data": [

@@ -6,7 +6,7 @@ from . import wizard
 import logging
 _logger = logging.getLogger(__name__)
 
-old_module = "binaural_pos"
+old_module = "serviplus_pos"
 new_module = "l10n_ve_pos"
 
 def pre_init_hook(env):

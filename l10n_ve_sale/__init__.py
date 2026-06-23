@@ -2,7 +2,7 @@ from . import models
 from . import report
 
 
-old_module = "binaural_sale"
+old_module = "serviplus_sale"
 new_module = "l10n_ve_sale"
 
 def pre_init_hook(env):

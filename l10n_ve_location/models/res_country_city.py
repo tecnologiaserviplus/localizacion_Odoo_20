@@ -1,7 +1,7 @@
 from odoo import fields, models
 
 
-class ResCountryCityBinauralLocalizacion(models.Model):
+class ResCountryCityServiplusLocalizacion(models.Model):
     _name = "res.country.city"
     _rec_name = "name"
     _description = "City"

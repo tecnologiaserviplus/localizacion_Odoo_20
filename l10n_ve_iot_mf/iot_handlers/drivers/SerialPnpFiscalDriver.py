@@ -91,7 +91,7 @@ class SerialPnPFiscalDriver(SerialBaseFiscalDriver):
 
     def _test(self):
         _send_to_pnp("H", self._connection)
-        _send_to_pnp("I|Binaural Test", self._connection)
+        _send_to_pnp("I|Serviplus Test", self._connection)
         _send_to_pnp("J", self._connection)
         return {"valid": True, "msg": "Test exitoso"}
 

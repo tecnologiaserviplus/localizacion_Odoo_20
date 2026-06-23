@@ -6,19 +6,19 @@ from odoo.addons.account.models.chart_template import template
 class AccountChartTemplate(models.AbstractModel):
     _inherit = "account.chart.template"
 
-    @template("ve_binaural")
-    def _get_ve_binaural_template_data(self):
+    @template("ve_serviplus")
+    def _get_ve_serviplus_template_data(self):
         return {
             "code_digits": "7",
             "property_account_receivable_id": "account_activa_account_11130501",
             "property_account_payable_id": "account_activa_account_21101001",
             "property_account_expense_categ_id": "account_activa_account_61600101",
             "property_account_income_categ_id": "account_activa_account_41051001",
-            "name": _("Venezuela - Binaural"),
+            "name": _("Venezuela - Serviplus"),
         }
 
-    @template("ve_binaural", "res.company")
-    def _get_ve_binaural_res_company(self):
+    @template("ve_serviplus", "res.company")
+    def _get_ve_serviplus_res_company(self):
         return {
             self.env.company.id: {
                 "account_fiscal_country_id": "base.ve",

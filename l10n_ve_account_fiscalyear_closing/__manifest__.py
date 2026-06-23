@@ -4,8 +4,8 @@
         Procesos de cierre de fin de año fiscal en Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Accounting/Localizations/Account Chart",
     "version": "1.0",
     "depends": [

@@ -5,8 +5,8 @@
     """,
     "version": "19.0.1.0.1",
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Accounting/Localizations/Account Chart",
     "depends": [
         "l10n_ve_rate",

@@ -91,7 +91,7 @@ TAX = {
 }
 
 
-class BinauralDriverController(DriverController):
+class ServiplusDriverController(DriverController):
     @http.route(
         "/hw_drivers/event", type="json", auth="none", cors="*", csrf=False, save_session=False
     )
@@ -284,7 +284,7 @@ class SerialFiscalDriver(SerialDriver):
     def test(self, data):
         self.SendCmd("7")
         self.SendCmd("800")
-        self.SendCmd("80$Binaural Test")
+        self.SendCmd("80$Serviplus Test")
         self.SendCmd("80!Documento de pruebas")
         self.SendCmd("810")
         self.data["value"] = {"status": "true"}

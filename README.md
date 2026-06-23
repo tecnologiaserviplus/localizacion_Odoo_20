@@ -2,7 +2,7 @@
 
 ## Propósito de esta Localización
 
-En Binaural C.A., estamos comprometidos con el desarrollo de herramientas que impulsen la mejora continua de nuestro país. Por eso, hemos decidido liberar esta localización venezolana para Odoo con el objetivo de:
+En Multiservicios Serviplus, C.A., estamos comprometidos con el desarrollo de herramientas que impulsen la mejora continua de nuestro país. Por eso, hemos decidido liberar esta localización venezolana para Odoo con el objetivo de:
 
 - Construir una localización **robusta**, **estable** y **escalable** que cumpla con las necesidades fiscales, contables y legales de Venezuela.
 - Permitir que la comunidad de software libre pueda colaborar y aportar ideas que optimicen las herramientas existentes y fomenten el crecimiento tecnológico en el país.
@@ -145,7 +145,7 @@ Estamos trabajando para mejorar continuamente esta localización. Entre nuestros
 
 ## Descargo de Responsabilidad
 
-Esta localización se proporciona "tal cual", sin garantías de ningún tipo, expresas o implícitas. El uso de esta localización es bajo tu propia responsabilidad. Binaural C.A. no se hace responsable por el uso indebido del software o por incumplimientos legales derivados de su implementación.
+Esta localización se proporciona "tal cual", sin garantías de ningún tipo, expresas o implícitas. El uso de esta localización es bajo tu propia responsabilidad. Multiservicios Serviplus, C.A. no se hace responsable por el uso indebido del software o por incumplimientos legales derivados de su implementación.
 
 ---
 
@@ -153,16 +153,16 @@ Queremos dar un especial agradecimiento a las personas que han colaborado con es
 
 - Daniela Gomez : [@DanielaGomezR93](https://github.com/DanielaGomezR93)
 - Anderson Armeya : [@andyengit](https://github.com/andyengit)
-- Miguel Gozaine : [@miguel-binaural](https://github.com/miguel-binaural)
-- Carlos Linarez : [@Carlos-Lin-Binaural](https://github.com/Carlos-Lin-Binaural)
+- Miguel Gozaine : [@miguel-serviplus](https://github.com/miguel-serviplus)
+- Carlos Linarez : [@Carlos-Lin-Serviplus](https://github.com/Carlos-Lin-Serviplus)
 - Yeison Asuaje : [@yeisonasuaje](https://github.com/yeisonasuaje)
 - Ana Paulina Calles : [@binapaulina](https://github.com/binapaulina)
 - Bryan Garcia : [@AlebgDev](https://github.com/AlebgDev)
 - Ysabel Godoy : [@ysabelgodoydelgado](https://github.com/ysabelgodoydelgado)
 - David Aldana : [@bin-daldana](https://github.com/bin-daldana)
-- Mauricio Istúriz : [@isturizbinaural](https://github.com/isturizbinaural) / [@isturiz](https://github.com/isturiz)
+- Mauricio Istúriz : [@isturizserviplus](https://github.com/isturizserviplus) / [@isturiz](https://github.com/isturiz)
 - Rubén Gonzalez : [@rsgg04](https://github.com/rsgg04)
-- David Mendoza : [@deardavidBinaural](https://github.com/deardavidBinaural)
+- David Mendoza : [@deardavidServiplus](https://github.com/deardavidServiplus)
 - Omar Yépez : [@OmarYepez29](https://github.com/OmarYepez29)
 - Mariuska Parra : [@Mariuskaparra](https://github.com/Mariuskaparra)
 - Valmore Canelon : [@valmorec](https://github.com/valmorec)

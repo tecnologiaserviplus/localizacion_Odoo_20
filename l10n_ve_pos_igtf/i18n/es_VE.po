@@ -134,6 +134,6 @@ msgid "Apply IGTF"
 msgstr "Aplicar IGTF"
 
 #. module: l10n_ve_pos_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_pos_igtf.res_config_settings_binaural_pos_igtf
+#: model_terms:ir.ui.view,arch_db:l10n_ve_pos_igtf.res_config_settings_serviplus_pos_igtf
 msgid "Calculate IGTF with payments made in USD on current box"
 msgstr "Calcular IGTF con pagos realizados en USD en caja actual."

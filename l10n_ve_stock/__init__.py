@@ -1,7 +1,7 @@
 from . import models
 from . import wizard
 
-old_module = "binaural_stock"
+old_module = "serviplus_stock"
 new_module = "l10n_ve_stock"
 
 def pre_init_hook(env):

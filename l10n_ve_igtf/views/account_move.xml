@@ -1,6 +1,6 @@
 <odoo>
-    <record id="view_form_move_inherited_binaural_advance_payment" model="ir.ui.view">
-        <field name="name">account.move.binaural.advance.payment</field>
+    <record id="view_form_move_inherited_serviplus_advance_payment" model="ir.ui.view">
+        <field name="name">account.move.serviplus.advance.payment</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form" />
         <field name="arch" type="xml">

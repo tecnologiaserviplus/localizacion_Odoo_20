@@ -1,5 +1,5 @@
 =======================
-Binaural Technical IGTF
+Serviplus Technical IGTF
 =======================
 
 .. 
@@ -14,7 +14,7 @@ Binaural Technical IGTF
 
 |badge1|
 
-#Binaural IGTF (Tecnico)
+#Serviplus IGTF (Tecnico)
 
 Este modulo permite realizar los calculos basicos y mostrarlos en el Componente de totales.
 
@@ -46,19 +46,19 @@ Créditos
 Autor/es
 ~~~~~~~~
 
-* Binauraldev
+* Serviplusdev
 
 Contribuidores
 ~~~~~~~~~~~~~~
 
-* Anderson Armeya <anderson@binauraldev.com>
-* Bryan Garcia <bryan@binauraldev.com>
+* Anderson Armeya <anderson@serviplusdev.com>
+* Bryan Garcia <bryan@serviplusdev.com>
 
 Mantenedor/es
 ~~~~~~~~~~~~~
 
-Este módulo es mantenido por Binaural.
+Este módulo es mantenido por Serviplus.
 
-.. image:: https://binauraldev.com/wp-content/uploads/2022/01/logo-binaural.png
-   :alt: Binaural dev
-   :target: https://binauraldev.com/
+.. image:: https://serviplusdev.com/wp-content/uploads/2022/01/logo-serviplus.png
+   :alt: Serviplus dev
+   :target: https://serviplusdev.com/

@@ -4,8 +4,8 @@
         Módulo de Retenciones Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Accountant/Accountant",
     "version": "19.0.2.0.3",
     "depends": [

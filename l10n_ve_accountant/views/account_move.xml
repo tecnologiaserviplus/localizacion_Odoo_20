@@ -206,8 +206,8 @@
             </field>
         </field>
     </record>
-    <record id="view_account_tree_inherit_binaural_accountant" model="ir.ui.view">
-        <field name="name">view.account.list.inherit.binaural.accountant</field>
+    <record id="view_account_tree_inherit_serviplus_accountant" model="ir.ui.view">
+        <field name="name">view.account.list.inherit.serviplus.accountant</field>
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_tree" />
         <field name="arch" type="xml">

@@ -4,8 +4,8 @@
         Limitación de Odoo-Studio para la localización en Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Base",
     "version": "1.0",
     # any module necessary for this one to work correctly

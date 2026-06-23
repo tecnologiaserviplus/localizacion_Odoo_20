@@ -4,8 +4,8 @@
         Inventario/Contabilidad para la localización en Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://www.binauraldev.com",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Stock Account",
     "version": "19.0.1.1.4",
     "depends": [

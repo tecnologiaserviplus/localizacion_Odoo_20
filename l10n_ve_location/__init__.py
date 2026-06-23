@@ -3,7 +3,7 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-old_module = "binaural_location"
+old_module = "serviplus_location"
 new_module = "l10n_ve_location"
 
 def pre_init_hook(env):

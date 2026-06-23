@@ -585,8 +585,8 @@ msgstr "Última fecha del período final"
 
 #. module: l10n_ve_account_fiscalyear_closing
 #: model:ir.model.fields,field_description:l10n_ve_account_fiscalyear_closing.field_account_fiscalyear_closing_config__l_map
-#: model_terms:ir.ui.view,arch_db:l10n_ve_account_fiscalyear_closing.account_fiscal_year_closing_inherit_binaural
-#: model_terms:ir.ui.view,arch_db:l10n_ve_account_fiscalyear_closing.account_fiscal_year_closing_template_inherit_binaural
+#: model_terms:ir.ui.view,arch_db:l10n_ve_account_fiscalyear_closing.account_fiscal_year_closing_inherit_serviplus
+#: model_terms:ir.ui.view,arch_db:l10n_ve_account_fiscalyear_closing.account_fiscal_year_closing_template_inherit_serviplus
 msgid "Load Accounts"
 msgstr "Cargar Cuentas"
 

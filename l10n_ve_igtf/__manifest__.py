@@ -16,8 +16,8 @@
     * Soporte para pagos multimoneda y validación de diarios de efectivo/banco.
     * Integración de flujos de cancelación de anticipos mediante asistente.
     """,
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
     "version": "19.0.1.2.2",
 

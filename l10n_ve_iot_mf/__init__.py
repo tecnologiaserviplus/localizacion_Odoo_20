@@ -2,7 +2,7 @@ from . import models
 from . import wizards
 from . import controllers
 
-old_module = "binaural_iot_mf"
+old_module = "serviplus_iot_mf"
 new_module = "l10n_ve_iot_mf"
 
 def pre_init_hook(env):

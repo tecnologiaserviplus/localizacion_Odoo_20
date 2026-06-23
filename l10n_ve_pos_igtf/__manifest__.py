@@ -3,8 +3,8 @@
     "summary": "Módulo para calcular el IGTF (Impuesto sobre transacciones financieras grandes) en POS.",
     "license": "LGPL-3",
     "description": "Modulo para calculos del impuesto IGTF (Impuesto a las grandes transacciones financieras) en POS",
-    "author": "Binauraldev",
-    "website": "https://binauraldev.com/",
+    "author": "Serviplusdev",
+    "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
     "version": "1.0",
     "depends": [
@@ -24,5 +24,5 @@
         ],
     },
     "application": True,
-    "binaural": True,
+    "serviplus": True,
 }

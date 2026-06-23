@@ -1,5 +1,5 @@
 ====================
-Binaural Retenciones
+Serviplus Retenciones
 ====================
 
 .. 
@@ -332,13 +332,13 @@ Créditos
 Autor/es
 ~~~~~~~~
 
-* Binauraldev
+* Serviplusdev
 
 Mantenedor/es
 ~~~~~~~~~~~~~
 
-Este módulo es mantenido por Binaural.
+Este módulo es mantenido por Serviplus.
 
-.. image:: https://binauraldev.com/wp-content/uploads/2022/01/logo-binaural.png
-   :alt: Binaural dev
-   :target: https://binauraldev.com/
+.. image:: https://serviplusdev.com/wp-content/uploads/2022/01/logo-serviplus.png
+   :alt: Serviplus dev
+   :target: https://serviplusdev.com/

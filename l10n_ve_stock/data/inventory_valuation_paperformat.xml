@@ -1,7 +1,7 @@
 <odoo>
 
     <data noupdate="1">
-        <record id="inventory_valuation_report_paperformat_binaural_stock" model="report.paperformat">
+        <record id="inventory_valuation_report_paperformat_serviplus_stock" model="report.paperformat">
             <field name="name">Inventory Valuation Paperformat</field>
             <field name="default" eval="True"/>
             <field name="format">A4</field>

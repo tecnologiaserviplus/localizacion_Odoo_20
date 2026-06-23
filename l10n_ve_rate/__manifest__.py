@@ -4,8 +4,8 @@
         Módulo para configurar el tipo de cambio de Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Technical",
     "version": "1.1",
     "depends": ["base", "l10n_ve_base"],

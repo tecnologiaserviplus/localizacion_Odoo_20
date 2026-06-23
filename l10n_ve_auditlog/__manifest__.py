@@ -4,8 +4,8 @@
         Módulo de Auditoría de la localización de Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Technical",
     "version": "1.0",
     "data": [

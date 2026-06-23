@@ -4,8 +4,8 @@
        Módulo para información de contactos de Venezuela
     """,
     "license": "LGPL-3",
-    "author": "binaural-dev",
-    "website": "https://binauraldev.com/",
+    "author": "tecnologiaserviplus",
+    "website": "https://serviplusve.com/",
     "category": "Contacts/Contacts",
     "version": "1.3",
     "depends": ["base", "contacts", "account", "l10n_ve_rate", "l10n_ve_location"],

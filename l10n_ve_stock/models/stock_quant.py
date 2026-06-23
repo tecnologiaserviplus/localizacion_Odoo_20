@@ -77,18 +77,18 @@ class StockQuan(models.Model):
                 ).mapped("quantity")
             ) - sum(quants.mapped("reserved_quantity"))
 
-            # >>> BINAURAL
+            # >>> SERVIPLUS
             # if float_compare(quantity, available_quantity, precision_rounding=rounding) > 0:
             #     raise UserError(_('It is not possible to reserve more products of %s than you have in stock.', product_id.display_name))
-            # <<< BINAURAL
+            # <<< SERVIPLUS
         elif float_compare(quantity, 0, precision_rounding=rounding) < 0:
             # if we want to unreserve
             available_quantity = sum(quants.mapped("reserved_quantity"))
 
-            # >>> BINAURAL
+            # >>> SERVIPLUS
             # if float_compare(abs(quantity), available_quantity, precision_rounding=rounding) > 0:
             #     raise UserError(_('It is not possible to unreserve more products of %s than you have in stock.', product_id.display_name))
-            # <<< BINAURAL
+            # <<< SERVIPLUS
         else:
             return reserved_quants
 
@@ -106,17 +106,17 @@ class StockQuan(models.Model):
                 strict=strict,
             )
 
-        # >>> BINAURAL
+        # >>> SERVIPLUS
         quants = quants.filtered(
             lambda quant: quant.location_id.id == product_id.physical_location_id.id
         )
-        # <<< BINAURAL
+        # <<< SERVIPLUS
 
         for quant in quants:
             if float_compare(quantity, 0, precision_rounding=rounding) > 0:
-                # >>> BINAURAL
+                # >>> SERVIPLUS
                 max_quantity_on_quant = quantity
-                # <<< BINAURAL
+                # <<< SERVIPLUS
                 if float_compare(max_quantity_on_quant, 0, precision_rounding=rounding) <= 0:
                     continue
                 max_quantity_on_quant = min(max_quantity_on_quant, quantity)

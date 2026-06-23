@@ -2,7 +2,7 @@ from odoo import fields, models, api, _
 from odoo.exceptions import UserError, ValidationError
 
 
-class ResCountryMunicipalityBinauralLocalizacion(models.Model):
+class ResCountryMunicipalityServiplusLocalizacion(models.Model):
     _name = "res.country.municipality"
     _rec_name = "name"
     _description = "Municipality"

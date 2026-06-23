@@ -193,7 +193,7 @@ msgstr ""
 
 #. module: l10n_ve_invoice
 #: model:ir.ui.menu,name:l10n_ve_invoice.account_report_menu
-#: model_terms:ir.ui.view,arch_db:l10n_ve_invoice.wizard_binaural_facturacion_reportes_view
+#: model_terms:ir.ui.view,arch_db:l10n_ve_invoice.wizard_serviplus_facturacion_reportes_view
 msgid "Accounting Reports"
 msgstr "Informes contables"
 
@@ -351,11 +351,11 @@ msgstr "Fecha de Primer Pago"
 
 #. module: l10n_ve_invoice
 #: model:ir.actions.report,name:l10n_ve_invoice.action_invoice_free_form_l10n_ve_invoice
-msgid "Free Form Binaural"
-msgstr "Forma Libre (Binaural)"
+msgid "Free Form Serviplus"
+msgstr "Forma Libre (Serviplus)"
 
 #. module: l10n_ve_invoice
-#: model_terms:ir.ui.view,arch_db:l10n_ve_invoice.wizard_binaural_facturacion_reportes_view
+#: model_terms:ir.ui.view,arch_db:l10n_ve_invoice.wizard_serviplus_facturacion_reportes_view
 msgid "Generar Informe"
 msgstr ""
 

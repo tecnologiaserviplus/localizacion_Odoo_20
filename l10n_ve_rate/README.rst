@@ -1,5 +1,5 @@
 =======================
-Binaural Tasa de Cambio
+Serviplus Tasa de Cambio
 =======================
 
 .. 
@@ -14,24 +14,24 @@ Binaural Tasa de Cambio
 
 |badge1|
 
-El módulo "Binaural Tasa de cambio" es una herramienta que te permite seleccionar una moneda alternativa en el sistema y realizar cálculos relacionados con esa moneda. 
+El módulo "Serviplus Tasa de cambio" es una herramienta que te permite seleccionar una moneda alternativa en el sistema y realizar cálculos relacionados con esa moneda. 
 Este módulo es utilizado por varios otros módulos técnicos, los cuales son:
 
-* Binaural Contabilidad
-* Binaural IGTF Tecnico 
-* Binaural IGTF
-* Binaural Pos
-* Binaural Retenciones
-* Binaural Cuentas Analiticas
-* Binaural Anticipos
-* Binaural Anticipos IGTF
-* Binaural Compras
-* Binaural Ventas
-* Binaural Vendedores
-* Binaural Inventario
-* Binaural Importaciones
+* Serviplus Contabilidad
+* Serviplus IGTF Tecnico 
+* Serviplus IGTF
+* Serviplus Pos
+* Serviplus Retenciones
+* Serviplus Cuentas Analiticas
+* Serviplus Anticipos
+* Serviplus Anticipos IGTF
+* Serviplus Compras
+* Serviplus Ventas
+* Serviplus Vendedores
+* Serviplus Inventario
+* Serviplus Importaciones
 
-Estos módulos dependen del módulo "Binaural Tasa de cambio" para funcionar correctamente y aprovechar las funcionalidades relacionadas con la moneda alternativa.
+Estos módulos dependen del módulo "Serviplus Tasa de cambio" para funcionar correctamente y aprovechar las funcionalidades relacionadas con la moneda alternativa.
 
 
 **Tabla de Contenidos**
@@ -60,13 +60,13 @@ Créditos
 Autor/es
 ~~~~~~~~
 
-* Binauraldev
+* Serviplusdev
 
 Mantenedor/es
 ~~~~~~~~~~~~~
 
-Este módulo es mantenido por Binaural.
+Este módulo es mantenido por Serviplus.
 
-.. image:: https://binauraldev.com/wp-content/uploads/2022/01/logo-binaural.png
-   :alt: Binaural dev
-   :target: https://binauraldev.com/
+.. image:: https://serviplusdev.com/wp-content/uploads/2022/01/logo-serviplus.png
+   :alt: Serviplus dev
+   :target: https://serviplusdev.com/

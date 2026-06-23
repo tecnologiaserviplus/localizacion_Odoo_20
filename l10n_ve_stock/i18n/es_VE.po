@@ -113,7 +113,7 @@ msgid "All"
 msgstr "Todos"
 
 #. module: l10n_ve_stock
-#: model_terms:ir.ui.view,arch_db:l10n_ve_stock.view_stock_quantity_history_inherit_binaural_stock
+#: model_terms:ir.ui.view,arch_db:l10n_ve_stock.view_stock_quantity_history_inherit_serviplus_stock
 msgid "All Warehouse"
 msgstr "Todos los Almacenes"
 
@@ -267,7 +267,7 @@ msgid "Dispatch Guide"
 msgstr "Configuración de guía de despacho"
 
 #. module: l10n_ve_stock
-#: model_terms:ir.ui.view,arch_db:l10n_ve_stock.view_stock_quantity_history_inherit_binaural_stock
+#: model_terms:ir.ui.view,arch_db:l10n_ve_stock.view_stock_quantity_history_inherit_serviplus_stock
 msgid "Download"
 msgstr "Descargar"
 

@@ -13,7 +13,7 @@ _logger = logging.getLogger(__name__)
 INIT_LINES = 7
 
 
-class WizardAccountingReportsBinauralInvoice(models.TransientModel):
+class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     _name = "wizard.accounting.reports"
     _description = "Wizard para generar reportes de libro de compra y ventas"
     _check_company_auto = True

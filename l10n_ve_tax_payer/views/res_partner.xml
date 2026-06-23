@@ -1,8 +1,8 @@
 
 <odoo>
     <data>
-        <record id="res_partner_binaural_taxpayer" model="ir.ui.view">
-            <field name="name">res.partner.binaural.taxpayer</field>
+        <record id="res_partner_serviplus_taxpayer" model="ir.ui.view">
+            <field name="name">res.partner.serviplus.taxpayer</field>
             <field name="model">res.partner</field>
             <field name="inherit_id" ref="base.view_partner_form"/>
             <field name="arch" type="xml">

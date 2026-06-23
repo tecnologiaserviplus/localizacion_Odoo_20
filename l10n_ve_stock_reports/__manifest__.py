@@ -4,8 +4,8 @@
         Módulo de libro de Inventario Venezuela
     """,
     "license": "LGPL-3",
-    "author": "Binauraldev",
-    "website": "https://www.binauraldev.com",
+    "author": "Serviplusdev",
+    "website": "https://serviplusve.com/",
     "category": "Stock / Inventory",
     "version": "1.0",
     "depends": ["stock", "account","sale_stock"],

@@ -371,7 +371,7 @@ msgid "Is a IGTF journal?"
 msgstr "¿Es un diario de IGTF?"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_account_payment_form_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_account_payment_form_serviplus_advance_payment
 msgid "Is advance payment"
 msgstr "Es anticipo"
 
@@ -731,42 +731,42 @@ msgstr "Activar revalorización"
 
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "You have"
 msgstr "Tiene"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "outstanding credits"
 msgstr "créditos pendientes"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "outstanding debits"
 msgstr "débitos pendientes"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "advances"
 msgstr "anticipos pendientes"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "listed below for this customer."
 msgstr "que se muestran a continuación para este cliente."
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "listed below for this vendor."
 msgstr "que se muestran a continuación para este proveedor."
 
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "outstanding credits and advances"
 msgstr "créditos y anticipos pendientes"
 
 #. module: l10n_ve_igtf
-#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_binaural_advance_payment
+#: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.view_form_move_inherited_serviplus_advance_payment
 msgid "outstanding debits and advances"
 msgstr "débitos y anticipos pendientes"

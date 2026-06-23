@@ -6,8 +6,8 @@
     "description": "Venezuela - Integración de Punto de Venta con Maquina Fiscal",
     "sequence": "1",
     "license": "LGPL-3",
-    "author": "Binaural.dev",
-    "support": "contacto@binaural.dev",
+    "author": "Serviplus.dev",
+    "support": "contacto@serviplus.dev",
     "depends": [
         "point_of_sale",
         "l10n_ve_pos",
@@ -35,5 +35,5 @@
     "installable": True,
     "application": False,
     "auto_install": False,
-    "binaural": True,
+    "serviplus": True,
 }

@@ -1,5 +1,5 @@
 <templates id="template" xml:space="preserve">
-    <t t-name="binaural_pos_mf.FiscalMachinePopup">
+    <t t-name="serviplus_pos_mf.FiscalMachinePopup">
         <div class="popup">
             <header class="title drag-handle">
                 <t t-esc="props.title" />

@@ -27,7 +27,7 @@ patch(PaymentScreen.prototype, {
       return;
     } // do nothing if no selected payment line
 
-    // >>  BINAURAL
+    // >>  SERVIPLUS
     if (!this.selectedPaymentLine.payment_method.is_foreign_currency) {
       return super.updateSelectedPaymentline(amount);
     }

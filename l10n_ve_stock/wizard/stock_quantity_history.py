@@ -60,7 +60,7 @@ class StockQuantityHistoryInh(models.TransientModel):
             lot_id=False, owner_id=False, package_id=False,  to_date=inventory_datetime
         )
         
-        module_last_cost = self.env["ir.module.module"].search([('name', "ilike", "binaural_last_cost")])
+        module_last_cost = self.env["ir.module.module"].search([('name', "ilike", "serviplus_last_cost")])
         last_cost_installed = True if module_last_cost.state == "installed" else False
         if last_cost_installed:
             FIELDSPRODUCTS.append("latest_standard_price")

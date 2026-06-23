@@ -51,7 +51,7 @@ msgstr "Escáneres de código de barras/Lectores de tarjetas"
 #. odoo-javascript
 #: code:addons/l10n_ve_pos_mf/static/src/xml/DebugWidget.xml:0
 #, python-format
-msgid "Binaural"
+msgid "Serviplus"
 msgstr ""
 
 #. module: l10n_ve_pos_mf
