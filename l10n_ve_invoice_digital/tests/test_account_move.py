@@ -190,6 +190,8 @@ class TestAccountMoveApiCalls(TransactionCase):
             'list_price': 100,
             'barcode': '123456789',
             'taxes_id': [(6, 0, [self.tax_iva16.id])],
+            'property_account_income_id': self.acc_income.id,
+            'property_account_expense_id': self.acc_income.id,
         })
 
     def _create_invoice(

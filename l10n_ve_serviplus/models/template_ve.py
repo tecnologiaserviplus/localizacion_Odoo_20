@@ -14,7 +14,7 @@ class AccountChartTemplate(models.AbstractModel):
             "property_account_payable_id": "account_activa_account_21101001",
             "property_account_expense_categ_id": "account_activa_account_61600101",
             "property_account_income_categ_id": "account_activa_account_41051001",
-            "name": _("Venezuela - Serviplus"),
+            "name": _("Serviplus"),
         }
 
     @template("ve_serviplus", "res.company")

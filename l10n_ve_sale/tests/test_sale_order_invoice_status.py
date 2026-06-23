@@ -17,10 +17,18 @@ class TestSaleOrderInvoiceStatus(TransactionCase):
         })
 
         cls.customer = cls.env['res.partner'].create({'name': 'Cliente Prueba l10n_ve'})
+        cls.acc_income = cls.env['account.account'].create({
+            'name': 'Ingresos de Prueba',
+            'code': '400000',
+            'account_type': 'income',
+            'company_ids': [Command.set([cls.env.company.id])],
+        })
+
         cls.product = cls.env['product.product'].create({
             'name': 'Producto de Prueba',
             'type': 'consu',
             'invoice_policy': 'delivery',
+            'property_account_income_id': cls.acc_income.id,
         })
 
     def test_01_partially_billed_status(self):
