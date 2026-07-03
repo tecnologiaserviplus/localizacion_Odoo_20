@@ -391,12 +391,14 @@ class AccountRetentionLine(models.Model):
     @api.depends("invoice_amount", "foreign_invoice_amount")
     def _compute_amounts(self):
         base_currency_is_vef = self.env.company.currency_id == self.env.ref("base.VEF")
-        if not base_currency_is_vef:
-            for line in self:
-                if line.invoice_amount > 0 and line.foreign_invoice_amount > 0:
-                    line.invoice_amount = line.foreign_invoice_amount * (
-                        1 / line.foreign_currency_rate
-                    )
+        for line in self:
+            if not base_currency_is_vef and line.invoice_amount > 0 and line.foreign_invoice_amount > 0 and line.foreign_currency_rate:
+                line.invoice_amount = line.foreign_invoice_amount * (
+                    1 / line.foreign_currency_rate
+                )
+            else:
+                line.invoice_amount = line.invoice_amount
+                line.foreign_invoice_amount = line.foreign_invoice_amount
 
     @api.onchange(
         "invoice_amount",
@@ -426,7 +428,11 @@ class AccountRetentionLine(models.Model):
             lambda l: (not l.retention_id and l.payment_concept_id)
             or (l.retention_id.type_retention == "islr" and l.retention_id.type == "in_invoice")
         )
-        for record in islr_supplier_retention_lines:
+        for record in self:
+            if record not in islr_supplier_retention_lines:
+                record.retention_amount = record.retention_amount
+                record.foreign_retention_amount = record.foreign_retention_amount
+                continue
             foreign_rate = record.move_id.foreign_rate
             if not foreign_rate:
                 foreign_rate = 1
