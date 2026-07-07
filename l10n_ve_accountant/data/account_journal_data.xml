@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Use noupdate="1" so it only creates them once and doesn't overwrite user changes later -->
+    <data noupdate="1">
+        <record id="journal_retention_iva" model="account.journal">
+            <field name="name">Retenciones de IVA</field>
+            <field name="code">R-IVA</field>
+            <field name="type">bank</field>
+        </record>
+
+        <record id="journal_retention_islr" model="account.journal">
+            <field name="name">Retenciones de ISLR</field>
+            <field name="code">RISLR</field>
+            <field name="type">bank</field>
+        </record>
+
+        <record id="journal_retention_municipal" model="account.journal">
+            <field name="name">Retenciones Municipales</field>
+            <field name="code">R-MUN</field>
+            <field name="type">bank</field>
+        </record>
+    </data>
+</odoo>

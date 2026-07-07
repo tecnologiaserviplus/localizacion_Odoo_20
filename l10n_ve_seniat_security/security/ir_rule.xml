@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- 1. Bloqueo Global de Eliminación (Unlink) de Facturas No Borrador -->
+        <!-- Odoo base and localization might have this, but we reinforce it here for all Seniat groups -->
+        <record id="seniat_rule_account_move_unlink_draft_only" model="ir.rule">
+            <field name="name">SENIAT: Solo eliminar facturas en borrador</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="domain_force">[('state', '=', 'draft')]</field>
+            <field name="groups" eval="[(4, ref('group_seniat_accountant_senior')), (4, ref('group_seniat_accountant_analyst')), (4, ref('group_seniat_admin_variant_invoice'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 2. Bloqueo Global de Eliminación (Unlink) de Pagos -->
+        <record id="seniat_rule_account_payment_unlink_draft_only" model="ir.rule">
+            <field name="name">SENIAT: Solo eliminar pagos en borrador</field>
+            <field name="model_id" ref="account.model_account_payment"/>
+            <field name="domain_force">[('state', '=', 'draft')]</field>
+            <field name="groups" eval="[(4, ref('group_seniat_treasury_manager')), (4, ref('group_seniat_treasury_analyst'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 3. Segregación de Diarios: Analista de Contabilidad NO ve bancos -->
+        <record id="seniat_rule_analyst_no_bank_journals" model="ir.rule">
+            <field name="name">SENIAT: Analista Contable NO ve Bancos</field>
+            <field name="model_id" ref="account.model_account_journal"/>
+            <field name="domain_force">[('type', 'not in', ('bank', 'cash'))]</field>
+            <field name="groups" eval="[(4, ref('group_seniat_accountant_analyst'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- 4. Bloqueo de Eliminación de Guías de Despacho (Stock Picking) para Almacén -->
+        <record id="seniat_rule_stock_picking_unlink_draft_only" model="ir.rule">
+            <field name="name">SENIAT: Almacén NO elimina transferencias hechas</field>
+            <field name="model_id" ref="stock.model_stock_picking"/>
+            <field name="domain_force">[('state', '=', 'draft')]</field>
+            <field name="groups" eval="[(4, ref('group_seniat_inventory'))]"/>
+            <field name="perm_read" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- 5. Variantes de Facturas de Compra para Analista Administrativo -->
+        <record id="seniat_rule_admin_analyst_purchase_invoices_only" model="ir.rule">
+            <field name="name">SENIAT: Analista Administrativo (Variante) solo Facturas de Compra</field>
+            <field name="model_id" ref="account.model_account_move"/>
+            <field name="domain_force">[('move_type', 'in', ('in_invoice', 'in_refund', 'in_receipt'))]</field>
+            <field name="groups" eval="[(4, ref('group_seniat_admin_analyst_variant_purchase'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+    </data>
+</odoo>

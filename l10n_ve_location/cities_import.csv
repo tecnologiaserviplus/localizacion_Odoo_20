@@ -1,0 +1,77 @@
+id,name,state_id/id,country_id/id
+res_country_city_1,Caracas,l10n_ve_location.res_country_state_1,base.ve
+res_country_city_2,Puerto Ayacucho,l10n_ve_location.res_country_state_2,base.ve
+res_country_city_3,Barcelona,l10n_ve_location.res_country_state_3,base.ve
+res_country_city_4,Puerto La Cruz,l10n_ve_location.res_country_state_3,base.ve
+res_country_city_5,El Tigre,l10n_ve_location.res_country_state_3,base.ve
+res_country_city_6,Anaco,l10n_ve_location.res_country_state_3,base.ve
+res_country_city_7,Lechería,l10n_ve_location.res_country_state_3,base.ve
+res_country_city_8,San Fernando de Apure,l10n_ve_location.res_country_state_4,base.ve
+res_country_city_9,Guasdualito,l10n_ve_location.res_country_state_4,base.ve
+res_country_city_10,Maracay,l10n_ve_location.res_country_state_5,base.ve
+res_country_city_11,Turmero,l10n_ve_location.res_country_state_5,base.ve
+res_country_city_12,La Victoria,l10n_ve_location.res_country_state_5,base.ve
+res_country_city_13,Cagua,l10n_ve_location.res_country_state_5,base.ve
+res_country_city_14,El Limón,l10n_ve_location.res_country_state_5,base.ve
+res_country_city_15,Barinas,l10n_ve_location.res_country_state_6,base.ve
+res_country_city_16,Socopó,l10n_ve_location.res_country_state_6,base.ve
+res_country_city_17,Ciudad Bolívar,l10n_ve_location.res_country_state_7,base.ve
+res_country_city_18,Ciudad Guayana,l10n_ve_location.res_country_state_7,base.ve
+res_country_city_19,Upata,l10n_ve_location.res_country_state_7,base.ve
+res_country_city_20,Valencia,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_21,Puerto Cabello,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_22,Guacara,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_23,Mariara,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_24,San Diego,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_25,Naguanagua,l10n_ve_location.res_country_state_8,base.ve
+res_country_city_26,San Carlos,l10n_ve_location.res_country_state_9,base.ve
+res_country_city_27,Tinaquillo,l10n_ve_location.res_country_state_9,base.ve
+res_country_city_28,Tucupita,l10n_ve_location.res_country_state_10,base.ve
+res_country_city_29,Coro,l10n_ve_location.res_country_state_11,base.ve
+res_country_city_30,Punto Fijo,l10n_ve_location.res_country_state_11,base.ve
+res_country_city_31,San Juan de los Morros,l10n_ve_location.res_country_state_12,base.ve
+res_country_city_32,Valle de la Pascua,l10n_ve_location.res_country_state_12,base.ve
+res_country_city_33,Calabozo,l10n_ve_location.res_country_state_12,base.ve
+res_country_city_34,Barquisimeto,l10n_ve_location.res_country_state_13,base.ve
+res_country_city_35,Carora,l10n_ve_location.res_country_state_13,base.ve
+res_country_city_36,Cabudare,l10n_ve_location.res_country_state_13,base.ve
+res_country_city_37,El Tocuyo,l10n_ve_location.res_country_state_13,base.ve
+res_country_city_38,Mérida,l10n_ve_location.res_country_state_14,base.ve
+res_country_city_39,El Vigía,l10n_ve_location.res_country_state_14,base.ve
+res_country_city_40,Tovar,l10n_ve_location.res_country_state_14,base.ve
+res_country_city_41,Los Teques,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_42,Guarenas,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_43,Guatire,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_44,Cúa,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_45,Ocumare del Tuy,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_46,Charallave,l10n_ve_location.res_country_state_15,base.ve
+res_country_city_47,Maturín,l10n_ve_location.res_country_state_16,base.ve
+res_country_city_48,Punta de Mata,l10n_ve_location.res_country_state_16,base.ve
+res_country_city_49,La Asunción,l10n_ve_location.res_country_state_17,base.ve
+res_country_city_50,Porlamar,l10n_ve_location.res_country_state_17,base.ve
+res_country_city_51,Pampatar,l10n_ve_location.res_country_state_17,base.ve
+res_country_city_52,Juan Griego,l10n_ve_location.res_country_state_17,base.ve
+res_country_city_53,Guanare,l10n_ve_location.res_country_state_18,base.ve
+res_country_city_54,Acarigua,l10n_ve_location.res_country_state_18,base.ve
+res_country_city_55,Araure,l10n_ve_location.res_country_state_18,base.ve
+res_country_city_56,Cumaná,l10n_ve_location.res_country_state_19,base.ve
+res_country_city_57,Carúpano,l10n_ve_location.res_country_state_19,base.ve
+res_country_city_58,San Cristóbal,l10n_ve_location.res_country_state_20,base.ve
+res_country_city_59,Táriba,l10n_ve_location.res_country_state_20,base.ve
+res_country_city_60,Rubio,l10n_ve_location.res_country_state_20,base.ve
+res_country_city_61,San Antonio del Táchira,l10n_ve_location.res_country_state_20,base.ve
+res_country_city_62,Trujillo,l10n_ve_location.res_country_state_21,base.ve
+res_country_city_63,Valera,l10n_ve_location.res_country_state_21,base.ve
+res_country_city_64,Boconó,l10n_ve_location.res_country_state_21,base.ve
+res_country_city_65,San Felipe,l10n_ve_location.res_country_state_22,base.ve
+res_country_city_66,Yaritagua,l10n_ve_location.res_country_state_22,base.ve
+res_country_city_67,Chivacoa,l10n_ve_location.res_country_state_22,base.ve
+res_country_city_68,Maracaibo,l10n_ve_location.res_country_state_23,base.ve
+res_country_city_69,Cabimas,l10n_ve_location.res_country_state_23,base.ve
+res_country_city_70,Ciudad Ojeda,l10n_ve_location.res_country_state_23,base.ve
+res_country_city_71,Machiques,l10n_ve_location.res_country_state_23,base.ve
+res_country_city_72,San Francisco,l10n_ve_location.res_country_state_23,base.ve
+res_country_city_73,La Guaira,l10n_ve_location.res_country_state_24,base.ve
+res_country_city_74,Maiquetía,l10n_ve_location.res_country_state_24,base.ve
+res_country_city_75,Catia La Mar,l10n_ve_location.res_country_state_24,base.ve
+res_country_city_76,Macuto,l10n_ve_location.res_country_state_24,base.ve

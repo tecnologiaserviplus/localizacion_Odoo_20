@@ -1,0 +1,385 @@
+<odoo>
+  <data>
+    <!-- Principales Ciudades de Venezuela -->
+    <record id="res_country_city_1" model="res.country.city">
+      <field name="name">Caracas</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_1"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_2" model="res.country.city">
+      <field name="name">Puerto Ayacucho</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_2"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_3" model="res.country.city">
+      <field name="name">Barcelona</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_3"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_4" model="res.country.city">
+      <field name="name">Puerto La Cruz</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_3"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_5" model="res.country.city">
+      <field name="name">El Tigre</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_3"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_6" model="res.country.city">
+      <field name="name">Anaco</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_3"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_7" model="res.country.city">
+      <field name="name">Lechería</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_3"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_8" model="res.country.city">
+      <field name="name">San Fernando de Apure</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_4"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_9" model="res.country.city">
+      <field name="name">Guasdualito</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_4"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_10" model="res.country.city">
+      <field name="name">Maracay</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_5"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_11" model="res.country.city">
+      <field name="name">Turmero</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_5"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_12" model="res.country.city">
+      <field name="name">La Victoria</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_5"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_13" model="res.country.city">
+      <field name="name">Cagua</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_5"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_14" model="res.country.city">
+      <field name="name">El Limón</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_5"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_15" model="res.country.city">
+      <field name="name">Barinas</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_6"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_16" model="res.country.city">
+      <field name="name">Socopó</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_6"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_17" model="res.country.city">
+      <field name="name">Ciudad Bolívar</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_7"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_18" model="res.country.city">
+      <field name="name">Ciudad Guayana</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_7"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_19" model="res.country.city">
+      <field name="name">Upata</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_7"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_20" model="res.country.city">
+      <field name="name">Valencia</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_21" model="res.country.city">
+      <field name="name">Puerto Cabello</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_22" model="res.country.city">
+      <field name="name">Guacara</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_23" model="res.country.city">
+      <field name="name">Mariara</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_24" model="res.country.city">
+      <field name="name">San Diego</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_25" model="res.country.city">
+      <field name="name">Naguanagua</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_8"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_26" model="res.country.city">
+      <field name="name">San Carlos</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_9"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_27" model="res.country.city">
+      <field name="name">Tinaquillo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_9"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_28" model="res.country.city">
+      <field name="name">Tucupita</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_10"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_29" model="res.country.city">
+      <field name="name">Coro</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_11"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_30" model="res.country.city">
+      <field name="name">Punto Fijo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_11"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_31" model="res.country.city">
+      <field name="name">San Juan de los Morros</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_12"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_32" model="res.country.city">
+      <field name="name">Valle de la Pascua</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_12"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_33" model="res.country.city">
+      <field name="name">Calabozo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_12"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_34" model="res.country.city">
+      <field name="name">Barquisimeto</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_13"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_35" model="res.country.city">
+      <field name="name">Carora</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_13"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_36" model="res.country.city">
+      <field name="name">Cabudare</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_13"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_37" model="res.country.city">
+      <field name="name">El Tocuyo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_13"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_38" model="res.country.city">
+      <field name="name">Mérida</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_14"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_39" model="res.country.city">
+      <field name="name">El Vigía</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_14"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_40" model="res.country.city">
+      <field name="name">Tovar</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_14"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_41" model="res.country.city">
+      <field name="name">Los Teques</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_42" model="res.country.city">
+      <field name="name">Guarenas</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_43" model="res.country.city">
+      <field name="name">Guatire</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_44" model="res.country.city">
+      <field name="name">Cúa</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_45" model="res.country.city">
+      <field name="name">Ocumare del Tuy</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_46" model="res.country.city">
+      <field name="name">Charallave</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_15"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_47" model="res.country.city">
+      <field name="name">Maturín</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_16"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_48" model="res.country.city">
+      <field name="name">Punta de Mata</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_16"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_49" model="res.country.city">
+      <field name="name">La Asunción</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_17"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_50" model="res.country.city">
+      <field name="name">Porlamar</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_17"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_51" model="res.country.city">
+      <field name="name">Pampatar</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_17"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_52" model="res.country.city">
+      <field name="name">Juan Griego</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_17"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_53" model="res.country.city">
+      <field name="name">Guanare</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_18"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_54" model="res.country.city">
+      <field name="name">Acarigua</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_18"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_55" model="res.country.city">
+      <field name="name">Araure</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_18"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_56" model="res.country.city">
+      <field name="name">Cumaná</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_19"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_57" model="res.country.city">
+      <field name="name">Carúpano</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_19"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_58" model="res.country.city">
+      <field name="name">San Cristóbal</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_20"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_59" model="res.country.city">
+      <field name="name">Táriba</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_20"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_60" model="res.country.city">
+      <field name="name">Rubio</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_20"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_61" model="res.country.city">
+      <field name="name">San Antonio del Táchira</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_20"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_62" model="res.country.city">
+      <field name="name">Trujillo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_21"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_63" model="res.country.city">
+      <field name="name">Valera</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_21"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_64" model="res.country.city">
+      <field name="name">Boconó</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_21"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_65" model="res.country.city">
+      <field name="name">San Felipe</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_22"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_66" model="res.country.city">
+      <field name="name">Yaritagua</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_22"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_67" model="res.country.city">
+      <field name="name">Chivacoa</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_22"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_68" model="res.country.city">
+      <field name="name">Maracaibo</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_23"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_69" model="res.country.city">
+      <field name="name">Cabimas</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_23"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_70" model="res.country.city">
+      <field name="name">Ciudad Ojeda</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_23"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_71" model="res.country.city">
+      <field name="name">Machiques</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_23"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_72" model="res.country.city">
+      <field name="name">San Francisco</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_23"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_73" model="res.country.city">
+      <field name="name">La Guaira</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_24"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_74" model="res.country.city">
+      <field name="name">Maiquetía</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_24"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_75" model="res.country.city">
+      <field name="name">Catia La Mar</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_24"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+    <record id="res_country_city_76" model="res.country.city">
+      <field name="name">Macuto</field>
+      <field name="state_id" ref="l10n_ve_location.res_country_state_24"/>
+      <field name="country_id" ref="base.ve"/>
+    </record>
+  </data>
+</odoo>

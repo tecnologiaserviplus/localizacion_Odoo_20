@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Categoria Principal -->
+        <record id="module_category_seniat_security" model="ir.module.category">
+            <field name="name">Seguridad SENIAT</field>
+            <field name="description">Perfiles con segregación de funciones (Providencia 0071).</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- A. Ámbito Financiero y Fiscal (Críticos) -->
+        
+        <!-- 1. Contador Principal -->
+        <record id="group_seniat_accountant_senior" model="res.groups">
+            <field name="name">Contabilidad / Contador Principal</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_manager'))]"/>
+            <field name="comment">Permisos totales de contabilidad, sin posibilidad de eliminar asientos o facturas publicadas.</field>
+        </record>
+
+        <!-- 2. Analista de Contabilidad -->
+        <record id="group_seniat_accountant_analyst" model="res.groups">
+            <field name="name">Contabilidad / Analista de Contabilidad</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+            <field name="comment">Permisos operativos para registrar facturas y retenciones. Sin acceso a diarios de banco.</field>
+        </record>
+
+        <!-- 3. Tesorero -->
+        <record id="group_seniat_treasury_manager" model="res.groups">
+            <field name="name">Tesorería / Tesorero</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_invoice'))]"/>
+            <field name="comment">Permisos sobre pagos y conciliación bancaria. No crea facturas.</field>
+        </record>
+
+        <!-- 4. Analista de Tesorería -->
+        <record id="group_seniat_treasury_analyst" model="res.groups">
+            <field name="name">Tesorería / Analista de Tesorería</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_readonly'))]"/>
+            <field name="comment">Registra pagos. No crea facturas ni concilia.</field>
+        </record>
+
+        <!-- 5. Administrador -->
+        <record id="group_seniat_admin" model="res.groups">
+            <field name="name">Administración / Administrador</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_readonly'))]"/>
+            <field name="comment">Vista global sin permisos operativos de contabilidad pura.</field>
+        </record>
+
+        <!-- 6. Analista Administrativo -->
+        <record id="group_seniat_admin_analyst" model="res.groups">
+            <field name="name">Administración / Analista Administrativo</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Bloqueada la creación de facturas fiscales y pagos.</field>
+        </record>
+
+        <!-- A-1. Variantes Flexibles -->
+        <record id="group_seniat_admin_variant_invoice" model="res.groups">
+            <field name="name">Administración / Administrador (Variante Facturación)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('group_seniat_admin')), (4, ref('account.group_account_invoice'))]"/>
+            <field name="comment">Vista global + permiso para crear y validar facturas fiscales.</field>
+        </record>
+
+        <record id="group_seniat_admin_analyst_variant_purchase" model="res.groups">
+            <field name="name">Administración / Analista Administrativo (Variante Compras)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('group_seniat_admin_analyst'))]"/>
+            <field name="comment">Permite registrar Facturas de Compra (Cuentas por Pagar).</field>
+        </record>
+
+        <!-- B. Ámbito Operativo -->
+        
+        <record id="group_seniat_sales" model="res.groups">
+            <field name="name">Ventas / Vendedores (Sin Facturación)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        </record>
+
+        <record id="group_seniat_purchase" model="res.groups">
+            <field name="name">Compras / Compradores (Sin Facturación)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('purchase.group_purchase_user'))]"/>
+        </record>
+
+        <record id="group_seniat_inventory" model="res.groups">
+            <field name="name">Inventario / Almacenistas (Bloqueado)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+        </record>
+
+        <record id="group_seniat_pos" model="res.groups">
+            <field name="name">Punto de Venta / Cajeros (Bloqueado)</field>
+            <field name="category_id" ref="module_category_seniat_security"/>
+            <field name="implied_ids" eval="[(4, ref('point_of_sale.group_pos_user'))]"/>
+        </record>
+    </data>
+</odoo>

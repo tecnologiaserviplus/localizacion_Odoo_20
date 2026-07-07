@@ -26,6 +26,7 @@
         "security/ir.model.access.csv",
         "security/ir_rule.xml",
         "data/account_data.xml",
+        "data/account_journal_data.xml",
         "data/ir_actions_server.xml",
         "data/paperformats.xml",
         "data/res_company_data.xml",
