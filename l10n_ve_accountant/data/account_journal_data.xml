@@ -2,22 +2,49 @@
 <odoo>
     <!-- Use noupdate="1" so it only creates them once and doesn't overwrite user changes later -->
     <data noupdate="1">
+        
+        <!-- Cuentas Puente (Para evitar el crash de create_asset al auto-generarlas) -->
+        <record id="account_retention_iva" model="account.account">
+            <field name="name">Puente Retenciones de IVA</field>
+            <field name="code">P-IVA</field>
+            <field name="account_type">asset_cash</field>
+            <field name="create_asset">no</field>
+        </record>
+
+        <record id="account_retention_islr" model="account.account">
+            <field name="name">Puente Retenciones de ISLR</field>
+            <field name="code">P-ISLR</field>
+            <field name="account_type">asset_cash</field>
+            <field name="create_asset">no</field>
+        </record>
+
+        <record id="account_retention_mun" model="account.account">
+            <field name="name">Puente Retenciones Municipales</field>
+            <field name="code">P-MUN</field>
+            <field name="account_type">asset_cash</field>
+            <field name="create_asset">no</field>
+        </record>
+
+        <!-- Diarios de Retenciones -->
         <record id="journal_retention_iva" model="account.journal">
             <field name="name">Retenciones de IVA</field>
             <field name="code">R-IVA</field>
             <field name="type">bank</field>
+            <field name="default_account_id" ref="account_retention_iva"/>
         </record>
 
         <record id="journal_retention_islr" model="account.journal">
             <field name="name">Retenciones de ISLR</field>
             <field name="code">RISLR</field>
             <field name="type">bank</field>
+            <field name="default_account_id" ref="account_retention_islr"/>
         </record>
 
         <record id="journal_retention_municipal" model="account.journal">
             <field name="name">Retenciones Municipales</field>
             <field name="code">R-MUN</field>
             <field name="type">bank</field>
+            <field name="default_account_id" ref="account_retention_mun"/>
         </record>
     </data>
 </odoo>
