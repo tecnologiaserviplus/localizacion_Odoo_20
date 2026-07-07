@@ -61,7 +61,7 @@
         <record id="group_seniat_admin_analyst" model="res.groups">
             <field name="name">Administración / Analista Administrativo</field>
             <field name="privilege_id" ref="privilege_seniat_security"/>
-            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="implied_ids" eval="[(4, ref('account.group_account_readonly'))]"/>
             <field name="comment">Bloqueada la creación de facturas fiscales y pagos.</field>
         </record>
 
@@ -76,7 +76,7 @@
         <record id="group_seniat_admin_analyst_variant_purchase" model="res.groups">
             <field name="name">Administración / Analista Administrativo (Variante Compras)</field>
             <field name="privilege_id" ref="privilege_seniat_security"/>
-            <field name="implied_ids" eval="[(4, ref('group_seniat_admin_analyst'))]"/>
+            <field name="implied_ids" eval="[(4, ref('group_seniat_admin_analyst')), (4, ref('account.group_account_invoice'))]"/>
             <field name="comment">Permite registrar Facturas de Compra (Cuentas por Pagar).</field>
         </record>
 
