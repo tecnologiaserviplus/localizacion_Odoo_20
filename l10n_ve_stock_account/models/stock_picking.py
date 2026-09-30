@@ -282,7 +282,7 @@ class StockPicking(models.Model):
                     "transfer_ids": [(6, 0, pickings.ids)],
                     "from_picking": True,
             }
-            if pricelists:
+            if "pricelist_id" in self.env["account.move"]._fields and pricelists:
                 invoice_vals["pricelist_id"] = pricelists[0].id
             invoice = self.env["account.move"].create(invoice_vals)
             for picking_id in pickings:
@@ -758,7 +758,7 @@ class StockPicking(models.Model):
                             "invoice_line_ids": invoice_line_list,
                             "transfer_ids": self,
                     }
-                    if pricelists:
+                    if "pricelist_id" in self.env["account.move"]._fields and pricelists:
                         invoice_vals["pricelist_id"] = pricelists[0].id
                     invoice = self.env["account.move"].create(invoice_vals)
                 else:

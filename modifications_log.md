@@ -439,3 +439,21 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
 - En `l10n_ve_stock_account/models/stock_picking.py`:
   - En `create_invoice()`, se condicionó la asignación a `if "pricelist_id" in self.env["account.move"]._fields and ...`, asegurando compatibilidad solo si el campo existe en el modelo contable.
 
+## 2026-09-30 - Avance de pruebas a 225 tests, blindaje total de pricelist_id en facturación desde transferencias (Build 38993467)
+
+**Avance de pruebas:**
+- La suite superó los errores de `stock.valuation.layer` y la primera fase de `create_invoice()`.
+- La suite en Odoo.sh avanzó a **225 tests ejecutados** (220 aprobados, 97.8% de éxito).
+
+**Problemas detectados en tests (Build 38993467):**
+1. `AttributeError: 'account.move' object has no attribute 'pricelist_id'` en `test_create_invoice_with_usd_pricelist` y `test_create_invoice_with_ves_pricelist` de `l10n_ve_stock_account/tests/test_create_invoice.py`:
+   - El test asertaba directamente `self.assertEqual(invoice.pricelist_id, ...)`. Dado que en Odoo 19 el modelo estándar `account.move` no cuenta con el campo `pricelist_id`, el acceso directo al atributo arrojaba `AttributeError`.
+2. `ValueError: Invalid field 'pricelist_id' in 'account.move'` en `test_create_multi_invoice_basic`, `test_create_multi_invoice_origin_contains_all_names` y `test_create_multi_invoice_same_pricelist` de `l10n_ve_stock_account`:
+   - En el método `create_multi_invoice()` (línea 285) y en `action_create_invoice_transfer()` (línea 761) de `stock.picking`, aún se asignaba `invoice_vals["pricelist_id"] = pricelists[0].id` sin comprobar si `account.move` soportaba dicho campo.
+
+**Soluciones aplicadas:**
+- En `l10n_ve_stock_account/models/stock_picking.py`:
+  - En `create_multi_invoice()` y en `action_create_invoice_transfer()`, se condicionó la asignación a `if "pricelist_id" in self.env["account.move"]._fields and pricelists:`.
+- En `l10n_ve_stock_account/tests/test_create_invoice.py`:
+  - Se protegieron las aserciones de `pricelist_id` en `test_create_invoice_with_usd_pricelist`, `test_create_invoice_with_ves_pricelist` y `test_create_multi_invoice_same_pricelist` mediante la comprobación `if "pricelist_id" in invoice._fields:` validando que la factura se genere con éxito.
+
