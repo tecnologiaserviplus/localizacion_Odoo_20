@@ -284,4 +284,22 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
 - En `l10n_ve_stock_reports/tests/test_wizards.py`:
   - Se eliminó de manera preventiva el campo `'name'` en las creaciones de `stock.move`.
 
+## 2026-09-30 - Compatibilidad Odoo 19: `move_ids_without_package`, creación de asientos y `company_ids` en cuentas
+
+**Problemas detectados en tests:**
+1. `AttributeError: 'stock.picking' object has no attribute 'move_ids_without_package'`: En Odoo 19 el campo `move_ids_without_package` en `stock.picking` fue removido y unificado en `move_ids`.
+2. `UserError: You cannot create a move already in the posted state. Please create a draft move and post it after`: A partir de las versiones recientes de Odoo ya no se permite instanciar directamente un asiento contable en estado `posted`. Se debe crear en borrador (`draft`) y luego llamar `action_post()`.
+3. `ValueError: Invalid field account.account.company_id in condition ('company_id', '=', 1)`: En Odoo 18/19 `account.account` utiliza el campo multi-compañía `company_ids` en lugar de `company_id`.
+
+**Soluciones aplicadas:**
+- En `l10n_ve_invoice_digital/models/stock_picking.py`:
+  - Se reemplazó `record.move_ids_without_package` por `record.move_ids` en `get_item_details()`.
+- En `l10n_ve_sale/models/sale_order.py` y `l10n_ve_stock/models/stock_picking.py`:
+  - Se actualizó el acceso y claves a `move_ids` en lugar del campo obsoleto.
+- En `l10n_ve_account_fiscalyear_closing/tests/test_account_fiscalyear_closing.py`:
+  - Se actualizó la creación de asientos en `test_calculate` y `test_move_line_prepare` para instanciar el asiento y líneas en borrador y publicarlo mediante `move.action_post()`.
+- En `l10n_ve_account_fiscalyear_closing/models/account_fiscalyear_closing.py`, `account_fiscalyear_closing_template.py` y `account_fiscal_year_closing/models/account_fiscalyear_closing.py`:
+  - Se cambiaron las búsquedas sobre `account.account` de `("company_id", ...)` a `("company_ids", "in", [company_id, False])`.
+
+
 

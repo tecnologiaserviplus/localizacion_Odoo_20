@@ -172,6 +172,8 @@ class StockPicking(models.Model):
         
         self.move_line_ids.sorted(key=lambda x: x.priority_location)
         keys_to_check = [
+            "move_ids",
+            "move_line_ids",
             "move_line_nosuggest_ids",
             "move_ids_without_package",
         ]

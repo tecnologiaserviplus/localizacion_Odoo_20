@@ -82,18 +82,24 @@ class TestAccountFiscalyearClosing(TransactionCase):
     def test_calculate(self):
         move = self.env["account.move"].create({
             "company_id": self.company.id,
-            "state": "posted",
             "date": "2025-06-01",
             "journal_id": self.journal.id,
+            "line_ids": [
+                (0, 0, {
+                    "account_id": self.account_income.id,
+                    "debit": 100,
+                    "credit": 0,
+                    "date": "2025-06-01",
+                }),
+                (0, 0, {
+                    "account_id": self.account_equity.id,
+                    "debit": 0,
+                    "credit": 100,
+                    "date": "2025-06-01",
+                }),
+            ],
         })
-        self.env["account.move.line"].create({
-            "move_id": move.id,
-            "account_id": self.account_income.id,
-            "debit": 100,
-            "credit": 0,
-            "company_id": self.company.id,
-            "date": "2025-06-01",
-        })
+        move.action_post()
         self.fyc.move_config_ids = [(6, 0, [self.config.id])]
         self.fyc.check_draft_moves = False
         result = self.fyc.calculate()
@@ -103,22 +109,29 @@ class TestAccountFiscalyearClosing(TransactionCase):
         # Simula líneas de cuenta
         move = self.env["account.move"].create({
             "company_id": self.company.id,
-            "state": "posted",
             "date": "2025-06-01",
             "journal_id": self.journal.id,
+            "line_ids": [
+                (0, 0, {
+                    "account_id": self.account_income.id,
+                    "debit": 100,
+                    "credit": 0,
+                    "date": "2025-06-01",
+                    "foreign_debit": 0,
+                    "foreign_credit": 0,
+                    "foreign_currency_id": self.env.ref("base.VEF").id,
+                }),
+                (0, 0, {
+                    "account_id": self.account_equity.id,
+                    "debit": 0,
+                    "credit": 100,
+                    "date": "2025-06-01",
+                }),
+            ],
         })
-        line = self.env["account.move.line"].create({
-            "move_id": move.id,
-            "account_id": self.account_income.id,
-            "debit": 100,
-            "credit": 0,
-            "company_id": self.company.id,
-            "date": "2025-06-01",
-            "foreign_debit": 0,
-            "foreign_credit": 0,
-            "foreign_currency_id": self.env.ref("base.VEF").id,
-        })
-        balance, move_line, rate = self.mapping.move_line_prepare(self.account_income, self.env["account.move.line"].browse([line.id]))
+        move.action_post()
+        line = move.line_ids.filtered(lambda l: l.account_id == self.account_income)
+        balance, move_line, rate = self.mapping.move_line_prepare(self.account_income, line)
         self.assertIsInstance(move_line, dict)
         self.assertIsInstance(balance, (int, float))
         self.assertIsInstance(rate, float)
