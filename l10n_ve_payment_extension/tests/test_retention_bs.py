@@ -57,7 +57,10 @@ class TestAccountRetentionSequence(TransactionCase):
             }
         )
 
-        self.tax_group_iva16 = self.env["account.tax.group"].create({"name": "IVA 16%"})
+        self.tax_group_iva16 = self.env["account.tax.group"].create({
+            "name": "IVA 16%",
+            "country_id": (self.company.account_fiscal_country_id or self.company.country_id or self.env.ref("base.ve")).id,
+        })
 
         self.tax_iva16 = self.env["account.tax"].create(
             {

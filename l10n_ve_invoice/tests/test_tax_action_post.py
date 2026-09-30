@@ -6,7 +6,12 @@ from odoo.exceptions import ValidationError
 class TestInvoiceTaxConstraint(TransactionCase):
     def setUp(self):
         super(TestInvoiceTaxConstraint, self).setUp()
+        self.country_ve = self.env.ref("base.ve")
         self.company = self.env.ref("base.main_company")
+        self.company.write({
+            "account_fiscal_country_id": self.country_ve.id,
+            "country_id": self.country_ve.id,
+        })
         self.partner = self.env["res.partner"].create({"name": "Test customer"})
         self.journal = self.env["account.journal"].create({
             "name": "Sales Journal",
@@ -26,18 +31,30 @@ class TestInvoiceTaxConstraint(TransactionCase):
             "account_type": "income",
             "company_ids": [(6, 0, [self.company.id])],
         })
+        self.tax_group = self.env["account.tax.group"].create({
+            "name": "IVA",
+            "country_id": self.country_ve.id,
+        })
         self.tax = self.env["account.tax"].create({
             "name": "IVA 16%",
             "amount": 16,
             "amount_type": "percent",
             "type_tax_use": "sale",
             "company_id": self.company.id,
+            "tax_group_id": self.tax_group.id,
+            "country_id": self.country_ve.id,
         })
         self.product = self.env["product.product"].create({
             "name": "Test Product",
             "type": "service",
             "list_price": 100,
             "taxes_id": [(6, 0, [self.tax.id])],
+        })
+        self.product_no_tax = self.env["product.product"].create({
+            "name": "Test Product No Tax",
+            "type": "service",
+            "list_price": 100,
+            "taxes_id": False,
         })
 
     def _create_new_invoice(self, move_type, lines):
@@ -64,11 +81,11 @@ class TestInvoiceTaxConstraint(TransactionCase):
         """Debe lanzar ValidationError si alguna línea de producto no tiene impuesto."""
         invoice = self._create_new_invoice("out_invoice", [
             (0, 0, {
-                "product_id": self.product.id,
+                "product_id": self.product_no_tax.id,
                 "quantity": 1,
                 "price_unit": 100,
                 "account_id": self.account.id,
-                "tax_ids": [],
+                "tax_ids": [(6, 0, [])],
             }),
         ])
         with self.assertRaises(ValidationError):
@@ -107,11 +124,11 @@ class TestInvoiceTaxConstraint(TransactionCase):
                 "display_type": "line_note",
             }),
             (0, 0, {
-                "product_id": self.product.id,
+                "product_id": self.product_no_tax.id,
                 "quantity": 1,
                 "price_unit": 100,
                 "account_id": self.account.id,
-                "tax_ids": [],
+                "tax_ids": [(6, 0, [])],
             }),
         ])
         with self.assertRaises(ValidationError):

@@ -348,6 +348,24 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
 - En `l10n_ve_invoice/models/account_move.py`:
   - Se agregó soporte para `self.env.context.get('skip_tax_check')` en `action_post()`.
 
+## 2026-09-30 - Resolución de país en tax.group y aserción de impuesto en test_tax_action_post (Build 38990428)
 
+**Problemas detectados en tests (Build 38990428):**
+1. `ValidationError: The tax group must have the same country_id as the tax using it.` en `l10n_ve_fiscal_lock_days/tests/test_fiscal_lock_days.py`:
+   - En Odoo 19, el modelo `account.tax` valida estrictamente mediante `validate_tax_group_id` que el grupo tributario (`tax_group_id`) pertenezca al mismo país que el impuesto (`tax.country_id`).
+   - En el `setUp()` del test, se creaba `self.tax_group_iva16 = self.env["account.tax.group"].create({"name": "IVA 16%"})` sin pasar `country_id`, mientras que `self.tax_iva16` tenía asignado `country_id = self.company.country_id.id` (Venezuela).
+2. `FAIL: TestInvoiceTaxConstraint.test_invoice_with_section_and_note_lines_but_product_without_tax`: `AssertionError: ValidationError not raised` en `l10n_ve_invoice/tests/test_tax_action_post.py`:
+   - El método `action_post()` de `l10n_ve_invoice` valida que los productos tengan impuesto únicamente si el país fiscal de la compañía es Venezuela (`record.company_id.account_fiscal_country_id.code == 'VE'`).
+   - En el `setUp()` del test se utilizaba `base.main_company` sin configurar su país fiscal a Venezuela, por lo que el validador saltaba con `continue` y la excepción esperada nunca se disparaba.
+   - Adicionalmente, el producto de prueba tenía `taxes_id` asignado y al crear las líneas con `"tax_ids": []`, el ORM de Odoo podía recomputar los impuestos por defecto del producto.
 
-
+**Soluciones aplicadas:**
+- En `l10n_ve_fiscal_lock_days/tests/test_fiscal_lock_days.py`:
+  - Se configuró `self.company.account_fiscal_country_id = self.env.ref('base.ve')`.
+  - Se asignó `"country_id": self.company.country_id.id` al crear `self.tax_group_iva16`.
+- En `l10n_ve_invoice/tests/test_tax_action_post.py`:
+  - En `setUp()`, se asignó a `self.company` tanto `account_fiscal_country_id` como `country_id` con `self.country_ve.id`.
+  - Se creó un `account.tax.group` con `country_id: self.country_ve.id` asociado al impuesto `self.tax`.
+  - Se creó `self.product_no_tax` con `taxes_id: False` y se actualizaron las pruebas `test_invoice_without_tax_raises` y `test_invoice_with_section_and_note_lines_but_product_without_tax` para utilizarlo junto a `"tax_ids": [(6, 0, [])]`.
+- En `l10n_ve_payment_extension/tests/test_retention_bs.py` y `l10n_ve_invoice_digital/tests/test_account_move.py`:
+  - Se aseguró de forma preventiva que la creación o búsqueda de `account.tax.group` siempre filtre o incluya el `country_id` de Venezuela para prevenir errores de validación en Odoo 19.

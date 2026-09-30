@@ -172,9 +172,10 @@ class TestAccountMoveApiCalls(TransactionCase):
         })
 
         # Crear impuesto IVA 16%
-        tax_group = self.env['account.tax.group'].search([], limit=1)
+        ve_country = self.env.ref('base.ve')
+        tax_group = self.env['account.tax.group'].search([('country_id', '=', ve_country.id)], limit=1)
         if not tax_group:
-            tax_group = self.env['account.tax.group'].create({'name': 'Grupo de Impuestos Prueba'})
+            tax_group = self.env['account.tax.group'].create({'name': 'Grupo de Impuestos Prueba', 'country_id': ve_country.id})
 
         self.tax_iva16 = self.env['account.tax'].create({
             'name': 'IVA 16%',
@@ -182,7 +183,7 @@ class TestAccountMoveApiCalls(TransactionCase):
             'amount_type': 'percent',
             'type_tax_use': 'sale',
             'tax_group_id': tax_group.id,
-            'country_id': self.env.ref('base.ve').id,
+            'country_id': ve_country.id,
         })
 
         # Crear el producto
