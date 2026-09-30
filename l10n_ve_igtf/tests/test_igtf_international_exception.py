@@ -29,10 +29,21 @@ class TestIgtfInternationalException(TransactionCase):
             "company_ids": [(4, company.id)],
         })
 
-        # Configura cuentas IGTF en la compañía (necesarias para el cálculo)
+        # ── Cuenta Anticipo Proveedores ─────────────────────────────────────
+        cls.advance_supp_account = cls.env["account.account"].create({
+            "name": "Anticipo Proveedores Test",
+            "code": "TEST.ADV.SUPP",
+            "account_type": "asset_current",
+            "company_ids": [(4, company.id)],
+            "reconcile": True,
+            "is_advance_account": True,
+        })
+
+        # Configura cuentas IGTF y anticipo en la compañía (necesarias para el cálculo)
         company.write({
             "supplier_account_igtf_id": cls.igtf_account.id,
             "customer_account_igtf_id": cls.igtf_account.id,
+            "advance_supplier_account_id": cls.advance_supp_account.id,
         })
 
         # ── Diario de pago con IGTF activo  ─────────────────────────────────
@@ -83,6 +94,7 @@ class TestIgtfInternationalException(TransactionCase):
             "taxpayer_type": "special",
             "property_account_payable_id": cls.payable_account.id,
             "property_account_receivable_id": cls.receivable_account.id,
+            "default_advance_supplier_account_id": cls.advance_supp_account.id,
         })
 
         # ── Producto de prueba ───────────────────────────────────────────────
@@ -135,6 +147,7 @@ class TestIgtfInternationalException(TransactionCase):
             active_ids=[invoice.id],
         ).create({
             "journal_id": self.igtf_payment_journal.id,
+            "currency_id": self.env.ref("base.USD").id,
         })
 
     # ── Tests ─────────────────────────────────────────────────────────────────

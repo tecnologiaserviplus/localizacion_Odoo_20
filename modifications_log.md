@@ -369,3 +369,30 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
   - Se creó `self.product_no_tax` con `taxes_id: False` y se actualizaron las pruebas `test_invoice_without_tax_raises` y `test_invoice_with_section_and_note_lines_but_product_without_tax` para utilizarlo junto a `"tax_ids": [(6, 0, [])]`.
 - En `l10n_ve_payment_extension/tests/test_retention_bs.py` y `l10n_ve_invoice_digital/tests/test_account_move.py`:
   - Se aseguró de forma preventiva que la creación o búsqueda de `account.tax.group` siempre filtre o incluya el `country_id` de Venezuela para prevenir errores de validación en Odoo 19.
+
+## 2026-09-30 - Avance de pruebas a 177 tests y corrección de bloqueos en Build 38990932
+
+**Avance de pruebas:**
+- Las 5 fallas de la suite anterior (`38990428`) fueron resueltas exitosamente.
+- La ejecución en Odoo.sh subió de 84 a **177 tests ejecutados**.
+
+**Problemas detectados en tests (Build 38990932):**
+1. `ValidationError: You must lock the previous fortnight or month before creating or posting invoices in a new fiscal period.` en `l10n_ve_fiscal_lock_days/tests/test_fiscal_lock_days.py`:
+   - El modelo `account.move` ejecuta la validación `_check_tax_lock_date()` en el método `create`. En `test_invoice_blocked_by_lock_date`, el test llamaba `create(...)` fuera del bloque `with self.assertRaises(ValidationError):`, disparando la excepción inmediatamente durante la creación del registro.
+2. `ValueError: External ID not found in the system: product.product_category_all` en `l10n_ve_stock_reports/tests/test_wizards.py`:
+   - En el `setUpClass` de `TestWizardStockBookReport`, se intentaba obtener el external ID `product.product_category_all`, el cual no está presente en el core de Odoo 19.
+3. `FAIL: TestIgtfInternationalException.test_02_igtf_applied_for_national_invoice` en `l10n_ve_igtf/tests/test_igtf_international_exception.py`:
+   - El método `_check_igtf_apply_improved('in_invoice')` en `res.partner` exige obligatoriamente que el partner tenga definida `default_advance_supplier_account_id` para evaluar si califica al IGTF. Como el partner de prueba no tenía asignada dicha cuenta, retornaba `False` y no activaba la bandera `is_igtf`.
+4. `ValueError: Invalid field 'currency_foreign_id' in 'res.company'` en `l10n_ve_invoice_loyalty/tests/test_account_move.py`:
+   - En `setUp()`, se intentaba escribir `"currency_foreign_id": self.currency_vef.id`. En la localización venezolana actual dicho campo fue migrado y renombrado a `foreign_currency_id`. Además, no se asignaba grupo tributario con `country_id` al impuesto `tax_iva16`.
+
+**Soluciones aplicadas:**
+- En `l10n_ve_fiscal_lock_days/tests/test_fiscal_lock_days.py`:
+  - Se englobó la llamada `self.env['account.move'].create(...)` dentro de `with self.assertRaises(ValidationError):` en `test_invoice_blocked_by_lock_date`.
+- En `l10n_ve_stock_reports/tests/test_wizards.py`:
+  - Se implementó fallback seguro para `category_all` utilizando `ref("product.product_category_all", raise_if_not_found=False)` con fallback a búsqueda o creación dinámica.
+- En `l10n_ve_igtf/tests/test_igtf_international_exception.py`:
+  - Se creó la cuenta de anticipo de proveedores (`advance_supp_account`), se asignó a la compañía (`advance_supplier_account_id`) y al proveedor (`default_advance_supplier_account_id`), y se especificó la moneda USD en el wizard de pago.
+- En `l10n_ve_invoice_loyalty/tests/test_account_move.py`:
+  - Se corrigió el nombre del campo a `foreign_currency_id`, se asignó el país fiscal Venezuela a la compañía y se vinculó `tax_group_iva16` con su respectivo `country_id`.
+

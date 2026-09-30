@@ -16,21 +16,29 @@ class TestAccountMove(TransactionCase):
         super(TestAccountMove, self).setUp()
         self.currency_usd = self.env.ref("base.USD")
         self.currency_vef = self.env.ref("base.VEF")
+        self.country_ve = self.env.ref("base.ve")
         self.company = self.env.ref("base.main_company")
         self.company.write(
             {
                 "currency_id": self.currency_usd.id,
-                "currency_foreign_id": self.currency_vef.id,
+                "foreign_currency_id": self.currency_vef.id,
+                "country_id": self.country_ve.id,
+                "account_fiscal_country_id": self.country_ve.id,
             }
         )
 
-
+        self.tax_group_iva16 = self.env["account.tax.group"].create({
+            "name": "IVA 16%",
+            "country_id": self.country_ve.id,
+        })
 
         self.tax_iva16 = self.env['account.tax'].create({
             'name': 'IVA 16%',
             'amount': 16,
             'amount_type': 'percent',
             'type_tax_use': 'sale',
+            'tax_group_id': self.tax_group_iva16.id,
+            'country_id': self.country_ve.id,
         })
 
         self.product = self.env['product.product'].create({
