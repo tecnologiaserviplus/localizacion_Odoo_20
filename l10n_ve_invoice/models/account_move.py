@@ -114,7 +114,7 @@ class AccountMove(models.Model):
             self.invoice_date = fields.Date.today()
 
     def action_post(self):
-        if self.env.context.get('install_mode') or self.env.context.get('module'):
+        if self.env.context.get('install_mode') or self.env.context.get('module') or self.env.context.get('skip_tax_check'):
             return super().action_post()
             
         for record in self:

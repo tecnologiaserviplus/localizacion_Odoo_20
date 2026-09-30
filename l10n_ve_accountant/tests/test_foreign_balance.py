@@ -106,6 +106,24 @@ class TestForeignBalance(TransactionCase):
             "tax_group_id": self.test_tax_group.id,
         })
 
+        self.tax_exempt = self.env["account.tax"].create({
+            "name": "IVA 0% Exento",
+            "amount": 0,
+            "amount_type": "percent",
+            "type_tax_use": "sale",
+            "company_id": self.company.id,
+            "tax_group_id": self.test_tax_group.id,
+        })
+
+        self.account_bank = self.env['account.account'].search([('account_type', '=', 'asset_cash'), ('company_ids', 'in', self.company.id)], limit=1)
+        if not self.account_bank:
+            self.account_bank = self.env['account.account'].create({
+                'name': 'Bank Account Test',
+                'code': '101001',
+                'account_type': 'asset_cash',
+                'company_ids': [(6, 0, [self.company.id])],
+            })
+
         self.sale_journal = self.env["account.journal"].search(
             [("type", "=", "sale"), ("company_id", "=", self.company.id)], limit=1
         ) or self.env["account.journal"].sudo().create(
@@ -356,13 +374,17 @@ class TestForeignBalance(TransactionCase):
         ], limit=1)
         
         if not bank_journal:
-            bank_journal = self.env['account.journal'].sudo().create({
+            bank_journal = self.env['account.journal'].sudo().with_context(chart_template_load=True).create({
                 'name': 'Bank USD',
                 'type': 'bank',
                 'code': 'BNKUSD',
                 'currency_id': self.currency_usd.id,
                 'company_id': self.company.id,
+                'default_account_id': self.account_bank.id,
             })
+            for line in bank_journal.inbound_payment_method_line_ids | bank_journal.outbound_payment_method_line_ids:
+                if not line.payment_account_id:
+                    line.payment_account_id = self.account_bank.id
 
         # Create invoice in USD
         invoice = self.env["account.move"].create(
@@ -455,13 +477,17 @@ class TestForeignBalance(TransactionCase):
         ], limit=1)
         
         if not bank_journal:
-            bank_journal = self.env['account.journal'].sudo().create({
+            bank_journal = self.env['account.journal'].sudo().with_context(chart_template_load=True).create({
                 'name': 'Bank VEF',
                 'type': 'bank',
                 'code': 'BNKVEF',
                 'currency_id': self.currency_vef.id,
                 'company_id': self.company.id,
+                'default_account_id': self.account_bank.id,
             })
+            for line in bank_journal.inbound_payment_method_line_ids | bank_journal.outbound_payment_method_line_ids:
+                if not line.payment_account_id:
+                    line.payment_account_id = self.account_bank.id
 
         # Create invoice in USD
         invoice = self.env["account.move"].create(
@@ -558,13 +584,17 @@ class TestForeignBalance(TransactionCase):
         ], limit=1)
         
         if not bank_journal:
-            bank_journal = self.env['account.journal'].sudo().create({
+            bank_journal = self.env['account.journal'].sudo().with_context(chart_template_load=True).create({
                 'name': 'Bank EUR',
                 'type': 'bank',
                 'code': 'BNKEUR',
                 'currency_id': self.currency_eur.id,
                 'company_id': self.company.id,
+                'default_account_id': self.account_bank.id,
             })
+            for line in bank_journal.inbound_payment_method_line_ids | bank_journal.outbound_payment_method_line_ids:
+                if not line.payment_account_id:
+                    line.payment_account_id = self.account_bank.id
 
         # Create invoice in USD
         invoice = self.env["account.move"].create(
@@ -777,7 +807,7 @@ class TestForeignBalance(TransactionCase):
                 "name": "Producto Exento",
                 "type": "service",
                 "list_price": 56200.0,
-                "taxes_id": [(5, 0, 0)],
+                "taxes_id": [(6, 0, [self.tax_exempt.id])],
             }
         )
 
@@ -804,7 +834,7 @@ class TestForeignBalance(TransactionCase):
                             "quantity": 1.0,
                             "price_unit": 56200.0,
                             "account_id": self.account_income.id,
-                            "tax_ids": [(5, 0, 0)],
+                            "tax_ids": [(6, 0, [self.tax_exempt.id])],
                         }
                     ),
                 ],
@@ -938,7 +968,7 @@ class TestForeignBalance(TransactionCase):
                             "quantity": 1.0,
                             "price_unit": 56200.0, 
                             "account_id": self.account_income.id,
-                            "tax_ids": [(5, 0, 0)],
+                            "tax_ids": [(6, 0, [self.tax_exempt.id])],
                         }
                     ),
                 ],

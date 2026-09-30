@@ -1,43 +1,61 @@
 
 ERROR
-2026-09-30 18:46:08,559 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.account_move: HTTP error 400: {"error": "Error 400 simulado"} 
+2026-09-30 19:02:01,704 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.account_move: HTTP error 400: {"error": "Error 400 simulado"} 
 
-2026-09-30 18:46:09,046 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.account_move: Error in the API response: Error en la petición 
+2026-09-30 19:02:02,200 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.account_move: Error in the API response: Error en la petición 
 None 
 
-2026-09-30 18:46:17,504 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.account_retention: HTTP error 400: {"error": "Error 400 simulado"} 
+2026-09-30 19:02:10,563 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.account_retention: HTTP error 400: {"error": "Error 400 simulado"} 
 
-2026-09-30 18:46:18,115 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.account_retention: Error in the API response: Error en la petición 
+2026-09-30 19:02:11,216 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.account_retention: Error in the API response: Error en la petición 
 None 
 
-2026-09-30 18:46:25,800 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.stock_picking: HTTP error 400: {"error": "Error 400 simulado"} 
+2026-09-30 19:02:18,983 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.stock_picking: HTTP error 400: {"error": "Error 400 simulado"} 
 
-2026-09-30 18:46:26,457 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_invoice_digital.models.stock_picking: Error in the API response: Error en la petición 
+2026-09-30 19:02:19,687 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_invoice_digital.models.stock_picking: Error in the API response: Error en la petición 
 None 
 
-2026-09-30 18:47:06,445 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_account_fiscalyear_closing.tests.test_account_fiscalyear_closing: FAIL: TestAccountFiscalyearClosing.test_mapping_move_lines_get
+2026-09-30 19:03:04,141 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_accountant.tests.test_foreign_balance: ERROR: TestForeignBalance.test_invoice_multiple_payment_terms_residue
 Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_account_fiscalyear_closing/tests/test_account_fiscalyear_closing.py", line 69, in test_mapping_move_lines_get
-    self.assertIsInstance(rate, float)
-AssertionError: 1 is not an instance of <class 'float'>
+  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_foreign_balance.py", line 947, in test_invoice_multiple_payment_terms_residue
+    invoice.with_context(move_action_post_alert=True).action_post()
+  File "/home/odoo/src/odoo/addons/pos_sale/models/account_move.py", line 24, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_donation/models/account_move.py", line 53, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_payment_extension/models/account_move.py", line 223, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_invoice/models/account_move.py", line 128, in action_post
+    raise ValidationError(_("Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax."))
+odoo.exceptions.ValidationError: Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax.
  
 
-2026-09-30 18:47:06,604 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_account_fiscalyear_closing.tests.test_account_fiscalyear_closing: ERROR: TestAccountFiscalyearClosing.test_move_line_prepare
+2026-09-30 19:03:04,974 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_accountant.tests.test_foreign_balance: ERROR: TestForeignBalance.test_invoice_pricelist_vef_two_products
 Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_account_fiscalyear_closing/tests/test_account_fiscalyear_closing.py", line 134, in test_move_line_prepare
-    balance, move_line, rate = self.mapping.move_line_prepare(self.account_income, line)
-                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/odoo/src/user/l10n_ve_account_fiscalyear_closing/models/account_fiscalyear_closing.py", line 338, in move_line_prepare
-    "foreign_inverse_rate": (rate if bsd_id == foreign_currency.id else 1 / rate),
-                                                                        ~~^~~~~~
-ZeroDivisionError: float division by zero
+  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_foreign_balance.py", line 813, in test_invoice_pricelist_vef_two_products
+    invoice.with_context(move_action_post_alert=True).action_post()
+  File "/home/odoo/src/odoo/addons/pos_sale/models/account_move.py", line 24, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_donation/models/account_move.py", line 53, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_payment_extension/models/account_move.py", line 223, in action_post
+    res = super().action_post()
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_invoice/models/account_move.py", line 128, in action_post
+    raise ValidationError(_("Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax."))
+odoo.exceptions.ValidationError: Add a tax to each product line. You cannot confirm the invoice if any product line is missing a tax.
  
 
-2026-09-30 18:47:08,666 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_accountant.tests.test_accountant: ERROR: TestAccountant.test_foreign_rate_editable_only_on_in_invoice
+2026-09-30 19:03:05,146 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_accountant.tests.test_foreign_balance: ERROR: TestForeignBalance.test_payment_foreign_balance_eur
 Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_accountant.py", line 47, in setUp
-    ) or self.env["account.journal"].create(
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_foreign_balance.py", line 561, in test_payment_foreign_balance_eur
+    bank_journal = self.env['account.journal'].sudo().create({
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 369, in create
     return method(self, vals_list)
            ^^^^^^^^^^^^^^^^^^^^^^^
@@ -161,11 +179,11 @@ Traceback (most recent call last):
 odoo.exceptions.UserError: All payment methods must have an assigned account.
  
 
-2026-09-30 18:47:08,744 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_accountant.tests.test_accountant: ERROR: TestAccountant.test_foreign_rate_editable_only_on_in_invoice_case_customer
+2026-09-30 19:03:05,311 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_accountant.tests.test_foreign_balance: ERROR: TestForeignBalance.test_payment_foreign_balance_usd
 Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_accountant.py", line 47, in setUp
-    ) or self.env["account.journal"].create(
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_foreign_balance.py", line 359, in test_payment_foreign_balance_usd
+    bank_journal = self.env['account.journal'].sudo().create({
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 369, in create
     return method(self, vals_list)
            ^^^^^^^^^^^^^^^^^^^^^^^
@@ -289,11 +307,11 @@ Traceback (most recent call last):
 odoo.exceptions.UserError: All payment methods must have an assigned account.
  
 
-2026-09-30 18:47:08,823 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.addons.l10n_ve_accountant.tests.test_accountant: ERROR: TestAccountant.test_payment_method_line_assigned_account_validation_cash_journal
+2026-09-30 19:03:05,485 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.addons.l10n_ve_accountant.tests.test_foreign_balance: ERROR: TestForeignBalance.test_payment_foreign_balance_vef
 Traceback (most recent call last):
-  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_accountant.py", line 47, in setUp
-    ) or self.env["account.journal"].create(
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/odoo/src/user/l10n_ve_accountant/tests/test_foreign_balance.py", line 458, in test_payment_foreign_balance_vef
+    bank_journal = self.env['account.journal'].sudo().create({
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/home/odoo/src/odoo/odoo/orm/decorators.py", line 369, in create
     return method(self, vals_list)
            ^^^^^^^^^^^^^^^^^^^^^^^
@@ -413,13 +431,16 @@ Traceback (most recent call last):
   File "/home/odoo/src/odoo/odoo/orm/models.py", line 1268, in _validate_fields
     check(records)
   File "/home/odoo/src/user/l10n_ve_accountant/models/account_journal.py", line 37, in _check_payment_method_line_accounts
+    raise UserError(_("All payment methods must have an assigned account."))
+odoo.exceptions.UserError: All payment methods must have an assigned account.
+ 
 
-2026-09-30 18:47:08,825 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.tests.result: Test suite halted: max failed tests already reached (5). Remaining tests will be skipped. 
+2026-09-30 19:03:05,487 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.tests.result: Test suite halted: max failed tests already reached (5). Remaining tests will be skipped. 
 
-2026-09-30 18:47:08,830 21 ERROR tecnologiaserviplus-test-19-main-38988788 odoo.tests.result: 1 failed, 4 error(s) of 63 tests when loading database 'tecnologiaserviplus-test-19-main-38988788' 
+2026-09-30 19:03:05,495 21 ERROR tecnologiaserviplus-test-19-main-38989694 odoo.tests.result: 0 failed, 5 error(s) of 72 tests when loading database 'tecnologiaserviplus-test-19-main-38989694' 
 
-2026-09-30 18:47:43,046 28 ERROR ? odoo.tools.convert.init: Could not eval([(6,0,[ref('point_of_sale.pos_config_main')])]) for pos_config_ids in {'install_demo': True, 'lang': None} 
+2026-09-30 19:03:40,665 28 ERROR ? odoo.tools.convert.init: Could not eval([(6,0,[ref('point_of_sale.pos_config_main')])]) for pos_config_ids in {'install_demo': True, 'lang': None} 
 
-2026-09-30 18:47:43,164 28 ERROR ? odoo.sql_db: bad query: b'INSERT INTO "stock_picking" ("carrier_id", "create_date", "create_uid", "has_deadline_issue", "is_consignment_readonly", "is_digitalized", "is_locked", "location_dest_id", "location_id", "move_type", "name", "origin", "package_qty", "partner_id", "picking_properties", "picking_type_id", "priority", "scheduled_date", "state_guide_dispatch", "type_of_return", "user_id", "write_date", "write_uid") VALUES (2, \'2026-09-30T18:47:17.015460\'::timestamp, 1, false, false, false, true, 2, 5, \'direct\', \'WH/OUT/00055\', \'outgoing shipment\', 0, 68, NULL, 2, \'0\', \'2026-09-30T18:47:43\'::timestamp, \'to_invoice\', \'n/a\', NULL, \'2026-09-30T18:47:17.015460\'::timestamp, 1) RETURNING "id"'
+2026-09-30 19:03:40,784 28 ERROR ? odoo.sql_db: bad query: b'INSERT INTO "stock_picking" ("carrier_id", "create_date", "create_uid", "has_deadline_issue", "is_consignment_readonly", "is_digitalized", "is_locked", "location_dest_id", "location_id", "move_type", "name", "origin", "package_qty", "partner_id", "picking_properties", "picking_type_id", "priority", "scheduled_date", "state_guide_dispatch", "type_of_return", "user_id", "write_date", "write_uid") VALUES (2, \'2026-09-30T19:03:14.166454\'::timestamp, 1, false, false, false, true, 2, 5, \'direct\', \'WH/OUT/00055\', \'outgoing shipment\', 0, 80, NULL, 2, \'0\', \'2026-09-30T19:03:40\'::timestamp, \'to_invoice\', \'n/a\', NULL, \'2026-09-30T19:03:14.166454\'::timestamp, 1) RETURNING "id"'
 ERROR: insert or update on table "stock_picking" violates foreign key constraint "stock_picking_carrier_id_fkey"
 DETAIL:  Key (carrier_id)=(2) is not present in table "delivery_carrier".
