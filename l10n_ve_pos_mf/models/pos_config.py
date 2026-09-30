@@ -24,10 +24,11 @@ class PosConfigInherit(models.Model):
     message_in_head = fields.Boolean()
 
     def _compute_iot_device_ids(self):
-        super()._compute_iot_device_ids()
+        if hasattr(super(), "_compute_iot_device_ids"):
+            super()._compute_iot_device_ids()
         for config in self:
-            if config.is_posbox:
-                config.iot_device_ids += config.iface_fiscal_data_module
+            if getattr(config, "is_posbox", False) and hasattr(config, "iot_device_ids") and config.iface_fiscal_data_module:
+                config.iot_device_ids = config.iot_device_ids | config.iface_fiscal_data_module
 
     # def open_ui(self):
     #     if not self.is_posbox or not self.iface_fiscal_data_module:

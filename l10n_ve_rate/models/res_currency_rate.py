@@ -48,8 +48,9 @@ class ResCurrencyRate(models.Model):
             return {}
 
         rate = rates.filtered(lambda r: r.name == rate_date) or rates[0]
-        vef_id = self.env.ref("base.VEF").id
-        if vef_id == foreign_currency_id:
+        vef = self.env.ref("base.VEF", raise_if_not_found=False) or self.env.ref("base.VES", raise_if_not_found=False)
+        vef_id = vef.id if vef else False
+        if vef_id and vef_id == foreign_currency_id:
             return {
                 "foreign_rate": rate.company_rate,
                 "foreign_inverse_rate": rate.company_rate,

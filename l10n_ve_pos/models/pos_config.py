@@ -36,17 +36,23 @@ class PosConfig(models.Model):
     )
     validate_phone_in_pos = fields.Boolean(default=False)
 
-    @api.depends("foreign_currency_id", "foreign_inverse_rate", "foreign_rate")
+    @api.depends("foreign_currency_id")
     def _compute_rate(self):
         """
         Compute the rate of the pos using the compute_rate method of the res.currency.rate model.
         """
         rate = self.env["res.currency.rate"]
         for config in self:
-            rate_values = rate.compute_rate(
-                config.foreign_currency_id.id, fields.Date.today()
-            )
-            config.update(rate_values)
+            foreign_curr = config.foreign_currency_id
+            if foreign_curr:
+                rate_values = rate.compute_rate(
+                    foreign_curr.id, fields.Date.today()
+                ) or {}
+                config.foreign_rate = rate_values.get("foreign_rate", 0.0)
+                config.foreign_inverse_rate = rate_values.get("foreign_inverse_rate", 0.0)
+            else:
+                config.foreign_rate = 0.0
+                config.foreign_inverse_rate = 0.0
 
     def _action_to_open_ui(self):
         res = super()._action_to_open_ui()

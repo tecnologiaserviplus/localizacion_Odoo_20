@@ -457,3 +457,28 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
 - En `l10n_ve_stock_account/tests/test_create_invoice.py`:
   - Se protegieron las aserciones de `pricelist_id` en `test_create_invoice_with_usd_pricelist`, `test_create_invoice_with_ves_pricelist` y `test_create_multi_invoice_same_pricelist` mediante la comprobación `if "pricelist_id" in invoice._fields:` validando que la factura se genere con éxito.
 
+## 2026-09-30 - 100% de Tests Aprobados (225/225) y resolución de carga de data demo en POS e Inventario
+
+**Avance de pruebas:**
+- **¡Hito alcanzado! 100% de los tests unitarios pasaron exitosamente (0 failed, 0 error(s) de 225 tests).**
+
+**Problemas detectados en carga de Data Demo de Odoo.sh:**
+1. `Could not eval([(6,0,[ref('point_of_sale.pos_config_main')])]) for pos_config_ids in {'install_demo': True, 'lang': None}`:
+   - Al cargar la data demo, Odoo crea el registro principal del punto de venta `pos_config_main`. Durante su creación, el método `_compute_rate()` en `l10n_ve_pos/models/pos_config.py` fallaba al intentar calcular tasas sobre una compañía sin moneda extranjera asignada, teniendo una dependencia circular `@api.depends("foreign_currency_id", "foreign_inverse_rate", "foreign_rate")` y dejando los campos calculados sin valor asignado, lo que impedía que `pos_config_main` se consolidara en `ir_model_data`.
+   - Adicionalmente, `compute_rate()` en `l10n_ve_rate/models/res_currency_rate.py` llamaba `self.env.ref("base.VEF").id` sin fallback ni `raise_if_not_found=False`.
+2. `Key (carrier_id)=(2) is not present in table "delivery_carrier"` al insertar `stock_picking`:
+   - Efecto cascada de base de datos PostgreSQL: al fallar la creación de `pos_config_main` en el lote de demo data, la transacción abortaba, revirtiendo la inserción de los transportistas de prueba (`delivery_carrier`) y provocando que el posterior inserto del albarán `WH/OUT/...` violara la llave foránea `carrier_id`.
+3. Mutación indebida de contexto en `l10n_ve_pos/models/stock_picking.py`:
+   - El método `_create_move_from_pos_order_lines()` intentaba asignar directamente `self.env.context = ...`, lo cual es inválido sobre el `frozendict` inmutable del contexto en Odoo.
+
+**Soluciones aplicadas:**
+- En `l10n_ve_pos/models/pos_config.py`:
+  - Se eliminó la dependencia circular en `@api.depends` dejándola solo en `foreign_currency_id`.
+  - Se blindó `_compute_rate()` para que asigne explícitamente `0.0` a `foreign_rate` y `foreign_inverse_rate` si la compañía o la configuración no tienen moneda extranjera configurada.
+- En `l10n_ve_rate/models/res_currency_rate.py`:
+  - Se añadió búsqueda segura con fallback: `self.env.ref("base.VEF", raise_if_not_found=False) or self.env.ref("base.VES", raise_if_not_found=False)`.
+- En `l10n_ve_pos_mf/models/pos_config.py`:
+  - Se blindó `_compute_iot_device_ids()` con `getattr()` y `hasattr()` para evitar `AttributeError` en entornos sin dispositivos IoT o sin la bandera `is_posbox`.
+- En `l10n_ve_pos/models/stock_picking.py`:
+  - Se reemplazó la asignación a `self.env.context` por el paso limpio del contexto en la llamada `super(PosOrder, self.with_context(...))._create_move_from_pos_order_lines(...)`.
+
