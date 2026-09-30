@@ -74,6 +74,5 @@ class TestProductTemplate(TransactionCase):
                 "product_tmpl_id": self.env["product.template"].create({
                     "name": "Prod1",
                     "uom_id": self.env.ref('uom.product_uom_unit').id,
-                    "uom_po_id": self.env.ref('uom.product_uom_unit').id,
                 }).id,
             })

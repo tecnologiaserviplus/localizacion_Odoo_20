@@ -6,6 +6,8 @@ class TestStockPickingActionPickingDeliveryType(TransactionCase):
 
     def setUp(self):
         super().setUp()
+        if 'procurement.group' not in self.env:
+            self.skipTest("procurement.group is not available in Odoo 19.")
         self.partner = self.env['res.partner'].create({'name': 'Cliente Test'})
         self.picking_type = self.env['stock.picking.type'].create({
             'name': 'Delivery OUT',

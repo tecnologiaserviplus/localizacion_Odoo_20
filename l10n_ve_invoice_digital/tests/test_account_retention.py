@@ -1,4 +1,5 @@
 from odoo.tests import TransactionCase, tagged
+from odoo.tools import mute_logger
 from datetime import date, timedelta
 from odoo.exceptions import UserError
 from odoo import Command, fields
@@ -474,6 +475,7 @@ class TestAccumulatedRate(TransactionCase):
         _logger.info("Test passed: Token for TFHKA is empty, UserError raised as expected.")
 
     # Llamada a la API de TFHKA con error 400
+    @mute_logger('odoo.addons.l10n_ve_invoice_digital.models.account_retention')
     @patch('requests.post')
     def test_10_call_tfhka_api_status_code_400_error(self, mock_call):
         mock_response = MagicMock()
@@ -497,6 +499,7 @@ class TestAccumulatedRate(TransactionCase):
         _logger.info("Test passed: code 400 error, UserError raised as expected.")
 
     # Llamada a la API de TFHKA con error 200 pero con mensaje de error
+    @mute_logger('odoo.addons.l10n_ve_invoice_digital.models.account_retention')
     @patch('requests.post')
     def test_11_call_tfhka_api_status_code_200_error(self, mock_call):
         mock_response = MagicMock()

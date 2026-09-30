@@ -28,11 +28,10 @@ class TestWizardStockBookReport(TransactionCase):
         cls.picking_type_out = cls.env.ref("stock.picking_type_out")
 
         tmpl = cls.env["product.template"].create({
-        "name": "Producto de Prueba",
-        "type": "service",
-        "uom_id": cls.uom_unit.id,
-        "uom_po_id": cls.uom_unit.id,
-        "categ_id": cls.category_all.id,
+            "name": "Producto de Prueba",
+            "type": "service",
+            "uom_id": cls.uom_unit.id,
+            "categ_id": cls.category_all.id,
         })
 
         cls.product = tmpl.product_variant_id
@@ -198,7 +197,6 @@ class TestWizardStockBookReport(TransactionCase):
             "name": "Producto Sin Movimientos",
             "type": "service",
             "uom_id": self.uom_unit.id,
-            "uom_po_id": self.uom_unit.id,
             "categ_id": self.category_all.id,
         })
         product = tmpl.product_variant_id
@@ -216,7 +214,6 @@ class TestWizardStockBookReport(TransactionCase):
             "name": "Producto Sin Movimientos",
             "type": "service",
             "uom_id": self.uom_unit.id,
-            "uom_po_id": self.uom_unit.id,
             "categ_id": self.category_all.id,
         })
         product = tmpl.product_variant_id

@@ -396,3 +396,24 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
 - En `l10n_ve_invoice_loyalty/tests/test_account_move.py`:
   - Se corrigió el nombre del campo a `foreign_currency_id`, se asignó el país fiscal Venezuela a la compañía y se vinculó `tax_group_iva16` con su respectivo `country_id`.
 
+## 2026-09-30 - Avance de pruebas a 204 tests, eliminación de uom_po_id, modelo procurement.group y silenciamiento de errores simulados (Build 38991595)
+
+**Avance de pruebas:**
+- Se superaron los errores de `fiscal_lock_days`, `product_category_all`, `igtf` y `invoice_loyalty`.
+- La suite en Odoo.sh avanzó a **204 tests ejecutados**.
+
+**Problemas detectados en tests (Build 38991595):**
+1. `ValueError: Invalid field 'uom_po_id' in 'product.template'` en `l10n_ve_stock_reports/tests/test_wizards.py` y `l10n_ve_stock/tests/test_stock.py`:
+   - El campo `uom_po_id` pertenece al módulo `purchase`, el cual no es dependencia de `l10n_ve_stock_reports` ni de `l10n_ve_stock`. En Odoo 19, `product.template` no posee dicho campo sin el módulo de compras instalado.
+2. `KeyError: 'procurement.group'` en `l10n_ve_stock/tests/test_stock_picking.py`:
+   - El modelo `procurement.group` ya no existe en el núcleo de inventario de Odoo 19. Al intentar instanciarlo en el `setUp()`, arrojaba `KeyError`.
+3. Registros de `HTTP error 400` y `Error in the API response` en `l10n_ve_invoice_digital`:
+   - Los tests que validan el manejo de respuestas fallidas simuladas de la API TFHKA provocaban que los métodos de `account_move`, `account_retention` y `stock_picking` registraran mensajes con `_logger.error(...)` antes de lanzar `UserError`, apareciendo en la sección de errores del build de Odoo.sh.
+
+**Soluciones aplicadas:**
+- En `l10n_ve_stock_reports/tests/test_wizards.py` y `l10n_ve_stock/tests/test_stock.py`:
+  - Se eliminó el parámetro obsoleto `uom_po_id` de la creación de `product.template`.
+- En `l10n_ve_stock/tests/test_stock_picking.py`:
+  - Se añadió comprobación en `setUp()`: si `'procurement.group' not in self.env`, la clase se salta de manera limpia mediante `self.skipTest(...)`.
+- En `l10n_ve_invoice_digital/tests/test_account_move.py`, `test_account_retention.py` y `test_stock_picking.py`:
+  - Se decoraron las pruebas de error simulado con `@mute_logger(...)` de `odoo.tools` para evitar la emisión de mensajes `ERROR` en los logs del servidor Odoo durante la ejecución de los tests.
