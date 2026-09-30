@@ -61,7 +61,8 @@ class TestStockPickingApiCalls(TransactionCase):
         # Crear producto almacenable
         self.product_storable = self.ProductProduct.create({
             'name': 'Producto Almacenable',
-            'type': 'product',
+            'type': 'consu',
+            'is_storable': True,
             'categ_id': self.product_category.id,
             'uom_id': self.uom_unit.id,
         })
@@ -316,6 +317,7 @@ class TestStockPickingApiCalls(TransactionCase):
     def test_10_call_tfhka_api_status_code_400_error(self, mock_call):
         mock_response = MagicMock()
         mock_response.status_code = 400
+        mock_response.text = '{"error": "Error 400 simulado"}'
         mock_call.return_value = mock_response
 
         outgoing_out_picking = self.create_picking()

@@ -261,3 +261,15 @@ Esto significa que la vista XML pedía inyectar un widget llamado `iot-mf-button
   - Se eliminó la importación de `IoTConnectionErrorDialog` y se reemplazaron sus llamadas por notificaciones estándar nativas (`this.notification.add`).
   - Se corrigió el uso de la función indefinida `onIoTError()` dentro de la estructura `catch`.
   - Se eliminó la desestructuración global `const { xml, useState } = owl;` y se importaron directamente desde `@odoo/owl`.
+
+## 2026-09-30 - Compatibilidad Odoo 19 en Tests Unitarios (`type: product` y Mocks)
+
+**Problema:** En el deploy de Odoo.sh, el test runner abortó la ejecución con `Test suite halted: max failed tests already reached (5)`. Cinco pruebas de `l10n_ve_invoice_digital.tests.test_stock_picking` fallaron con `ValueError: Wrong value for product.template.type: 'product'`.
+A partir de Odoo 18/19, el campo `type` en `product.template` ya no admite `'product'`. Para definir productos almacenables (storable), se requiere `type='consu'` y el flag booleano `is_storable=True`. Adicionalmente, las pruebas que simulaban respuestas HTTP 400 imprimían en el log objetos `<MagicMock name='post().text'>` por falta de definición explícita del atributo `.text`.
+
+**Solución:**
+- En `l10n_ve_invoice_digital/tests/test_stock_picking.py` y `l10n_ve_stock/tests/test_stock.py`:
+  - Se actualizó la creación de productos almacenables reemplazando `'type': 'product'` por `'type': 'consu', 'is_storable': True`.
+- En `l10n_ve_invoice_digital/tests/test_account_move.py`, `test_account_retention.py` y `test_stock_picking.py`:
+  - Se configuró explícitamente `mock_response.text = '{"error": "Error 400 simulado"}'` en los tests de simulación de fallo de la API TFHKA para limpiar la salida de errores en los logs.
+

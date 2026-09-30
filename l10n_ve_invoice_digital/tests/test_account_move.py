@@ -723,6 +723,7 @@ class TestAccountMoveApiCalls(TransactionCase):
     def test_13_call_tfhka_api_status_code_400_error(self, mock_call):
         mock_response = MagicMock()
         mock_response.status_code = 400
+        mock_response.text = '{"error": "Error 400 simulado"}'
         mock_call.return_value = mock_response
 
         self.company.write(
