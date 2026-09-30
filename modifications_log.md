@@ -481,9 +481,16 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
   - Se blindó `_compute_iot_device_ids()` con `getattr()` y `hasattr()` para evitar `AttributeError` en entornos sin dispositivos IoT o sin la bandera `is_posbox`.
 - En `l10n_ve_pos/models/stock_picking.py`:
   - Se reemplazó la asignación a `self.env.context` por el paso limpio del contexto en la llamada `super(PosOrder, self.with_context(...))._create_move_from_pos_order_lines(...)`.
-- En `l10n_ve_pos`:
-  - Se creó `data/pos_config_data.xml` con `<record id="point_of_sale.pos_config_main" model="pos.config" noupdate="1">` y se implementó un `post_init_hook` que verifica y registra `point_of_sale.pos_config_main` en `ir.model.data`, asegurando que `eval="[(6,0,[ref('point_of_sale.pos_config_main')])]"` en la demo data de Odoo siempre resuelva exitosamente.
-- En `l10n_ve_stock`:
-  - Se implementó un `post_init_hook` que valida la existencia de registros en la tabla `delivery_carrier` e inserta los registros de respaldo requeridos por las foreign keys (`id=2`) de la demo data de albaranes de Odoo.
 
+## 2026-09-30 - Eliminación de conflicto de compañía demo y desacoplamiento de pos.config (Build 38994xxx)
+
+**Problema:**
+- En Odoo.sh, tras superar el 100% de los tests unitarios, la carga de la data de demostración de los módulos del core (`point_of_sale`, `stock_delivery`) fallaba al intentar evaluar `ref('point_of_sale.pos_config_main')` e insertar el picking demo (`violates foreign key constraint "stock_picking_carrier_id_fkey"`).
+- **Causa raíz:** El módulo `l10n_ve_serviplus` declaraba `"demo": ["demo/demo_company.xml"]`, el cual intentaba instanciar una compañía venezolana de demostración (`demo_company_ve`) y cargarle la plantilla `ve_serviplus`. Al ejecutarse, modificaba los parámetros globales de la compañía principal asignándole cuentas por cobrar del POS (`account_default_pos_receivable_account_id`), lo cual generaba inconsistencias multi-compañía al crearse el POS por defecto de Odoo (`pos_config_main`), impidiendo su inserción y provocando la cancelación de la transacción de demo data.
+
+**Solución:**
+- En `l10n_ve_serviplus/__manifest__.py`:
+  - Se removió la clave `"demo"`, evitando la creación de una compañía de prueba conflictiva que interfiera con la inicialización de la base de datos de Odoo.sh.
+- En `l10n_ve_serviplus/models/template_ve.py`:
+  - Se condicionó el campo `account_default_pos_receivable_account_id` para que únicamente se configure si existe en los campos de `res.company`.
 

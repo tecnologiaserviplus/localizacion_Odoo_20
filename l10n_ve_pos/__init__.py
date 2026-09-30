@@ -24,23 +24,3 @@ def execute_script_sql(env, xml_id_prefix):
         """,
         (new_module, old_module, f"{xml_id_prefix}%"),
     )    
-
-def post_init_hook(env):
-    pos_config_ref = env.ref("point_of_sale.pos_config_main", raise_if_not_found=False)
-    if not pos_config_ref and "pos.config" in env:
-        config = env["pos.config"].search([], limit=1)
-        if not config:
-            config = env["pos.config"].create({"name": "Shop"})
-        imd = env["ir.model.data"].sudo().search([
-            ("module", "=", "point_of_sale"),
-            ("name", "=", "pos_config_main"),
-        ], limit=1)
-        if not imd:
-            env["ir.model.data"].sudo().create({
-                "name": "pos_config_main",
-                "module": "point_of_sale",
-                "model": "pos.config",
-                "res_id": config.id,
-                "noupdate": True,
-            })
-
