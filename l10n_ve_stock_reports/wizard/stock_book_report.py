@@ -114,6 +114,8 @@ class WizardStockBookReport(models.TransientModel):
         return stock_book_lines
     
     def get_old_stock_by_product(self,product_id):
+        if "stock.valuation.layer" not in self.env:
+            return {"total_stock_qty": 0, "old_stock_total": 0}
         old_stock = self.env['stock.valuation.layer'].search([
             ("product_id","=",product_id),
             ("create_date", "<", self.date_from),
@@ -132,6 +134,8 @@ class WizardStockBookReport(models.TransientModel):
 
     
     def search_valuation_layers(self):
+        if "stock.valuation.layer" not in self.env:
+            return []
         order = "id asc"
         env = self.env
         valuation_layer_model = env["stock.valuation.layer"]

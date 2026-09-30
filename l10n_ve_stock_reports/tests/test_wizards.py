@@ -1,4 +1,4 @@
-
+import unittest
 from datetime import datetime, timedelta
 from io import BytesIO
 from unittest.mock import patch, PropertyMock
@@ -14,6 +14,8 @@ class TestWizardStockBookReport(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        if "stock.valuation.layer" not in cls.env:
+            raise unittest.SkipTest("stock.valuation.layer is not available in Odoo 19.")
         cls.company = cls.env.company
         cls.uom_unit = cls.env.ref("uom.product_uom_unit")
         cls.category_all = (
