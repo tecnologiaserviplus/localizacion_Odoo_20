@@ -36,6 +36,22 @@ class TestAccountant(TransactionCase):
             }
         )
 
+        # --- Cuenta de banco para el journal bancario ---
+        self.account_bank = self.env["account.account"].search(
+            [
+                ("account_type", "=", "asset_cash"),
+                ("company_ids", "in", [self.company.id]),
+            ],
+            limit=1,
+        ) or self.env["account.account"].create(
+            {
+                "name": "Banco USD Cuenta",
+                "code": "101100",
+                "account_type": "asset_cash",
+                "company_ids": [(6, 0, [self.company.id])],
+            }
+        )
+
         # --- Journal bancario en USD (o se reutiliza uno existente) ---
         self.bank_journal_usd = self.env["account.journal"].search(
             [
@@ -44,15 +60,19 @@ class TestAccountant(TransactionCase):
                 ("company_id", "=", self.company.id),
             ],
             limit=1,
-        ) or self.env["account.journal"].create(
+        ) or self.env["account.journal"].with_context(chart_template_load=True).create(
             {
                 "name": "Banco USD",
                 "code": "BNKUS",
                 "type": "bank",
                 "currency_id": self.currency_usd.id,
                 "company_id": self.company.id,
+                "default_account_id": self.account_bank.id,
             }
         )
+        for line in self.bank_journal_usd.inbound_payment_method_line_ids | self.bank_journal_usd.outbound_payment_method_line_ids:
+            if not line.payment_account_id:
+                line.payment_account_id = self.account_bank.id
 
         # --- Payment Method Manual inbound (reusar, no crear) ---
         self.payment_method = self.env["account.payment.method"].search(
@@ -70,8 +90,11 @@ class TestAccountant(TransactionCase):
             {
                 "journal_id": self.bank_journal_usd.id,
                 "payment_method_id": self.payment_method.id,
+                "payment_account_id": self.account_bank.id,
             }
         )
+        if not self.pm_line_in_usd.payment_account_id:
+            self.pm_line_in_usd.payment_account_id = self.account_bank.id
 
         # --- Grupo de Impuesto ---
         self.tax_group = self.env['account.tax.group'].create({

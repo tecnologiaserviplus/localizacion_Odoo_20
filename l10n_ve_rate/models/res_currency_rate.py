@@ -81,5 +81,5 @@ class ResCurrencyRate(models.Model):
             "base.USD", raise_if_not_found=False
         )
         foreign_currency_id = self.env.company.foreign_currency_id.id or False
-        inverse_rate = 1 / rate if foreign_currency_id == base_usd_id else rate
+        inverse_rate = (1 / rate if rate else 1.0) if foreign_currency_id == base_usd_id else rate
         return inverse_rate

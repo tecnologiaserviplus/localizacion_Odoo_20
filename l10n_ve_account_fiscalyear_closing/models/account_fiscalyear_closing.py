@@ -86,9 +86,7 @@ class AccountFiscalyearClosingConfig(models.Model):
     def _mapping_move_lines_get(self, src, account_map):
         move_lines = []
         dest_totals = {}
-        # Add balance/unreconciled move lines
-        # for account_map in self.mapping_ids:
-        rate = 1
+        rate = 1.0
 
         dest = account_map.dest_account_id
         dest_totals.setdefault(dest, 0)
@@ -139,7 +137,7 @@ class AccountFiscalyearClosingConfig(models.Model):
             move_line = account_map.dest_move_line_prepare(dest, balance)
             if move_line:
                 move_lines.append(move_line)
-        return move_lines, rate
+        return move_lines, float(rate)
 
 
 class AccountFiscalyearClosing(models.Model):
@@ -252,7 +250,7 @@ class AccountFiscalyearClosing(models.Model):
                     "manually_set_rate": True,
                     "foreign_rate": rate,
                     "foreign_inverse_rate": (
-                        rate if currencies["bsd_id"] == currencies["foreign_currency"] else 1 / rate
+                        rate if currencies["bsd_id"] == currencies["foreign_currency"] else (1 / rate if rate else 1.0)
                     ),
                     "line_ids": [
                         (
@@ -291,7 +289,7 @@ class AccountFiscalyearClosingMapping(models.Model):
         precision = self.env["decimal.precision"].precision_get("Account")
         description = self.name or account.name
         date = self.fyc_config_id.fyc_id.date_end
-        rate = 1
+        rate = 1.0
         bsd_id = self.env.ref("base.VEF").id
         if self.fyc_config_id.move_type == "opening":
             date = self.fyc_config_id.fyc_id.date_opening
@@ -310,11 +308,14 @@ class AccountFiscalyearClosingMapping(models.Model):
             # )
             foreign_currency = account_lines[0].foreign_currency_id
             if not float_is_zero(balance, precision_digits=precision):
-                rate = (
-                    foreign_balance / balance
-                    if balance > foreign_balance
-                    else balance / foreign_balance
-                )
+                if not float_is_zero(foreign_balance, precision_digits=precision):
+                    rate = (
+                        foreign_balance / balance
+                        if balance > foreign_balance
+                        else balance / foreign_balance
+                    )
+                else:
+                    rate = 1.0
                 # for line in account_lines:
                 # _logger.warning("NO ENTIENDO")
                 #
@@ -335,11 +336,11 @@ class AccountFiscalyearClosingMapping(models.Model):
                     "date": date,
                     "partner_id": partner_id,
                     "foreign_rate": rate,
-                    "foreign_inverse_rate": (rate if bsd_id == foreign_currency.id else 1 / rate),
+                    "foreign_inverse_rate": (rate if bsd_id == foreign_currency.id else (1 / rate if rate else 1.0)),
                 }
             else:
                 balance = 0
-        return balance, move_line, abs(rate)
+        return balance, move_line, float(abs(rate))
 
     def account_lines_get(self, account):
         self.ensure_one()

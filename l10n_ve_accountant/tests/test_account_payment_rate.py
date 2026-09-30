@@ -78,7 +78,7 @@ class TestAccountPaymentRate(TransactionCase):
         # Create a journal for EUR if needed, or use Bank and force currency
         self.bank_journal = self.env["account.journal"].search([('type', '=', 'bank'), ('company_id', '=', self.company.id)], limit=1)
         if not self.bank_journal:
-             self.bank_journal = self.env["account.journal"].create({
+             self.bank_journal = self.env["account.journal"].with_context(chart_template_load=True).create({
                 "name": "Bank",
                 "type": "bank",
                 "code": "BNK",

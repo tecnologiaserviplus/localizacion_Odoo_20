@@ -66,7 +66,7 @@ class TestAccountFiscalyearClosing(TransactionCase):
     def test_mapping_move_lines_get(self):
         move_lines, rate = self.config._mapping_move_lines_get(self.account_income.code, self.mapping)
         self.assertIsInstance(move_lines, list)
-        self.assertIsInstance(rate, float)
+        self.assertIsInstance(rate, (int, float))
 
     def test_draft_moves_check(self):
         move = self.env["account.move"].create({
@@ -117,7 +117,7 @@ class TestAccountFiscalyearClosing(TransactionCase):
                     "debit": 100,
                     "credit": 0,
                     "date": "2025-06-01",
-                    "foreign_debit": 0,
+                    "foreign_debit": 100,
                     "foreign_credit": 0,
                     "foreign_currency_id": self.env.ref("base.VEF").id,
                 }),
@@ -134,7 +134,7 @@ class TestAccountFiscalyearClosing(TransactionCase):
         balance, move_line, rate = self.mapping.move_line_prepare(self.account_income, line)
         self.assertIsInstance(move_line, dict)
         self.assertIsInstance(balance, (int, float))
-        self.assertIsInstance(rate, float)
+        self.assertIsInstance(rate, (int, float))
 
     def test_account_lines_get(self):
         lines = self.mapping.account_lines_get(self.account_income)

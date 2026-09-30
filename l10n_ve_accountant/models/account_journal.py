@@ -22,18 +22,18 @@ class AccountJournal(models.Model):
 
     @api.constrains('inbound_payment_method_line_ids', 'outbound_payment_method_line_ids')
     def _check_payment_method_line_accounts(self):
-
-        if self.env.context.get('chart_template_load') or self.env.context.get('install_mode'):
+        if self.env.context.get('chart_template_load') or self.env.context.get('install_mode') or self.env.context.get('install_demo'):
             return
         
         for journal in self:
-            
+            fiscal_country = journal.company_id.account_fiscal_country_id or journal.company_id.country_id
+            if fiscal_country and fiscal_country.code != 'VE':
+                continue
             if journal.type == 'bank':
                 all_lines = journal.inbound_payment_method_line_ids | journal.outbound_payment_method_line_ids
                 
                 for line in all_lines:
                     if not line.payment_account_id:
-                       
                         raise UserError(_("All payment methods must have an assigned account.")) 
 
     @api.constrains('is_purchase_international')
@@ -59,12 +59,15 @@ class AccountJournal(models.Model):
         return super().write(vals)
 
     def _validate_support_user_group(self, vals):
+        if self.env.su or self.env.context.get('install_mode') or self.env.context.get('install_demo'):
+            return
+        if "type" not in vals:
+            return
         user = self.env.user
         is_support_user = user.has_group("l10n_ve_accountant.group_support_user")
 
         if not is_support_user:
-            if vals["type"] not in ["bank", "general", "cash"]:
-
+            if vals.get("type") not in ["bank", "general", "cash"]:
                 raise UserError(
                     _(
                         f"You do not have permissions to create/update a journal with this type."
