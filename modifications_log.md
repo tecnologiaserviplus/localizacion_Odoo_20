@@ -273,3 +273,15 @@ A partir de Odoo 18/19, el campo `type` en `product.template` ya no admite `'pro
 - En `l10n_ve_invoice_digital/tests/test_account_move.py`, `test_account_retention.py` y `test_stock_picking.py`:
   - Se configuró explícitamente `mock_response.text = '{"error": "Error 400 simulado"}'` en los tests de simulación de fallo de la API TFHKA para limpiar la salida de errores en los logs.
 
+## 2026-09-30 - Eliminación de campo obsoleto 'name' en `stock.move` en tests
+
+**Problema:** Tras corregir el tipo de producto, los tests de `l10n_ve_invoice_digital.tests.test_stock_picking` avanzaron hasta la creación del picking y fallaron con `ValueError: Invalid field 'name' on model 'stock.move'`.
+En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasar `'name'` al crear registros en `move_ids` causa un error en el ORM de Odoo.
+
+**Solución:**
+- En `l10n_ve_invoice_digital/tests/test_stock_picking.py`:
+  - Se eliminó el campo `'name'` en la creación de los movimientos de almacén (`move_ids`) dentro del método helper `create_picking()`.
+- En `l10n_ve_stock_reports/tests/test_wizards.py`:
+  - Se eliminó de manera preventiva el campo `'name'` en las creaciones de `stock.move`.
+
+

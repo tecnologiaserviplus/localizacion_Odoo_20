@@ -134,12 +134,11 @@ class TestStockPickingApiCalls(TransactionCase):
             'picking_type_id': type,
             'is_dispatch_guide': True,
             'move_ids': [(0, 0, {
-                'name': self.product_storable.name,
                 'product_id': self.product_storable.id,
                 'product_uom_qty': 10,
                 'product_uom': self.uom_unit.id,
-                'location_id': self.stock_location.id,
-                'location_dest_id': self.customer_location.id,
+                'location_id': location,
+                'location_dest_id': location_dest,
             })]
         })
 

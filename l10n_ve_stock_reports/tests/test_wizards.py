@@ -44,7 +44,6 @@ class TestWizardStockBookReport(TransactionCase):
         })
 
         cls.old_move = cls.env["stock.move"].create({
-            "name": "Movimiento Viejo",
             "product_id": cls.product.id,
             "product_uom_qty": 2,
             "product_uom": cls.uom_unit.id,
@@ -71,7 +70,6 @@ class TestWizardStockBookReport(TransactionCase):
         )
 
         cls.incoming_move = cls.env["stock.move"].create({
-            "name": "Entrada",
             "product_id": cls.product.id,
             "product_uom_qty": 5,
             "product_uom": cls.uom_unit.id,
@@ -92,7 +90,6 @@ class TestWizardStockBookReport(TransactionCase):
         })
 
         cls.outgoing_move = cls.env["stock.move"].create({
-            "name": "Salida",
             "product_id": cls.product.id,
             "product_uom_qty": 3,
             "product_uom": cls.uom_unit.id,
