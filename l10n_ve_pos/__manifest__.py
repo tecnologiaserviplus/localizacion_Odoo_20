@@ -23,6 +23,7 @@
     "data": [
         "security/ir.model.access.csv",
         "data/res_group.xml",
+        "data/pos_config_data.xml",
         "views/pos_payment_method.xml",
         "views/pos_order.xml",
         "views/res_config_settings.xml",
@@ -35,6 +36,7 @@
     "images": ["static/description/icon.png"],
     "application": True,
     "pre_init_hook": "pre_init_hook",
+    "post_init_hook": "post_init_hook",
     "assets": {
         "point_of_sale._assets_pos": [
             "l10n_ve_pos/static/src/**/**",

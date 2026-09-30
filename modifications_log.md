@@ -481,4 +481,9 @@ En Odoo 19, el modelo `stock.move` ya no dispone del campo `name`. Intentar pasa
   - Se blindó `_compute_iot_device_ids()` con `getattr()` y `hasattr()` para evitar `AttributeError` en entornos sin dispositivos IoT o sin la bandera `is_posbox`.
 - En `l10n_ve_pos/models/stock_picking.py`:
   - Se reemplazó la asignación a `self.env.context` por el paso limpio del contexto en la llamada `super(PosOrder, self.with_context(...))._create_move_from_pos_order_lines(...)`.
+- En `l10n_ve_pos`:
+  - Se creó `data/pos_config_data.xml` con `<record id="point_of_sale.pos_config_main" model="pos.config" noupdate="1">` y se implementó un `post_init_hook` que verifica y registra `point_of_sale.pos_config_main` en `ir.model.data`, asegurando que `eval="[(6,0,[ref('point_of_sale.pos_config_main')])]"` en la demo data de Odoo siempre resuelva exitosamente.
+- En `l10n_ve_stock`:
+  - Se implementó un `post_init_hook` que valida la existencia de registros en la tabla `delivery_carrier` e inserta los registros de respaldo requeridos por las foreign keys (`id=2`) de la demo data de albaranes de Odoo.
+
 
