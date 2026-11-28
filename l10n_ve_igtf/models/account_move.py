@@ -37,8 +37,9 @@ class AccountMove(models.Model):
     alter_bi_igtf = fields.Float('IGTF Apply',copy=False)
     foreign_bi_igtf = fields.Float('Foreigh Base imp Igtf',copy=False)
 
-    invoice_outstanding_credits_debits_widget_advance_payment = fields.Binary(
+    invoice_outstanding_credits_debits_widget_advance_payment = fields.Json(
         compute="_compute_payments_widget_to_reconcile_info_advance_payment",
+        exportable=False,
     )
     origin_payment_advanced_payment_id = fields.Many2one("account.payment",copy=False)
     @api.depends(

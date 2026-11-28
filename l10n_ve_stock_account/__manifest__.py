@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Stock Account",
-    "version": "19.0.1.1.4",
+    "version": "20.0.1.1.4",
     "depends": [
         "l10n_ve_stock",
         "l10n_ve_invoice",
@@ -18,7 +18,7 @@
         "web",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "security/res_groups.xml",
         "data/dispatch_guide_paperformat.xml",
         "data/ir_cron.xml",

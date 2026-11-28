@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Technical",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     "depends": ["base", "l10n_ve_base"],
     "data": [
         "views/res_config_settings.xml",

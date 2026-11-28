@@ -1,15 +1,17 @@
 /** @odoo-module **/
 
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { _t } from "@web/core/l10n/translation";
 
 export class FiscalMachinePopup extends Component {
   static template = "serviplus_pos_mf.FiscalMachinePopup";
-  static defaultProps = {
-    cancelText: _t("Cancel"),
-    title: _t("Fiscal Reports"),
-  };
+  props = useProps({
+    close: t.function().optional(),
+    cancelText: t.string().optional(_t("Cancel")),
+    title: t.string().optional(_t("Fiscal Reports")),
+    "*": true,
+  });
 
   setup() {
     this.ui = useService("ui");

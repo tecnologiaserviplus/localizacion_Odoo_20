@@ -1,6 +1,6 @@
 from odoo import models, fields, api, _
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_round, float_is_zero
+from odoo.tools import SQL, frozendict, float_round, float_is_zero
 
 
 import logging
@@ -8,6 +8,49 @@ import logging
 _logger = logging.getLogger(__name__)
 class ResCurrency(models.Model):
     _inherit = "res.currency"
+
+    def _get_rates(self, company, date):
+        """Override Odoo 20 core _get_rates to use `<= date` for Venezuelan BCV same-day rates."""
+        company = company.root_id
+        currency_rates = self.env.cr.cache.setdefault('res.currency.rate.values', {})
+        key = (company.id, date)
+        if rates := currency_rates.get(key):
+            return rates
+
+        Currency = self.env['res.currency'].sudo()
+        Rate = self.env['res.currency.rate'].sudo()
+
+        currency_query = Currency._search([('id', 'in', self.ids)] if self else [], active_test=False)
+        currency_id_field = currency_query.table.id
+
+        rate_query = Rate._search(
+            [('name', '<=', date), ('company_id', 'in', (False, company.root_id.id))],
+            order='company_id.id, name DESC', limit=1)
+        rate_table = rate_query.table
+        rate_query.add_where(
+            SQL("%s = %s", rate_table.currency_id, currency_id_field))
+        rate_query = rate_query.subselect(rate_table.rate, rate_table.name)
+        currency_query.add_join('LEFT JOIN LATERAL', 'before_rate', rate_query, SQL('TRUE'))
+        rate_query_fallback = Rate._search(
+            [('company_id', 'in', (False, company.root_id.id))],
+            order='company_id.id, name ASC', limit=1)
+        rate_table_fallback = rate_query_fallback.table
+        rate_query_fallback.add_where(
+            SQL("%s = %s", rate_table_fallback.currency_id, currency_id_field))
+        rate_query_fallback = rate_query_fallback.subselect(rate_table_fallback.rate, rate_table_fallback.name)
+        currency_query.add_join('LEFT JOIN LATERAL', 'after_rate', rate_query_fallback, SQL('TRUE'))
+
+        rates = {
+            currency_id: (rate or 1.0, rate_date)
+            for currency_id, rate, rate_date in self.env.execute_query(currency_query.select(
+                SQL.identifier('res_currency', 'id'),
+                SQL('COALESCE("before_rate"."rate", "after_rate"."rate", 1.0) AS "rate"'),
+                SQL('COALESCE("before_rate"."name", "after_rate"."name") AS "name"'),
+            ))
+        }
+        if not self:
+            currency_rates[key] = frozendict(rates)
+        return rates
 
     def _convert(self, from_amount, to_currency, company=None, date=None, round=True, custom_rate=0.0):
         """

@@ -11,14 +11,14 @@ class AccountPayment(models.Model):
 
     def action_post(self):
         res = super().action_post()
-        if self.env.company.ref_required and self.journal_id.ref_length_required > 0:
-            self.validate_bank_payment_reference_length()
-            for payment in self:
+        for payment in self:
+            if payment.company_id.ref_required and payment.journal_id.ref_length_required > 0:
+                payment.validate_bank_payment_reference_length()
                 found_pay = self.env["account.payment"].search(
                     [
                         ("id", "!=", payment.id),
                         ("ref", "=", payment.ref),
-                        ("company_id.id", "=", payment.company_id.id),
+                        ("company_id", "=", payment.company_id.id),
                         ("move_id.state", "=", "posted"),
                         ("journal_id.type", "=", "bank"),
                     ]

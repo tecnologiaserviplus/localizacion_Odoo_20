@@ -46,5 +46,5 @@ class FilterPartnerMixin(models.AbstractModel):
         if not extend:
             return FILTER_PARTNER.get(self.filter_partner, [])
         if conditional == "&":
-            return Domain.AND([FILTER_PARTNER.get(self.filter_partner, []), extend])
-        return Domain.OR([FILTER_PARTNER.get(self.filter_partner, []), extend])
+            return list(Domain.AND([FILTER_PARTNER.get(self.filter_partner, []), extend]))
+        return list(Domain.OR([FILTER_PARTNER.get(self.filter_partner, []), extend]))

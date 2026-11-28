@@ -61,21 +61,11 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
 
     @api.depends('can_edit_wizard', 'source_amount', 'source_amount_currency', 'source_currency_id', 'company_id', 'currency_id', 'payment_date')
     def _compute_amount(self):
-        
         for wizard in self:
-            batch_result = wizard.batches
+            batches = wizard._get_batches()
             base_amount = 0.0
-            if not wizard.journal_id or not wizard.currency_id or not wizard.payment_date :
-                base_amount = wizard._get_total_amounts_to_pay(wizard.batches)['amount_by_default'] or 0.0
-            elif wizard.source_currency_id and wizard.can_edit_wizard:
-                
-                if isinstance(batch_result, dict) and 'lines' in batch_result:
-                    amounts = wizard._get_total_amounts_to_pay(batch_result)
-                    base_amount = amounts[0] if amounts else 0.0
-                else:
-                    base_amount = wizard._get_total_amounts_to_pay(wizard.batches)['amount_by_default']
-            else:
-                base_amount = 0.0 
+            if batches and (not wizard.journal_id or not wizard.currency_id or not wizard.payment_date or (wizard.source_currency_id and wizard.can_edit_wizard)):
+                base_amount = wizard._get_total_amounts_to_pay(batches)['amount_by_default'] or 0.0
 
             final_amount = base_amount
             total_igtf_amount = 0.0
@@ -117,18 +107,9 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
             if wizard.can_edit_wizard and wizard.payment_date and wizard.is_igtf:
                 currency = wizard.currency_id 
                 precision = currency.rounding
-                batch_result = wizard.batches
-        
-                expected_amount = 0.0
-                if isinstance(batch_result, dict) and 'lines' in batch_result:
-                    amounts = wizard._get_total_amounts_to_pay(batch_result)
-                    total_residual = amounts[0] if amounts else 0.0
-                    expected_amount = abs(total_residual)
-
-                else:
-                    total_residual =  wizard._get_total_amounts_to_pay(batch_result)['amount_by_default']
-
-                    expected_amount = abs(total_residual)
+                batches = wizard._get_batches()
+                total_residual = wizard._get_total_amounts_to_pay(batches)['amount_by_default'] if batches else 0.0
+                expected_amount = abs(total_residual)
 
                 
                 if wizard.is_igtf and float_compare(wizard.igtf_to_show, 0.0, precision_rounding=precision) > 0.0:
@@ -329,7 +310,7 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
     def _compute_journal_id(self):
         for wizard in self:
             if wizard.can_edit_wizard:
-                batch = wizard.batches[0]
+                batch = wizard._get_batches()[0]
                 wizard.journal_id = wizard._get_batch_journal(batch)
             else:
                 wizard.journal_id = self.env['account.journal'].search([

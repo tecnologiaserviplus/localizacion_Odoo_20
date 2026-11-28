@@ -233,20 +233,24 @@ class AccountRetentionLine(models.Model):
         """
         self.ensure_one()
 
+        type_person = self.env["type.person"]
         if (
             self.retention_id
             and self.retention_id.type_retention == "islr"
             and self.retention_id.type == "out_invoice"
         ):
-            return self.company_id.partner_id.type_person_id
+            type_person = self.company_id.partner_id.type_person_id
+        elif self.retention_id and self.retention_id.partner_id:
+            type_person = self.retention_id.partner_id.type_person_id
+        elif self.move_id and self.move_id.partner_id:
+            type_person = self.move_id.partner_id.type_person_id
 
-        if self.retention_id and self.retention_id.partner_id:
-            return self.retention_id.partner_id.type_person_id
+        if not type_person and self.payment_concept_id.line_payment_concept_ids:
+            concept_types = self.payment_concept_id.line_payment_concept_ids.mapped("type_person_id")
+            pjdo = concept_types.filtered(lambda tp: tp.name == "PJDO")[:1]
+            type_person = pjdo or concept_types[:1]
 
-        if self.move_id and self.move_id.partner_id:
-            return self.move_id.partner_id.type_person_id
-
-        return self.env["type.person"]
+        return type_person
 
     @api.depends("payment_concept_id", "move_id")
     def _compute_related_fields(self):

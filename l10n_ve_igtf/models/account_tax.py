@@ -55,10 +55,10 @@ class AccountTax(models.Model):
         foreign_currency = self.env.company.foreign_currency_id
         rate = 0
 
-        if type_model == "account.move.line":
-            rate = invoice.foreign_inverse_rate
-        if type_model == "sale.order.line":
-            rate = order.foreign_inverse_rate
+        if type_model == "account.move.line" and invoice:
+            rate = invoice.foreign_inverse_rate if "foreign_inverse_rate" in invoice._fields else 0.0
+        if type_model == "sale.order.line" and order:
+            rate = order.foreign_inverse_rate if "foreign_inverse_rate" in order._fields else 0.0
 
         float_igtf_percentage = self.env.company.igtf_percentage
 

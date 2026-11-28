@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+od_disable_account_resequence_wizard,Disable account resequence wizard,account.resequence.wizard,,crud,"[('id', '=', 0)]"

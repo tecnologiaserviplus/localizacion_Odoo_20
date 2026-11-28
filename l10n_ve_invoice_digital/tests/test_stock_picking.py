@@ -55,6 +55,7 @@ class TestStockPickingApiCalls(TransactionCase):
         self.product_consumable = self.ProductProduct.create({
             'name': 'Producto Consumible',
             'type': 'consu',
+            'company_id': self.company.id,
             'categ_id': self.product_category.id,
             'uom_id': self.uom_unit.id,
         })
@@ -64,6 +65,7 @@ class TestStockPickingApiCalls(TransactionCase):
             'name': 'Producto Almacenable',
             'type': 'consu',
             'is_storable': True,
+            'company_id': self.company.id,
             'categ_id': self.product_category.id,
             'uom_id': self.uom_unit.id,
         })
@@ -71,7 +73,7 @@ class TestStockPickingApiCalls(TransactionCase):
         # Crear partner (cliente)
         self.customer = self.env['res.partner'].create({
             'name': 'Cliente Prueba',
-            'vat': 'V12345678',
+            'vat': '12345678',
             'prefix_vat': 'J',
             'country_id': self.env.ref('base.ve').id,
             'phone': '04141234567',
@@ -82,7 +84,7 @@ class TestStockPickingApiCalls(TransactionCase):
         # Crear partner (proveedor)
         self.supplier = self.env['res.partner'].create({
             'name': 'Proveedor Prueba',
-            'vat': 'J12345679',
+            'vat': '12345679',
             'prefix_vat': 'J',
             'country_id': self.env.ref('base.ve').id,
             'phone': '04141234567',
@@ -137,7 +139,7 @@ class TestStockPickingApiCalls(TransactionCase):
             'move_ids': [(0, 0, {
                 'product_id': self.product_storable.id,
                 'product_uom_qty': 10,
-                'product_uom': self.uom_unit.id,
+                'uom_id': self.uom_unit.id,
                 'location_id': location,
                 'location_dest_id': location_dest,
             })]

@@ -22,17 +22,18 @@ class ResPartner(models.Model):
 
     def _check_igtf_apply_improved(self, invoice_type):
         for rec in self:
-            company = self.company_id or self.env.company
+            company = rec.company_id or self.env.company
             company_taxpayer_type = company.taxpayer_type
-            
+            customer_adv_account = rec.default_advance_customer_account_id or company.advance_customer_account_id
+            supplier_adv_account = rec.default_advance_supplier_account_id or company.advance_supplier_account_id
+
             # 2. Manejo de Ventas (out_invoice)
-            if invoice_type in ["out_invoice","out_refund"] and rec.default_advance_customer_account_id:
-                return company_taxpayer_type in ['special','formal']
-                
+            if invoice_type in ["out_invoice", "out_refund"] and customer_adv_account:
+                return company_taxpayer_type in ['special', 'formal']
+
             # 3. Manejo de Compras (in_invoice)
-            elif invoice_type in ["in_invoice","in_refund"] and rec.default_advance_supplier_account_id:
+            elif invoice_type in ["in_invoice", "in_refund"] and supplier_adv_account:
                 partner_taxpayer_type = rec.taxpayer_type
-                
-                return partner_taxpayer_type in ['special','formal']
-                
+                return partner_taxpayer_type in ['special', 'formal']
+
             return False

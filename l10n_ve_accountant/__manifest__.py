@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Localizations/Account Chart",
-    "version": "19.0.1.0.2",
+    "version": "20.0.1.0.2",
     "depends": [
         "base",
         "web",
@@ -23,8 +23,8 @@
     ],
     "data": [
         "security/res_groups.xml",
-        "security/ir.model.access.csv",
-        "security/ir_rule.xml",
+        "security/ir.access.csv",
+        
         "data/account_data.xml",
         "data/account_journal_data.xml",
         "data/ir_actions_server.xml",

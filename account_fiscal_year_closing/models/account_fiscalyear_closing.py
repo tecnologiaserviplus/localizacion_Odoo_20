@@ -374,13 +374,10 @@ class AccountFiscalyearClosingConfig(models.Model):
     journal_id = fields.Many2one(required=True)
     move_id = fields.Many2one(comodel_name="account.move", string="Move")
 
-    _sql_constraints = [
-        (
-            "code_uniq",
-            "unique(code, fyc_id)",
-            _("Code must be unique per fiscal year closing!"),
-        ),
-    ]
+    _code_uniq = models.Constraint(
+        "unique(code, fyc_id)",
+        _("Code must be unique per fiscal year closing!"),
+    )
 
     def config_inverse_get(self):
         configs = self.env["account.fiscalyear.closing.config"]
@@ -637,16 +634,24 @@ class AccountFiscalyearClosingMapping(models.Model):
         start = self.fyc_config_id.fyc_id.date_start
         end = self.fyc_config_id.fyc_id.date_end
         company_id = self.fyc_config_id.fyc_id.company_id.id
-        return self.env["account.move.line"].read_group(
+        groups = self.env["account.move.line"]._read_group(
             [
                 ("company_id", "=", company_id),
                 ("account_id", "=", account.id),
                 ("date", ">=", start),
                 ("date", "<=", end),
             ],
-            ["partner_id", "credit", "debit"],
-            ["partner_id"],
+            groupby=["partner_id"],
+            aggregates=["credit:sum", "debit:sum"],
         )
+        return [
+            {
+                "partner_id": (partner.id, partner.display_name) if partner else False,
+                "credit": credit,
+                "debit": debit,
+            }
+            for partner, credit, debit in groups
+        ]
 
 
 class AccountFiscalyearClosingType(models.Model):

@@ -2,7 +2,7 @@ from odoo.tests import TransactionCase, tagged
 from odoo.exceptions import ValidationError, MissingError
 
 
-@tagged("res_partner", "bin", "-at_install", "post_install")
+@tagged("l10n_ve_contact", "res_partner", "bin", "-at_install", "post_install")
 class TestResPartner(TransactionCase):
     def setUp(self):
         super().setUp()
@@ -39,8 +39,8 @@ class TestResPartner(TransactionCase):
             })
 
     def test_check_vat_invalid_characters(self):
-        self.partner.vat = "12A34"
         with self.assertRaises(MissingError):
+            self.partner.vat = "12A34"
             self.partner._check_vat()
 
     def test_check_vat_valid(self):

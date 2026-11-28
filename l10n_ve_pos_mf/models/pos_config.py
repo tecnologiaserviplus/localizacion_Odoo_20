@@ -23,11 +23,12 @@ class PosConfigInherit(models.Model):
     access_button_mf = fields.Boolean()
     message_in_head = fields.Boolean()
 
+    @api.depends("iface_fiscal_data_module")
     def _compute_iot_device_ids(self):
         if hasattr(super(), "_compute_iot_device_ids"):
             super()._compute_iot_device_ids()
         for config in self:
-            if getattr(config, "is_posbox", False) and hasattr(config, "iot_device_ids") and config.iface_fiscal_data_module:
+            if getattr(config, "use_iot_box", False) and hasattr(config, "iot_device_ids") and config.iface_fiscal_data_module:
                 config.iot_device_ids = config.iot_device_ids | config.iface_fiscal_data_module
 
     # def open_ui(self):

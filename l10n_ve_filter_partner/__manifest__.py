@@ -5,10 +5,10 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Technical",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "depends": ["web"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
     ],
    
 }

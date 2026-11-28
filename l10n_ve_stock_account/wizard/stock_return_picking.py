@@ -10,12 +10,11 @@ _logger = logging.getLogger(__name__)
 from odoo.exceptions import UserError
 
 
-class StockReturnInvoicePicking(models.TransientModel):
-    _inherit = "stock.return.picking"
+class StockReturnInvoicePicking(models.Model):
+    _inherit = "stock.picking"
 
     def _create_return(self):
-        """in this function the picking is marked as return"""
-
-        new_picking = super(StockReturnInvoicePicking, self)._create_return()
+        """Mark the created return picking as a return document."""
+        new_picking = super()._create_return()
         new_picking.write({"is_return": True})
         return new_picking

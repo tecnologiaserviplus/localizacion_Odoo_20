@@ -180,25 +180,24 @@ class MunicipalRetentionXlsxReport(models.TransientModel):
 
                 invoice_type = ""
 
-                if retention_line.move_id.move_type == ["in_invoice", "out_invoice"]:
+                if retention_line.move_id.move_type in ("in_invoice", "out_invoice"):
                     invoice_type = "F"
-                elif retention_line.move_id.move_type == ["in_refund", "out_refund"]:
+                elif retention_line.move_id.move_type in ("in_refund", "out_refund"):
                     invoice_type = "NC"
 
                 rows = OrderedDict()
                 rows.update(cols)
                 rows["Nº"] = numero
                 rows["Tipo de Instrumento"] = invoice_type
-                rows["Monto Bruto"] = invoice_amount
                 rows["Nº de Instrumento"] = retention.name
                 rows["Fecha de Emision"] = retention.date_accounting.strftime("%d-%m-%Y")
                 rows["Contribuyente"] = retention.partner_id.name
-                rows["R.I.F."] = str(retention.partner_id.prefix_vat) + str(
-                    retention.partner_id.vat
+                rows["R.I.F."] = str(retention.partner_id.prefix_vat or "") + str(
+                    retention.partner_id.vat or ""
                 )
-                rows["Domicilio Fiscal"] = retention.partner_id.street
-                rows["Descripcion del Documento"] = retention_line.move_id.name
-                rows["Actividad Económica"] = retention_line.economic_activity_id.name
+                rows["Domicilio Fiscal"] = retention.partner_id.street or ""
+                rows["Descripcion del Documento"] = retention_line.move_id.name or ""
+                rows["Actividad Económica"] = retention_line.economic_activity_id.name or ""
                 rows["Monto Bruto"] = invoice_amount
                 rows["Alícuota %"] = retention_line.aliquot / 100
                 rows["Monto Retenido"] = retention_amount
@@ -218,4 +217,38 @@ class MunicipalRetentionXlsxReport(models.TransientModel):
             ("state", "=", "emitted"),
             ("type", "=", "in_invoice"),
             ("type_retention", "=", "municipal"),
+            ("company_id", "=", self.env.company.id),
         ]
+
+    def print_txt(self):
+        domain = self._get_municipal_retention_domain()
+        if not self.env["account.retention"].search_count(domain):
+            raise MissingError(
+                _("There are no supplier municipal retentions for the given date range.")
+            )
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/web/get_txt_municipal_retentions_report?report_id=%s" % self.id,
+            "target": "self",
+        }
+
+    def get_municipal_txt_content(self):
+        """Generate tab-delimited TXT declaration for municipal retentions."""
+        table = self._get_xlsx_municipal_retention_report()
+        lines = []
+        for row in table.to_dict(orient="records"):
+            cols = [
+                str(row.get("Nº") or ""),
+                str(row.get("Tipo de Instrumento") or ""),
+                str(row.get("Nº de Instrumento") or ""),
+                str(row.get("Fecha de Emision") or ""),
+                str(row.get("R.I.F.") or "").replace("-", ""),
+                str(row.get("Contribuyente") or ""),
+                str(row.get("Descripcion del Documento") or ""),
+                str(row.get("Actividad Económica") or ""),
+                "{:.2f}".format(float(row.get("Monto Bruto") or 0.0)),
+                "{:.2f}".format(float(row.get("Alícuota %") or 0.0) * 100),
+                "{:.2f}".format(float(row.get("Monto Retenido") or 0.0)),
+            ]
+            lines.append("\t".join(cols))
+        return "\n".join(lines) + ("\n" if lines else "")

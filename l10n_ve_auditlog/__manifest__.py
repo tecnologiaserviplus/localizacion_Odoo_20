@@ -7,12 +7,13 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Technical",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "data": [
         "views/auditlog_lines_views.xml",
         "views/auditlogs_views.xml",
     ],
     "depends": [
+        "mail_tracking",
         "l10n_ve_accountant",
         "l10n_ve_payment_extension",
     ],

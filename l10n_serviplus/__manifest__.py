@@ -1,6 +1,6 @@
 {
     "name": "Venezuela - Plan de cuentas",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting/Localizations/Account Charts",
     "license": "LGPL-3",
     "author": "tecnologiaserviplus",

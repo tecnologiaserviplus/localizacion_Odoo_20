@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+account_retention_alert_wizard_access,account_retention_alert_wizard,account.retention.alert.wizard,base.group_user,crud,

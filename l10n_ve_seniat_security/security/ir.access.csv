@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_seniat_treasury_manager_payment,seniat.treasury.manager.payment,account.payment,group_seniat_treasury_manager,crud,
+access_seniat_treasury_analyst_payment,seniat.treasury.analyst.payment,account.payment,group_seniat_treasury_analyst,cru,
+access_seniat_admin_analyst_purchase_invoice,seniat.admin.analyst.purchase.invoice,account.move,group_seniat_admin_analyst_variant_purchase,cru,
+seniat_rule_account_move_unlink_draft_only,SENIAT: Solo eliminar facturas en borrador,account.move,,d,"[('state', '=', 'draft')]"
+seniat_rule_account_payment_unlink_draft_only,SENIAT: Solo eliminar pagos en borrador,account.payment,,d,"[('state', '=', 'draft')]"
+seniat_rule_stock_picking_unlink_draft_only,SENIAT: Almacen NO elimina transferencias hechas,stock.picking,,d,"[('state', '=', 'draft')]"

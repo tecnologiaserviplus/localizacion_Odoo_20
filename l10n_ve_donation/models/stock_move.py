@@ -10,7 +10,7 @@ class StockMove(models.Model):
         """ Create account move for specific location or analytic.
             This function is a override of the original function to add the donation logic.
         """
-        donation_moves = self.filtered(lambda move: move.scrap_id and move.scrap_id.is_donation)
+        donation_moves = self.filtered(lambda move: move.is_scrap and move.is_donation)
         regular_moves = self - donation_moves
         account_moves = self.env["account.move"]
 
@@ -41,8 +41,8 @@ class StockMove(models.Model):
             "date": self.env.context.get("force_period_date") or fields.Date.context_today(self),
         }
 
-        reasons = [', '.join(m.scrap_id.scrap_reason_tag_ids.mapped('name'))
-                   for m in donation_moves if m.scrap_id.scrap_reason_tag_ids]
+        reasons = [', '.join(m.scrap_reason_tag_ids.mapped('name'))
+                   for m in donation_moves if m.scrap_reason_tag_ids]
         ref = ' - '.join(filter(None, reasons))
 
         move_vals.update({

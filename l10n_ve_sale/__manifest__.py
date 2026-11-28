@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Sales/Sales",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     # any module necessary for this one to work correctly
     "depends": [
         "base",
@@ -20,7 +20,7 @@
         "l10n_ve_stock",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "security/res_groups.xml",
         "data/ir_cron.xml",
         "report/report_sale_document.xml",

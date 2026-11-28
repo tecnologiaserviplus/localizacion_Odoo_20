@@ -1,0 +1,10 @@
+id,name,model_id,group_id/id,operation,domain
+access_account_invoices_details,access_account_invoices_details,account.invoices.details,base.group_user,crud,
+access_payment_report,access_payment_report,payment.report,base.group_user,crud,
+access_ut_fiscal_user,access_ut_fiscal_user,tax.unit,group_fiscal_config_user,cr,
+access_ut_fiscal_user_support,access_ut_fiscal_user_support,tax.unit,group_fiscal_config_support,cru,
+access_tax_fiscal_user_support,access_tax_fiscal_user_support,account.tax,group_fiscal_config_support,cru,"[('active', '=', True)]"
+access_sequence_fiscal_user_support,access_sequence_fiscal_user_support,ir.sequence,group_fiscal_config_support,cru,
+access_move_action_post_alert_wizard,access_move_action_post_alert_wizard,move.action.post.alert.wizard,base.group_user,crud,
+account_move_unlink_draft_only,delete invoice if draft,account.move,,d,"[('state', '=', 'draft')]"
+account_payment_unlink_draft_only,delete payment if draft,account.payment,,d,"[('state', '=', 'draft')]"

@@ -164,7 +164,7 @@ class TestAccountMoveApiCalls(TransactionCase):
         # ───────────────────────────────────────────────── partner/product
         self.partner = self.env['res.partner'].create({
             'name': 'Cliente Prueba',
-            'vat': 'J12345678',
+            'vat': '12345678',
             'prefix_vat': 'J',
             'country_id': self.env.ref('base.ve').id,
             'phone': '04141234567',
@@ -857,11 +857,11 @@ class TestAccountMoveApiCalls(TransactionCase):
             ]
         )
         
-        self.invoice.invoice_date_due = datetime.now() - timedelta(days=1)
+        self.invoice.invoice_date_due = fields.Date.context_today(self.invoice) - timedelta(days=2)
 
-        with self.assertRaises(UserError) as e:        
+        with self.assertRaises(UserError) as e:
             self.invoice.generate_document_digital()
-            _logger.info(e.exception)
+        _logger.info(e.exception)
         _logger.info("Test passed: Invalid expiration date validation")
 
     # # Factura con Sucursal

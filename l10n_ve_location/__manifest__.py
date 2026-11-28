@@ -5,10 +5,10 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     "depends": ["base", "contacts"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/res_country_state_data.xml",
         "data/res_country_municipality_data.xml",
         "data/res_country_parish_data.xml",

@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_l10n_ve_stock_purchase_picking_manager,purchase_stock.access_stock_picking_purchase_user_manager,stock.picking,purchase.group_purchase_manager,cru,
+access_l10n_ve_stock_purchase_picking_user,purchase_stock.access_stock_picking_purchase_user,stock.picking,purchase.group_purchase_user,cru,

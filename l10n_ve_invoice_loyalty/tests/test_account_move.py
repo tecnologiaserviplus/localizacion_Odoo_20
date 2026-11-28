@@ -86,8 +86,11 @@ class TestAccountMove(TransactionCase):
 
     def _create_loyalty_reward_for_product(self, product):
         """Crea una loyalty.reward mínima para el producto dado, resolviendo selection fields de forma segura."""
-        if 'loyalty.reward' not in self.env:
-            self.skipTest("El modelo loyalty.reward no está disponible en este entorno de pruebas.")
+        self.assertIn(
+            "loyalty.reward",
+            self.env,
+            "El modelo loyalty.reward debe estar disponible porque l10n_ve_invoice_loyalty depende de loyalty.",
+        )
 
         Reward = self.env['loyalty.reward']
         vals = {'discount_line_product_id': product.id}

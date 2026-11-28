@@ -7,10 +7,10 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Technical",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "depends": ["base", "web"],
     "auto_install": False,
-    "data": ["security/ir.model.access.csv", "views/res_config_settings_views.xml"],
+    "data": ["security/ir.access.csv", "views/res_config_settings_views.xml"],
     "assets": {
         "web.assets_backend": [
             "l10n_ve_base/static/src/core/debug/debug_menu_items.js",

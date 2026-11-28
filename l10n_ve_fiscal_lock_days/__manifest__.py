@@ -5,7 +5,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "depends": [
         "base",
         "account_accountant",

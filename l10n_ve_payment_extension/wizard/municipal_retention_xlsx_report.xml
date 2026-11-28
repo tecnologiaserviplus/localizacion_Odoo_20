@@ -13,8 +13,9 @@
 
                 </sheet>
                 <footer>
-                    <div style="display: flex; justify-content: center">
+                    <div style="display: flex; justify-content: center; gap: 8px;">
                         <button name="print_xlsx" type="object" string="Download fiscal tax XLSX" class="btn btn-primary" />
+                        <button name="print_txt" type="object" string="Download TXT" class="btn btn-secondary" />
                     </div>
                 </footer>
             </form>

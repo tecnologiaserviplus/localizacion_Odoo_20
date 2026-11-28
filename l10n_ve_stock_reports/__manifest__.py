@@ -7,10 +7,10 @@
     "author": "Serviplusdev",
     "website": "https://serviplusve.com/",
     "category": "Stock / Inventory",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "depends": ["stock", "account","sale_stock"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "wizard/stock_book_report.xml",
     ],
     "images": ["static/description/icon.png"],

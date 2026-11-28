@@ -18,7 +18,8 @@
                         </group>
                     </sheet>
                     <footer>
-                        <button name="print_report" string="Print Excel" type="object" class="oe_highlight"/>
+                        <button name="generate_xml" string="Generate XML (SENIAT)" type="object" class="oe_highlight"/>
+                        <button name="print_report" string="Print Excel" type="object" class="btn-secondary"/>
                     </footer>
                 </form>
             </field>

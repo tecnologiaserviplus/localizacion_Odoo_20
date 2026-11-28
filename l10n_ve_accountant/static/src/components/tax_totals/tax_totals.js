@@ -20,11 +20,18 @@ patch(TaxTotalsComponent.prototype, {
     totals.formatted_total_amount_currency_ves =
       totals.formatted_total_amount_currency_ves;
     const foreignCurrencyFmtOpts = {
-      currencyId: props.record.data.foreign_currency_id,
+      currencyId:
+        props.record.data.foreign_currency_id?.id ??
+        (Array.isArray(props.record.data.foreign_currency_id)
+          ? props.record.data.foreign_currency_id[0]
+          : undefined),
     };
     const currencyFmtOpts = {
       currencyId:
-        props.record.data.currency_id && props.record.data.currency_id[0],
+        props.record.data.currency_id?.id ??
+        (Array.isArray(props.record.data.currency_id)
+          ? props.record.data.currency_id[0]
+          : undefined),
     };
     if (totals.subtotals && Array.isArray(totals.subtotals)) {
       for (let subtotal of totals.subtotals) {
@@ -74,13 +81,13 @@ patch(TaxTotalsComponent.prototype, {
       totals.total_amount_currency,
       currencyFmtOpts,
     );
-    this.totals = totals;
     return totals;
   },
 
   formatMonetaryForeign(value) {
     const currency = this.props.record.data.foreign_currency_id;
-    let res = formatMonetary(value, { currencyId: currency.id });
+    const currencyId = currency?.id ?? (Array.isArray(currency) ? currency[0] : undefined);
+    let res = formatMonetary(value, { currencyId });
     return res;
   },
 });
@@ -99,9 +106,6 @@ export class TaxTotalsComponents extends TaxTotalsComponent {
 }
 TaxTotalsComponents.template = "l10n_ve_accountant.TaxForeignTotalsField";
 TaxTotalsComponents.template = "l10n_ve_accountant.TaxVesTotalsField";
-TaxTotalsComponents.props = {
-  ...standardFieldProps,
-};
 
 export const taxTotalsComponent = {
   component: TaxTotalsComponents,

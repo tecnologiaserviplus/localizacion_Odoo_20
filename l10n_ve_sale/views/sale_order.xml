@@ -21,13 +21,13 @@
                 <field name="vat" />
             </xpath>
 
-            <xpath expr="//notebook/page/field[@name='order_line']/list/field[@name='price_unit']"
+            <xpath expr="//field[@name='order_line']/list//column[@name='price_unit']"
                 position="after">
                 <field name="foreign_price" />
             </xpath>
 
             <xpath
-                expr="//notebook/page/field[@name='order_line']/list/field[@name='price_subtotal']"
+                expr="//field[@name='order_line']/list//column[field[@name='price_subtotal']][last()]"
                 position="after">
                 <field name="foreign_subtotal" />
                 <field name="foreign_rate" optional="hide" readonly="1"/>
@@ -89,22 +89,10 @@
                 <div groups="l10n_ve_sale.pricelist_sale_order_group" class="o_row">
                     <field name="pricelist_id" readonly="1"
                         options="{'no_open':True,'no_create': True}" />
-                    <button name="action_update_prices" type="object"
-                        string=" Update Prices"
-                        help="Recompute all prices based on this pricelist"
-                        class="btn-link mb-1 px-0" icon="fa-refresh"
-                        confirm="This will update all unit prices based on the currently set pricelist."
-                        invisible="not show_update_pricelist or state in ['sale', 'done', 'cancel']" />
                 </div>
                             
                 <div groups="!l10n_ve_sale.pricelist_sale_order_group" class="o_row">
                     <field name="pricelist_id" options="{'no_open':True,'no_create': True}" />
-                    <button name="action_update_prices" type="object"
-                        string=" Update Prices"
-                        help="Recompute all prices based on this pricelist"
-                        class="btn-link mb-1 px-0" icon="fa-refresh"
-                        confirm="This will update all unit prices based on the currently set pricelist."
-                        invisible="not show_update_pricelist or state in ['sale', 'done', 'cancel']" />
                 </div>
             </xpath>
 
@@ -113,7 +101,7 @@
                     position="attributes">
                     <attribute name="invisible">1</attribute>
             </xpath>
-            <xpath expr="//sheet//group[@name='order_details']/label[@for='pricelist_id'][2]"
+            <xpath expr="//sheet//group[@name='order_details']/label[@for='pricelist_id'][1]"
                     position="attributes">
                     <attribute name="invisible">1</attribute>
             </xpath>

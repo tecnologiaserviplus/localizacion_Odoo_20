@@ -3,7 +3,7 @@
     "summary": """
         Módulo de Facturación Venezuela
     """,
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.1",
     "license": "LGPL-3",
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
@@ -18,8 +18,8 @@
     ],
     "data": [
         "security/l10n_ve_invoice_groups.xml",
-        "security/ir.model.access.csv",
-        "security/ir_rule.xml",
+        "security/ir.access.csv",
+        
         "data/account_data.xml",
         "data/invoice_free_form_paperformat.xml",
         "report/report_ir_actions_report.xml",

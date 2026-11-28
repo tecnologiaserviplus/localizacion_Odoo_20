@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Stock",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "depends": [
         "stock",
         "product",
@@ -15,8 +15,8 @@
         "stock_delivery",
     ],
     "data": [
-        "security/ir.model.access.csv",
-        "security/security_l10n_ve_stock.xml",
+        "security/ir.access.csv",
+        
         "security/l10n_ve_stock_groups.xml",
         "data/inventory_valuation_paperformat.xml",
         "data/ir_actions_server.xml",

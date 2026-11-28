@@ -1,7 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_seniat_treasury_manager_payment,seniat.treasury.manager.payment,account.model_account_payment,group_seniat_treasury_manager,1,1,1,1
-access_seniat_treasury_analyst_payment,seniat.treasury.analyst.payment,account.model_account_payment,group_seniat_treasury_analyst,1,1,1,0
-access_seniat_admin_analyst_purchase_invoice,seniat.admin.analyst.purchase.invoice,account.model_account_move,group_seniat_admin_analyst_variant_purchase,1,1,1,0
-access_seniat_sales_no_account_move,seniat.sales.no.account.move,account.model_account_move,group_seniat_sales,0,0,0,0
-access_seniat_purchase_no_account_move,seniat.purchase.no.account.move,account.model_account_move,group_seniat_purchase,0,0,0,0
-access_seniat_inventory_no_account_move,seniat.inventory.no.account.move,account.model_account_move,group_seniat_inventory,0,0,0,0

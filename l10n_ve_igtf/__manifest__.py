@@ -19,7 +19,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
-    "version": "19.0.1.2.2",
+    "version": "20.0.1.2.2",
 
     "depends": [
         "base",
@@ -30,7 +30,7 @@
     ],
     "data": [
         "security/res_groups.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/account_journal.xml",
         "views/account_account.xml",
         "views/account_move.xml",

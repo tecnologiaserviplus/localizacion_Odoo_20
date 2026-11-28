@@ -1,6 +1,6 @@
 {
     "name": "Venezuela - Inventario/Compras",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     "license": "LGPL-3",
     "summary": "Módulo para gestionar inventario/compras en Venezuela",
     "description": """
@@ -13,7 +13,7 @@
         "purchase_stock",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
     ],
     "application": True,
     "images": ["static/description/icon.png"],

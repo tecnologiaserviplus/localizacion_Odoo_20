@@ -1,6 +1,5 @@
 from odoo.exceptions import UserError, ValidationError
 from odoo import api, models, _, fields
-from odoo.tools import config
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -24,10 +23,9 @@ class AccountJournal(models.Model):
     @api.constrains('inbound_payment_method_line_ids', 'outbound_payment_method_line_ids')
     def _check_payment_method_line_accounts(self):
         if (
-            self.env.context.get('chart_template_load') 
-            or self.env.context.get('install_mode') 
+            self.env.context.get('chart_template_load')
+            or self.env.context.get('install_mode')
             or self.env.context.get('install_demo')
-            or config.get('test_enable')
         ):
             return
         
@@ -65,7 +63,7 @@ class AccountJournal(models.Model):
         return super().write(vals)
 
     def _validate_support_user_group(self, vals):
-        if self.env.su or self.env.context.get('install_mode') or self.env.context.get('install_demo') or config.get('test_enable'):
+        if self.env.su or self.env.context.get('install_mode') or self.env.context.get('install_demo'):
             return
         if "type" not in vals:
             return

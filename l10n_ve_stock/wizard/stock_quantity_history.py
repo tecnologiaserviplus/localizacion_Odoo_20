@@ -22,34 +22,27 @@ FIELDSPRODUCTS=[
 
 
 class StockQuantityHistoryInh(models.TransientModel):
-    _inherit = "stock.quantity.history"
+    _name = "l10n.ve.stock.quantity.history"
+    _description = "Inventory Valuation at Date"
 
+    inventory_datetime = fields.Datetime(
+        string="Inventory at Date",
+        default=fields.Datetime.now,
+        required=True,
+    )
     warehouse_search_id = fields.Many2one("stock.location")
-
     except_products_at_zero = fields.Boolean()
 
     def get_fields_products(self):
-        return FIELDSPRODUCTS
-    
-    def open_at_date(self):
-
-        res = super(StockQuantityHistoryInh, self.with_context(location=self.warehouse_search_id)).open_at_date()
-        return res
-
-    def open_at_date_test(self):
-        self._compute_quantities_dict()
+        return list(FIELDSPRODUCTS)
 
     def generate_report(self):
         company = self.env.company
         warehouse_search_id = self.warehouse_search_id
         inventory_datetime = self.inventory_datetime
-        inventory_datetime_minus_one_day = inventory_datetime - timedelta(days=1)
         except_product = self.except_products_at_zero
-        domain = [
-            # ("qty_available", ">", 0),
-            ("type", "=", "product"),
-        ]
-        
+        domain = [("is_storable", "=", True)]
+
         qty_companies = len(self.env["res.company"].sudo().search([]))
         if qty_companies > 1:
             domain = Domain.AND(
@@ -57,15 +50,15 @@ class StockQuantityHistoryInh(models.TransientModel):
             )
         product_ids = self.env["product.product"].search(domain)
         product_ids_a = product_ids.with_context(location=warehouse_search_id.id)._compute_quantities_dict_for_report(
-            lot_id=False, owner_id=False, package_id=False,  to_date=inventory_datetime
+            lot_id=False, owner_id=False, package_id=False, to_date=inventory_datetime
         )
-        
-        module_last_cost = self.env["ir.module.module"].search([('name', "ilike", "serviplus_last_cost")])
-        last_cost_installed = True if module_last_cost.state == "installed" else False
+
+        fields_products = list(FIELDSPRODUCTS)
+        module_last_cost = self.env["ir.module.module"].search([("name", "ilike", "serviplus_last_cost")])
+        last_cost_installed = bool(module_last_cost and module_last_cost.state == "installed")
         if last_cost_installed:
-            FIELDSPRODUCTS.append("latest_standard_price")
-            FIELDSPRODUCTS.append("value_total_last_cost")
-        product_ids = product_ids.with_context(location=warehouse_search_id.id).read(fields=FIELDSPRODUCTS)
+            fields_products.extend(["latest_standard_price", "value_total_last_cost"])
+        product_ids = product_ids.with_context(location=warehouse_search_id.id).read(fields=fields_products)
         products_filter = []
         for prod in product_ids:
             prod["qty_available"] = product_ids_a[prod["id"]]["qty_available"]

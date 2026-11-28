@@ -1,5 +1,5 @@
 from odoo.tests.common import TransactionCase
-from odoo.tests.common import Form
+from odoo.tests import Form
 
 from odoo import fields, Command
 import logging
@@ -256,7 +256,8 @@ class IGTFTestCommonSaleBook(TransactionCase):
 
         self.partner = self.env["res.partner"].create(
             {"name": "Cliente IGTF", 
-            "vat": "J123",
+            "prefix_vat": "J",
+            "vat": "123",
             "property_account_receivable_id": self.acc_receivable.id,
             "property_account_payable_id": self.acc_payable.id, 
             "taxpayer_type":"formal",

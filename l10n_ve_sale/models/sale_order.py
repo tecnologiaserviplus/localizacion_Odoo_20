@@ -398,7 +398,7 @@ class SaleOrder(models.Model):
             return res
         return res[:limit]
 
-    def _create_invoices(self, grouped=False, final=False, date=None):
+    def _create_invoices(self, final=False, grouped=False):
         """
         This function creates the invoice associated to the order,
         but with this inheritance it creates multiple invoices if
@@ -408,10 +408,12 @@ class SaleOrder(models.Model):
         """
         invoices = self.env["account.move"]
         for order in self:
-            invoiceable_lines = order._get_invoiceable_lines(final)
+            invoiceable_lines = order._get_invoiceable_lines(final=final)
             while len(invoiceable_lines) != 0:
-                invoices |= super()._create_invoices(grouped, final, date)
-                invoiceable_lines = order._get_invoiceable_lines(final)
+                invoices |= super(SaleOrder, order)._create_invoices(
+                    final=final, grouped=grouped
+                )
+                invoiceable_lines = order._get_invoiceable_lines(final=final)
 
         return invoices
 

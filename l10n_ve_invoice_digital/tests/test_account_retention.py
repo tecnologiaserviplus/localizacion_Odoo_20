@@ -120,7 +120,7 @@ class TestAccumulatedRate(TransactionCase):
 
         self.partner = self.env['res.partner'].create({
             'name': 'Cliente Prueba',
-            'vat': 'J12345678',
+            'vat': '12345678',
             'prefix_vat': 'J',
             'country_id': self.env.ref('base.ve').id,
             'phone': '04141234567',

@@ -54,12 +54,7 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     def _default_currency_system(self):
         return True if self.env.company.currency_id.id == self.env.ref("base.VEF").id else False
 
-    show_field_currency_system = fields.Boolean(string="Report in currency system", default=_default_check_currency_system)
-
-    def _default_currency_system(self):
-        return True if self.env.company.currency_id.id == self.env.ref("base.VEF").id else False
-
-    show_field_currency_system = fields.Boolean(string="Report in currency system", default=_default_check_currency_system)
+    show_field_currency_system = fields.Boolean(string="Show report in currency system", default=_default_check_currency_system)
 
     currency_system = fields.Boolean(string="Report in currency system", default=_default_currency_system)
 
@@ -1451,6 +1446,10 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         return file.getvalue()
         
     def generate_book_resume(self, worksheet, index_to_start, merge_format, cell_formats,last_col_index=5):
+        moves = self.search_moves()
+        if not moves:
+            raise UserError(_('There are no moves to show'))
+
         is_purchase = self.report == "purchase"
         header_idx = index_to_start + 2
         resume_headers = self.resume_book_headers()
@@ -1463,9 +1462,6 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
             worksheet.write(header_idx + 1, nidx, header.get("headers")[0])
             worksheet.write(header_idx + 1, nidx + 1, header.get("headers")[1])
 
-        moves = self.search_moves()
-        if not moves:
-            raise UserError(_('There are no moves to show'))
         resume_columns = (
             self._resume_purchase_book_fields(moves)
             if is_purchase

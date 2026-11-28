@@ -1,5 +1,5 @@
 import logging
-from odoo.tests.common import Form
+from odoo.tests import Form
 from odoo.tests import tagged
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools.float_utils import float_round

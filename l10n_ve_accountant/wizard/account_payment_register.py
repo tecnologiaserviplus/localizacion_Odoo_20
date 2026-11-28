@@ -98,7 +98,6 @@ class AccountPaymentRegister(models.TransientModel):
             if not bool(payment.foreign_rate):
                 return
 
-            batch_results = payment.batches
             payment.foreign_inverse_rate = Rate.compute_inverse_rate(
                 payment.foreign_rate
             )

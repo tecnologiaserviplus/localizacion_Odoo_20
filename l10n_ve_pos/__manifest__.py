@@ -8,7 +8,7 @@
     "support": "contacto@serviplus.dev",
     "category": "Point of Sale",
     "website": "https://serviplusve.com/",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     # any module necessary for this one to work correctly
     "depends": [
         "base",
@@ -21,7 +21,7 @@
     ],
     # always loaded
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/res_group.xml",
         "views/pos_payment_method.xml",
         "views/pos_order.xml",

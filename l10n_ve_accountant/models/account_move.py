@@ -5,8 +5,8 @@ from lxml import etree
 from contextlib import ExitStack, contextmanager
 from odoo import _, api, fields, models,Command
 from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare, index_exists
-from odoo.tools.sql import drop_index
+from odoo.tools import float_compare
+from odoo.tools.sql import drop_index, index_exists
 from odoo.tools.float_utils import float_round
 from odoo.tools.misc import formatLang
 from odoo.tools.misc import clean_context
@@ -34,18 +34,14 @@ class AccountMove(models.Model):
         self.ensure_one()
         return self.invoice_date_display or self.date
 
-    _sql_constraints = [
-        (
-            "unique_name",
-            "",
-            "Another entry with the same name already exists.",
-        ),
-        (
-            "unique_name_ve",
-            "",
-            "Another entry with the same name already exists.",
-        ),
-    ]
+    _unique_name = models.UniqueIndex(
+        "(name, partner_id, company_id, journal_id) WHERE (state = 'posted' AND name != '/')",
+        "Another entry with the same name already exists.",
+    )
+    _unique_name_ve = models.UniqueIndex(
+        "(name, partner_id, company_id, journal_id) WHERE (state = 'posted' AND name != '/')",
+        "Another entry with the same name already exists.",
+    )
 
     company_currency_rate = fields.Float(
         string="Tasa de moneda de la compañía",
@@ -251,19 +247,6 @@ class AccountMove(models.Model):
         currency_field="foreign_currency_id",
         store=True,
     )
-
-    _sql_constraints = [
-        (
-            "unique_name",
-            "",
-            "Another entry with the same name already exists.",
-        ),
-        (
-            "unique_name_ve",
-            "",
-            "Another entry with the same name already exists.",
-        ),
-    ]
 
     detailed_amounts = fields.Binary(compute="_compute_detailed_amounts")
 
@@ -1106,11 +1089,13 @@ class AccountMove(models.Model):
         res = super()._compute_needed_terms()
 
         for invoice in self:
-            if not isinstance(invoice.needed_terms, dict):
-                invoice.needed_terms = {}
+            needed_terms = [
+                [dict(key), dict(val)]
+                for key, val in (invoice.needed_terms or [])
+            ]
             is_draft = invoice.id != invoice._origin.id
             sign = 1 if invoice.is_inbound(include_receipts=True) else -1
-            if invoice.is_invoice(True) and invoice.invoice_line_ids:
+            if invoice.is_invoice(True) and invoice.invoice_line_ids and needed_terms:
                 invoice._compute_tax_totals()
                 if invoice.invoice_payment_term_id:
                     if is_draft:
@@ -1146,46 +1131,31 @@ class AccountMove(models.Model):
                     )
 
                     for term in invoice_payment_terms["line_ids"]:
-                        if not isinstance(invoice.needed_terms, dict):
-                            invoice.needed_terms = {}
-                        for key in list(invoice.needed_terms.keys()):
-                            if key["date_maturity"] == fields.Date.to_date(
-                                term.get("date")
-                            ):
-                                invoice.needed_terms[key] = {
-                                    **invoice.needed_terms[key],
-                                    "foreign_balance": term["company_amount"],
-                                }
+                        term_date = fields.Date.to_date(term.get("date"))
+                        for key, val in needed_terms:
+                            if fields.Date.to_date(key.get("date_maturity")) == term_date:
+                                val["foreign_balance"] = term["company_amount"]
 
                     # Fallback: if no term matched any needed_terms key (e.g. date_maturity
                     # mismatch due to immediate-payment terms with date_maturity=False),
-                    # distribute foreign_balance across all keys proportionally.
-                    if not isinstance(invoice.needed_terms, dict):
-                        invoice.needed_terms = {}
-                    unmatched_keys = [
-                        key for key in invoice.needed_terms.keys()
-                        if "foreign_balance" not in invoice.needed_terms[key]
+                    # distribute foreign_balance across all pairs proportionally.
+                    unmatched = [
+                        (key, val) for key, val in needed_terms
+                        if "foreign_balance" not in val
                     ]
-                    if unmatched_keys:
+                    if unmatched:
                         total_balance = sum(
-                            abs(invoice.needed_terms[k].get("balance", 0))
-                            for k in invoice.needed_terms.keys()
+                            abs(val.get("balance", 0))
+                            for _k, val in needed_terms
                         ) or 1
-                        for key in unmatched_keys:
-                            key_balance = abs(invoice.needed_terms[key].get("balance", 0))
+                        for _key, val in unmatched:
+                            key_balance = abs(val.get("balance", 0))
                             proportion = key_balance / total_balance
-                            invoice.needed_terms[key] = {
-                                **invoice.needed_terms[key],
-                                "foreign_balance": sign * invoice.foreign_total_billed * proportion,
-                            }
+                            val["foreign_balance"] = sign * invoice.foreign_total_billed * proportion
                 else:
-                    if not isinstance(invoice.needed_terms, dict):
-                        invoice.needed_terms = {}
-                    for key in list(invoice.needed_terms.keys()):
-                        invoice.needed_terms[key] = {
-                            **invoice.needed_terms[key],
-                            "foreign_balance": sign * invoice.foreign_total_billed,
-                        }
+                    for _key, val in needed_terms:
+                        val["foreign_balance"] = sign * invoice.foreign_total_billed
+                invoice.needed_terms = needed_terms
         return res
 
     def button_draft(self):

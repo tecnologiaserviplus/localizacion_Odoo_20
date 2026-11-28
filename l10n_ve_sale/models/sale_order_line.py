@@ -55,7 +55,12 @@ class SaleOrderLine(models.Model):
             if (
                 (not force_recompute and has_manual_price(line))
                 or line.qty_invoiced > 0
-                or (line.product_id.expense_policy == 'cost' and line.is_expense)
+                or (
+                    "expense_policy" in line.product_id._fields
+                    and "is_expense" in line._fields
+                    and line.product_id.expense_policy == "cost"
+                    and line.is_expense
+                )
             ):
                 continue
             line = line.with_context(sale_write_from_compute=True)
@@ -134,4 +139,5 @@ class SaleOrderLine(models.Model):
             partner_id=self.order_id.partner_id,
             currency_id=self.order_id.currency_id or self.order_id.company_id.currency_id,
             rate=getattr(self.order_id, 'currency_rate', 1.0),
+            document_tax_mode=self.order_id.document_tax_mode,
         )

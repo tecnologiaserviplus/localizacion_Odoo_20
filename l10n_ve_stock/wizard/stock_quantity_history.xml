@@ -1,20 +1,33 @@
 <odoo>
     <record id="view_stock_quantity_history_inherit_serviplus_stock" model="ir.ui.view">
-        <field name="name">stock.quantity.history.view.inherit</field>
-        <field name="model">stock.quantity.history</field>
-        <field name="inherit_id" ref="stock.view_stock_quantity_history"/>
+        <field name="name">l10n.ve.stock.quantity.history.form</field>
+        <field name="model">l10n.ve.stock.quantity.history</field>
         <field name="arch" type="xml">
-            <field name="inventory_datetime" position="after">
-                <field name="warehouse_search_id" domain="[('usage', '=', 'internal')]" 
-                options="{'no_create': True, 'no_open': True}" placeholder="All Warehouse"/>
-                <field name="except_products_at_zero" />
-            </field>
-            <xpath expr="//button[@name='open_at_date']" position="attributes">
-                <attribute name="groups">base.group_no_one</attribute>
-            </xpath>
-            <xpath expr="//button[@name='open_at_date']" position="after">
-                <button name="generate_report" type="object" class="btn-primary" string="Download"></button>
-            </xpath>
+            <form string="Inventory Valuation at Date">
+                <group>
+                    <field name="inventory_datetime"/>
+                    <field name="warehouse_search_id" domain="[('usage', '=', 'internal')]"
+                           options="{'no_create': True, 'no_open': True}" placeholder="All Warehouse"/>
+                    <field name="except_products_at_zero"/>
+                </group>
+                <footer>
+                    <button name="generate_report" type="object" class="btn-primary" string="Download"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
         </field>
     </record>
+
+    <record id="action_l10n_ve_stock_quantity_history" model="ir.actions.act_window">
+        <field name="name">Inventory Valuation at Date</field>
+        <field name="res_model">l10n.ve.stock.quantity.history</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_l10n_ve_stock_quantity_history"
+              name="Inventory Valuation at Date"
+              parent="stock.menu_warehouse_report"
+              action="action_l10n_ve_stock_quantity_history"
+              sequence="120"/>
 </odoo>

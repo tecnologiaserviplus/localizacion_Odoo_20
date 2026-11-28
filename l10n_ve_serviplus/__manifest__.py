@@ -2,7 +2,6 @@
 {
     "name": "Venezuela - Serviplus",
     "website": "https://www.odoo.com/documentation/17.0/applications/finance/fiscal_localizations.html",
-    "icon": "/account/static/description/l10n.png",
     "countries": ["ve"],
     "author": "Odoo S.A., Serviplus C.A",
     "category": "Accounting/Localizations/Account Charts",
@@ -39,5 +38,5 @@
         "account",
     ],
     "license": "LGPL-3",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
 }

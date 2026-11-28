@@ -7,10 +7,10 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Contacts/Contacts",
-    "version": "1.3",
+    "version": "20.0.1.3.0",
     "depends": ["base", "contacts", "account", "l10n_ve_rate", "l10n_ve_location"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/res_partner.xml",
         "views/res_config_settings.xml",
     ],

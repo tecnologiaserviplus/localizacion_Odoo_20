@@ -9,16 +9,22 @@ class TestSaleOrderInvoiceStatus(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
 
-        cls.sale_journal = cls.env['account.journal'].create({
+        cls.sale_journal = cls.env['account.journal'].search([
+            ('type', '=', 'sale'),
+            ('company_id', '=', cls.env.company.id),
+        ], limit=1) or cls.env['account.journal'].create({
             'name': 'Diario de Ventas de Prueba',
             'type': 'sale',
-            'code': 'VEN',
+            'code': 'VENST',
             'company_id': cls.env.company.id,
         })
 
-        cls.acc_receivable = cls.env['account.account'].create({
+        cls.acc_receivable = cls.env['account.account'].search([
+            ('account_type', '=', 'asset_receivable'),
+            ('company_ids', 'in', [cls.env.company.id]),
+        ], limit=1) or cls.env['account.account'].create({
             'name': 'Cuentas por Cobrar',
-            'code': '110000',
+            'code': '110099',
             'account_type': 'asset_receivable',
             'company_ids': [Command.set([cls.env.company.id])],
             'reconcile': True,
@@ -27,9 +33,12 @@ class TestSaleOrderInvoiceStatus(TransactionCase):
             'name': 'Cliente Prueba l10n_ve',
             'property_account_receivable_id': cls.acc_receivable.id,
         })
-        cls.acc_income = cls.env['account.account'].create({
+        cls.acc_income = cls.env['account.account'].search([
+            ('account_type', '=', 'income'),
+            ('company_ids', 'in', [cls.env.company.id]),
+        ], limit=1) or cls.env['account.account'].create({
             'name': 'Ingresos de Prueba',
-            'code': '400000',
+            'code': '400099',
             'account_type': 'income',
             'company_ids': [Command.set([cls.env.company.id])],
         })

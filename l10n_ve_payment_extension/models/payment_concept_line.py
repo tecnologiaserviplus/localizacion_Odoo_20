@@ -6,7 +6,10 @@ class PaymentConceptLine(models.Model):
     _name = "payment.concept.line"
     _description = "Payment Concept Line"
 
-    _sql_constraints = [("unique_code", "UNIQUE(code)", "The concept code already exists")]
+    _unique_code = models.Constraint(
+        "UNIQUE(code, payment_concept_id, type_person_id)",
+        "The concept code already exists for this concept and person type",
+    )
 
     pay_from = fields.Float(string="Payments greater than:")
     type_person_id = fields.Many2one(

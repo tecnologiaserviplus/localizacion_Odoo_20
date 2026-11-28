@@ -1,6 +1,6 @@
 {
     'name': 'Venezuela - Seguridad SENIAT',
-    'version': '1.0',
+    'version': '20.0.1.0.0',
     'category': 'Localization',
     'summary': 'Configuración estricta de permisos y roles (Providencia 0071)',
     'description': """
@@ -8,11 +8,12 @@
         para cumplir con las normativas del SENIAT (inmutabilidad y segregación de funciones).
     """,
     'author': 'Antigravity / Odoo Community',
+    'license': 'LGPL-3',
     'depends': ['base', 'account', 'sale', 'purchase', 'stock', 'point_of_sale'],
     'data': [
         'security/res_groups.xml',
-        'security/ir.model.access.csv',
-        'security/ir_rule.xml',
+        'security/ir.access.csv',
+        
     ],
     'installable': True,
     'application': False,

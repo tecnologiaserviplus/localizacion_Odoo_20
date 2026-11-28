@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accountant/Accountant",
-    "version": "19.0.2.0.3",
+    "version": "20.0.2.0.3",
     "depends": [
         "base",
         "account",
@@ -21,8 +21,8 @@
         "stock",
     ],
     "data": [
-        "security/ir.model.access.csv",
-        "security/ir_rule.xml",
+        "security/ir.access.csv",
+        
         "data/sequence_data.xml",
         "data/type_person_data.xml",
         "data/account_withholding_type_data.xml",

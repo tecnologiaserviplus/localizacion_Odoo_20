@@ -4,7 +4,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     "depends": [
         "base",
         "account",
@@ -20,7 +20,7 @@
     "images": ["static/description/icon.png"],
     "application": True,
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/res_config_settings.xml",
         "views/account_move_view.xml",
         "views/account_retention_iva.xml",

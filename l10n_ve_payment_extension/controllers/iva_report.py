@@ -1,6 +1,5 @@
 from odoo import http
 from odoo.http import request
-from io import StringIO
 
 
 class GenerateTxt(http.Controller):
@@ -17,32 +16,11 @@ class GenerateTxt(http.Controller):
             ]
         )
 
-        data = request.env["wizard.retention.iva"]._retention_iva(retentions)
-        f = StringIO()
-        for l in data:
-            f.write(l.get("RIF del agente de retención") + "\t")
-            f.write(str(l.get("Período impositivo")) + "\t")
-            f.write(l.get("Fecha de factura") + "\t")
-            f.write(l.get("Tipo de operación") + "\t")
-            f.write(l.get("Tipo de documento") + "\t")
-            f.write(l.get("RIF de proveedor") + "\t")
-            f.write(str(l.get("Número de documento")) + "\t")
-            f.write(l.get("Número de control") + "\t")
-            f.write(str("{:.2f}".format(l.get("Monto total del documento"))) + "\t")
-            f.write(str("{:.2f}".format(l.get("Base imponible"))) + "\t")
-            f.write(str("{:.2f}".format(l.get("Monto del Iva Retenido"))) + "\t")
-            f.write(str(l.get("Número del documento afectado")) + "\t")
-            f.write(str(l.get("Número de comprobante de retención")) + "\t")
-            f.write(str("{:.2f}".format(l.get("Monto exento del IVA"))) + "\t")
-            f.write(str("{:.2f}".format(l.get("Alícuota"))) + "\t")
-            f.write(l.get("Número de Expediente"))
-            f.write("\n")
-        f.flush()
-        f.seek(0)
+        content = request.env["wizard.retention.iva"].get_iva_txt_content(retentions)
         return request.make_response(
-            f,
+            content,
             [
-                ("Content-Type", "text/plain"),
+                ("Content-Type", "text/plain; charset=utf-8"),
                 ("Content-Disposition", "attachment; filename=retenciones_iva.txt"),
             ],
         )

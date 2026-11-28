@@ -72,6 +72,16 @@ class TestAccountRetentionSequence(TransactionCase):
             }
         )
 
+        self.tax_sale_iva16 = self.env["account.tax"].create(
+            {
+                "name": "IVA 16% Venta",
+                "amount": 16,
+                "amount_type": "percent",
+                "type_tax_use": "sale",
+                "tax_group_id": self.tax_group_iva16.id,
+            }
+        )
+
         self.product = self.env["product.product"].create(
             {
                 "name": "Producto Prueba",
@@ -80,7 +90,7 @@ class TestAccountRetentionSequence(TransactionCase):
                 "barcode": "123456789",
                 "purchase_ok": True,
                 "supplier_taxes_id": [(6, 0, [self.tax_iva16.id])],
-                "taxes_id": [(6, 0, [self.tax_iva16.id])],
+                "taxes_id": [(6, 0, [self.tax_sale_iva16.id])],
             }
         )
 

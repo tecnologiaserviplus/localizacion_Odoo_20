@@ -4,14 +4,14 @@ from odoo import api, models, fields, _
 class EconomicActivity(models.Model):
     _name = "economic.activity"
     _description = "Economic Activity"
-    _sql_constraints = [
-        (
-            "code_uniq",
-            "unique (name,municipality_id)",
-            "There cannot be two records with the same code for the selected municipality.",
-        ),
-        ("aliquot_mayor_cero", "check (aliquot > 0)", "The aliquot must be greater than zero"),
-    ]
+    _code_uniq = models.Constraint(
+        "unique (name,municipality_id)",
+        "There cannot be two records with the same code for the selected municipality.",
+    )
+    _aliquot_mayor_cero = models.Constraint(
+        "check (aliquot > 0)",
+        "The aliquot must be greater than zero",
+    )
 
     name = fields.Char("Code", required=True, store=True)
     municipality_id = fields.Many2one(
@@ -28,9 +28,9 @@ class EconomicActivity(models.Model):
     minimum_monthly = fields.Float(string="Monthly Taxable Minimum", required=True)
     minimum_annual = fields.Float(string="Annual Taxable Minimum", required=True)
 
-    def name_get(self):
-        res = []
+    @api.depends("name", "branch_id.name", "municipality_id.name")
+    def _compute_display_name(self):
         for activity in self:
-            res.append((activity.id, activity.name + " - " + activity.branch_id.name + " - " + activity.municipality_id.name))
-        return res
+            parts = [p for p in (activity.name, activity.branch_id.name, activity.municipality_id.name) if p]
+            activity.display_name = " - ".join(parts) if parts else "/"
 

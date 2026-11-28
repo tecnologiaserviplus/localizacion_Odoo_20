@@ -20,7 +20,7 @@ class StockPicking(models.Model):
             pickings = self.search(
                 [
                     "&",
-                    ("reference_ids", "=", self.reference_ids.id),
+                    ("reference_ids", "in", self.reference_ids.ids),
                     ("type_delivery_step", "=", picking_type),
                 ]
             )
@@ -51,7 +51,7 @@ class StockPicking(models.Model):
             default_partner_id=self.partner_id.id,
             default_picking_type_id=picking_id.picking_type_id.id,
             default_origin=self.name,
-            default_reference_ids=picking_id.reference_ids.id,
+            default_reference_ids=picking_id.reference_ids.ids,
             default_type_delivery_step=picking_type,
         )
         return action
@@ -175,7 +175,6 @@ class StockPicking(models.Model):
             "move_ids",
             "move_line_ids",
             "move_line_nosuggest_ids",
-            "move_ids_without_package",
         ]
         matched_key = None
         for key in keys_to_check:

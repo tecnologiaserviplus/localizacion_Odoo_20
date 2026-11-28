@@ -25,3 +25,21 @@ class IslrReportController(http.Controller):
                 ("Content-Disposition", "attachment; filename=ISLR_Report.xlsm;"),
             ],
         )
+
+    @http.route("/web/download_islr_xml", type="http", auth="user")
+    def download_islr_xml(self, wizard_id, current_company_id=None):
+        wiz = http.request.env["wizard.retention.islr"].browse(int(wizard_id))
+        company = (
+            http.request.env["res.company"].browse(int(current_company_id))
+            if current_company_id
+            else http.request.env.company
+        )
+        xml_bytes = wiz._build_islr_xml(current_company=company)
+        return http.request.make_response(
+            xml_bytes,
+            headers=[
+                ("Content-Type", "application/xml; charset=utf-8"),
+                ("Content-Length", len(xml_bytes)),
+                ("Content-Disposition", "attachment; filename=ISLR_SENIAT.xml;"),
+            ],
+        )

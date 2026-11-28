@@ -5,7 +5,7 @@ from odoo.http import request, Response
 class ControllerMunicipalRetentionXlsx(http.Controller):
     @http.route("/web/get_xlsx_municipal_retentions_report", type="http", auth="user")
     def download_xlsx_report(self, report_id):
-        if not id:
+        if not report_id:
             return request.not_found()
 
         report_obj = request.env["municipal.retention.xlsx.report"].browse(int(report_id))
@@ -32,6 +32,24 @@ class ControllerMunicipalRetentionXlsx(http.Controller):
                 ),
                 ("Content-Length", len(filecontent)),
                 ("Content-Disposition", f"attachment; filename={name_document}.xlsx"),
+            ],
+        )
+
+    @http.route("/web/get_txt_municipal_retentions_report", type="http", auth="user")
+    def download_txt_report(self, report_id):
+        if not report_id:
+            return request.not_found()
+        report_obj = request.env["municipal.retention.xlsx.report"].browse(int(report_id))
+        content = report_obj.get_municipal_txt_content()
+        if not content:
+            return Response(
+                _("There is no data to show."), content_type="text/html;charset=utf-8", status=500
+            )
+        return request.make_response(
+            content,
+            [
+                ("Content-Type", "text/plain; charset=utf-8"),
+                ("Content-Disposition", "attachment; filename=retenciones_municipales.txt"),
             ],
         )
 
@@ -79,7 +97,7 @@ class ControllerMunicipalRetentionPatentXlsx(http.Controller):
     @http.route("/web/get_xlsx_municipal_retention_report_patent", type="http", auth="user")
     def download_document(self, report_id):
         filecontent = ""
-        if not id:
+        if not report_id:
             return request.not_found()
 
         report_obj = request.env["municipal.retention.patent.report"].browse(int(report_id))

@@ -56,108 +56,153 @@ class WizardStockBookReport(models.TransientModel):
         url = "/web/download_stock_book?company_id=%s" % self.company_id.id
         return {"type": "ir.actions.act_url", "url": url, "target": "self"}
     
+    def _get_move_direction_flags(self, move):
+        """Determine incoming/outgoing direction on an Odoo 20 stock.move."""
+        is_in = (
+            bool(getattr(move, "is_in", False))
+            or move.picking_code == "incoming"
+            or (
+                move.is_inventory
+                and move.location_id.usage != "internal"
+                and move.location_dest_id.usage == "internal"
+            )
+            or ("production_id" in move._fields and bool(move.production_id))
+        )
+        is_out = (not is_in) and (
+            bool(getattr(move, "is_out", False))
+            or move.picking_code == "outgoing"
+            or (
+                move.is_inventory
+                and move.location_id.usage == "internal"
+                and move.location_dest_id.usage != "internal"
+            )
+            or (
+                "raw_material_production_id" in move._fields
+                and bool(move.raw_material_production_id)
+            )
+        )
+        return is_in, is_out
+
+    def _get_move_qty_and_value(self, move):
+        """Return non-negative (quantity, value) from an Odoo 20 stock.move."""
+        qty = abs(move.quantity if move.quantity else move.product_uom_qty)
+        val = abs(move.value) if "value" in move._fields and move.value else 0.0
+        return qty, val
+
     def parse_stock_book_data(self):
         stock_book_lines = []
-        valuation_layers = self.search_valuation_layers()
+        stock_moves = self.search_stock_moves()
 
-        if not valuation_layers:
+        if not stock_moves:
             return stock_book_lines
-        
-        product_movements = defaultdict(lambda: {"incoming": 0.0, "outgoing": 0.0, "stock_move_id":0,"withdraw":0.0,'incoming_total':0.0,'outgoing_total':0.0,"withdraw_total":0.0,"old_stock":0.0,"self_consumption":0.0,"total_stock_qty_product":0.0,"self_consumption_total":0.0,"total_stock_qty_product_bs":0.0,"old_stock_total":0.0})
 
-        for stock_move in valuation_layers:
-                product_id = stock_move.product_id.id
-                quantity_done = stock_move.quantity
-                stock_move_id = stock_move.stock_move_id.id
+        product_movements = {}
 
-                if product_id not in product_movements:
-                    old_total_stock_qty_product = self.get_old_stock_by_product(stock_move.product_id.id)
-                    product_movements[product_id]["stock_move_id"] = stock_move_id
-                    product_movements[product_id]["old_stock"] = old_total_stock_qty_product["total_stock_qty"]
-                    product_movements[product_id]["old_stock_total"] = old_total_stock_qty_product["old_stock_total"]
-
-                if (stock_move.stock_move_id.picking_code == "incoming" and stock_move.stock_move_id.origin_returned_move_id and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.is_inventory and stock_move.quantity>0 and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.picking_code == "incoming" and not (stock_move.stock_move_id.origin_returned_move_id) and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.production_id and stock_move.stock_move_id.state == "done"):
-                    product_movements[product_id]["stock_move_id"] = stock_move_id
-
-                    product_movements[product_id]["incoming"] += quantity_done
-
-                    product_movements[product_id]["incoming_total"] += stock_move.value
-
-                
-                if (stock_move.stock_move_id.picking_code == "outgoing" and stock_move.stock_move_id.origin_returned_move_id and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.is_inventory and stock_move.quantity<0 and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.picking_code == "outgoing" and not (stock_move.stock_move_id.origin_returned_move_id) and stock_move.stock_move_id.state == "done") or (stock_move.stock_move_id.raw_material_production_id and stock_move.stock_move_id.state =="done"):
-                    product_movements[product_id]["stock_move_id"] = stock_move_id
-
-                    product_movements[product_id]["outgoing"] += quantity_done
-                    product_movements[product_id]["outgoing_total"] += stock_move.value
-
-                if (stock_move.stock_move_id.picking_id and stock_move.stock_move_id.picking_id.transfer_reason_id.code == 'donation'):
-                    product_movements[product_id]["stock_move_id"] = stock_move_id
-
-                    product_movements[product_id]["withdraw"] += quantity_done
-                    product_movements[product_id]["withdraw_total"] += stock_move.value
-
-                if (stock_move.stock_move_id.picking_id and stock_move.stock_move_id.picking_id.transfer_reason_id.code == 'self_consumption'):
-                    product_movements[product_id]["stock_move_id"] = stock_move_id
-
-                    product_movements[product_id]["self_consumption"] += quantity_done
-                    product_movements[product_id]["self_consumption_total"] += stock_move.value
-
-                product_movements[product_id]["total_stock_qty_product"] += quantity_done
-                product_movements[product_id]["total_stock_qty_product_bs"] += stock_move.value
-
+        for move in stock_moves:
+            is_in, is_out = self._get_move_direction_flags(move)
+            if not is_in and not is_out:
                 continue
 
+            product_id = move.product_id.id
+            qty, val = self._get_move_qty_and_value(move)
+
+            if product_id not in product_movements:
+                old_stock_data = self.get_old_stock_by_product(product_id)
+                product_movements[product_id] = {
+                    "incoming": 0.0,
+                    "outgoing": 0.0,
+                    "stock_move_id": move.id,
+                    "withdraw": 0.0,
+                    "incoming_total": 0.0,
+                    "outgoing_total": 0.0,
+                    "withdraw_total": 0.0,
+                    "old_stock": old_stock_data["total_stock_qty"],
+                    "self_consumption": 0.0,
+                    "total_stock_qty_product": old_stock_data["total_stock_qty"],
+                    "self_consumption_total": 0.0,
+                    "total_stock_qty_product_bs": old_stock_data["old_stock_total"],
+                    "old_stock_total": old_stock_data["old_stock_total"],
+                }
+
+            entry = product_movements[product_id]
+            entry["stock_move_id"] = move.id
+
+            if is_in:
+                entry["incoming"] += qty
+                entry["incoming_total"] += val
+                entry["total_stock_qty_product"] += qty
+                entry["total_stock_qty_product_bs"] += val
+            elif is_out:
+                entry["outgoing"] += -qty
+                entry["outgoing_total"] += -val
+                entry["total_stock_qty_product"] -= qty
+                entry["total_stock_qty_product_bs"] -= val
+
+            transfer_reason_code = (
+                move.picking_id.transfer_reason_id.code
+                if move.picking_id and "transfer_reason_id" in move.picking_id._fields
+                and move.picking_id.transfer_reason_id
+                else False
+            )
+            if transfer_reason_code == "donation":
+                entry["withdraw"] += qty
+                entry["withdraw_total"] += val
+            elif transfer_reason_code == "self_consumption":
+                entry["self_consumption"] += qty
+                entry["self_consumption_total"] += val
+
         for product_id, movements in product_movements.items():
-            stock_book_line = self._fields_stock_book_line(product_id,movements)
+            stock_book_line = self._fields_stock_book_line(product_id, movements)
             stock_book_lines.append(stock_book_line)
 
         return stock_book_lines
-    
-    def get_old_stock_by_product(self,product_id):
-        if "stock.valuation.layer" not in self.env:
-            return {"total_stock_qty": 0, "old_stock_total": 0}
-        old_stock = self.env['stock.valuation.layer'].search([
-            ("product_id","=",product_id),
-            ("create_date", "<", self.date_from),
-            ("create_date", ">=", self.date_from - relativedelta(months=1)),
-            ("stock_move_id.state", "=", "done")
+
+    def get_old_stock_by_product(self, product_id):
+        """Compute opening stock quantity and Bs value prior to date_from using Odoo 20 stock.move."""
+        date_start = fields.Datetime.to_datetime(self.date_from)
+        old_moves = self.env["stock.move"].search([
+            ("company_id", "=", self.company_id.id),
+            ("product_id", "=", product_id),
+            ("date", "<", date_start),
+            ("state", "=", "done"),
         ])
 
-        total_stock_qty = 0
-        old_stock_total = 0
-        if old_stock:
-            for old_stock_move in old_stock:
-                total_stock_qty += old_stock_move.quantity
-                old_stock_total += old_stock_move.value
-        
-        return {"total_stock_qty":total_stock_qty,"old_stock_total":old_stock_total}
+        total_stock_qty = 0.0
+        old_stock_total = 0.0
+        for move in old_moves:
+            is_in, is_out = self._get_move_direction_flags(move)
+            if not is_in and not is_out:
+                continue
+            qty, val = self._get_move_qty_and_value(move)
+            if is_in:
+                total_stock_qty += qty
+                old_stock_total += val
+            else:
+                total_stock_qty -= qty
+                old_stock_total -= val
 
-    
-    def search_valuation_layers(self):
-        if "stock.valuation.layer" not in self.env:
-            return []
-        order = "id asc"
-        env = self.env
-        valuation_layer_model = env["stock.valuation.layer"]
+        return {"total_stock_qty": total_stock_qty, "old_stock_total": old_stock_total}
+
+    def search_stock_moves(self):
+        """Search done stock moves within the report date range for the selected company."""
         domain = self._get_domain_stock_move()
-        valuation_layers = valuation_layer_model.search(domain, order=order)
+        return self.env["stock.move"].search(domain, order="date asc, id asc")
 
-        if not valuation_layers:
-            return []
-
-        return valuation_layers
+    def search_valuation_layers(self):
+        """Compatibility wrapper returning Odoo 20 valued stock.move records."""
+        return self.search_stock_moves()
 
     def _get_domain_stock_move(self):
-        stock_move_search_domain = []
-
-        stock_move_search_domain += [("company_id", "=", self.company_id.id)]
-
-        stock_move_search_domain += [("create_date", ">=", self.date_from)]
-        stock_move_search_domain += [("create_date", "<=", self.date_to)]
-
-        stock_move_search_domain += [("stock_move_id.state", "=", "done")]
-
-        return stock_move_search_domain
+        date_start = fields.Datetime.to_datetime(self.date_from)
+        date_end = fields.Datetime.to_datetime(self.date_to).replace(
+            hour=23, minute=59, second=59
+        )
+        return [
+            ("company_id", "=", self.company_id.id),
+            ("date", ">=", date_start),
+            ("date", "<=", date_end),
+            ("state", "=", "done"),
+        ]
     
     def _fields_stock_book_line(self,product_id,movements):
         

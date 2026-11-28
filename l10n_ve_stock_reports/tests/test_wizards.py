@@ -1,7 +1,6 @@
-import unittest
 from datetime import datetime, timedelta
 from io import BytesIO
-from unittest.mock import patch, PropertyMock
+from unittest.mock import patch
 import zipfile
 
 from odoo import fields
@@ -14,8 +13,6 @@ class TestWizardStockBookReport(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        if "stock.valuation.layer" not in cls.env:
-            raise unittest.SkipTest("stock.valuation.layer is not available in Odoo 19.")
         cls.company = cls.env.company
         cls.uom_unit = cls.env.ref("uom.product_uom_unit")
         cls.category_all = (
@@ -31,13 +28,13 @@ class TestWizardStockBookReport(TransactionCase):
 
         tmpl = cls.env["product.template"].create({
             "name": "Producto de Prueba",
-            "type": "service",
+            "type": "consu",
+            "is_storable": True,
+            "standard_price": 10.0,
             "uom_id": cls.uom_unit.id,
             "categ_id": cls.category_all.id,
         })
-
         cls.product = tmpl.product_variant_id
-
 
         cls.today = fields.Date.today()
         cls.tomorrow = cls.today + timedelta(days=1)
@@ -48,71 +45,66 @@ class TestWizardStockBookReport(TransactionCase):
             "date_to": cls.tomorrow,
         })
 
+        old_datetime = datetime.combine(cls.today - timedelta(days=10), datetime.min.time())
         cls.old_move = cls.env["stock.move"].create({
             "product_id": cls.product.id,
             "product_uom_qty": 2,
-            "product_uom": cls.uom_unit.id,
+            "uom_id": cls.uom_unit.id,
             "company_id": cls.company.id,
             "location_id": cls.location_supplier.id,
             "location_dest_id": cls.location_stock.id,
-            "state": "done",
+            "price_unit": 10.0,
             "picking_type_id": cls.picking_type_in.id,
+            "move_line_ids": [(0, 0, {
+                "product_id": cls.product.id,
+                "quantity": 2,
+                "uom_id": cls.uom_unit.id,
+                "location_id": cls.location_supplier.id,
+                "location_dest_id": cls.location_stock.id,
+            })],
         })
-        cls.old_layer = cls.env["stock.valuation.layer"].create({
-            "product_id": cls.product.id,
-            "quantity": 2,
-            "value": 20,
-            "company_id": cls.company.id,
-            "stock_move_id": cls.old_move.id,
-            "unit_cost": 10,
-            "description": "Capa vieja",
-        })
-
-        old_datetime = datetime.combine(cls.today - timedelta(days=10), datetime.min.time())
-        cls.env.cr.execute(
-            "UPDATE stock_valuation_layer SET create_date = %s WHERE id = %s",
-            (fields.Datetime.to_string(old_datetime), cls.old_layer.id),
-        )
+        cls.old_move.picked = True
+        cls.old_move._action_done()
+        cls.old_move.write({"date": old_datetime})
 
         cls.incoming_move = cls.env["stock.move"].create({
             "product_id": cls.product.id,
             "product_uom_qty": 5,
-            "product_uom": cls.uom_unit.id,
+            "uom_id": cls.uom_unit.id,
             "company_id": cls.company.id,
             "location_id": cls.location_supplier.id,
             "location_dest_id": cls.location_stock.id,
-            "state": "done",
+            "price_unit": 10.0,
             "picking_type_id": cls.picking_type_in.id,
+            "move_line_ids": [(0, 0, {
+                "product_id": cls.product.id,
+                "quantity": 5,
+                "uom_id": cls.uom_unit.id,
+                "location_id": cls.location_supplier.id,
+                "location_dest_id": cls.location_stock.id,
+            })],
         })
-        cls.incoming_layer = cls.env["stock.valuation.layer"].create({
-            "product_id": cls.product.id,
-            "quantity": 5,
-            "value": 50,
-            "company_id": cls.company.id,
-            "stock_move_id": cls.incoming_move.id,
-            "unit_cost": 10,
-            "description": "Capa de entrada",
-        })
+        cls.incoming_move.picked = True
+        cls.incoming_move._action_done()
 
         cls.outgoing_move = cls.env["stock.move"].create({
             "product_id": cls.product.id,
             "product_uom_qty": 3,
-            "product_uom": cls.uom_unit.id,
+            "uom_id": cls.uom_unit.id,
             "company_id": cls.company.id,
             "location_id": cls.location_stock.id,
             "location_dest_id": cls.location_customer.id,
-            "state": "done",
             "picking_type_id": cls.picking_type_out.id,
+            "move_line_ids": [(0, 0, {
+                "product_id": cls.product.id,
+                "quantity": 3,
+                "uom_id": cls.uom_unit.id,
+                "location_id": cls.location_stock.id,
+                "location_dest_id": cls.location_customer.id,
+            })],
         })
-        cls.outgoing_layer = cls.env["stock.valuation.layer"].create({
-            "product_id": cls.product.id,
-            "quantity": -3,
-            "value": -30,
-            "company_id": cls.company.id,
-            "stock_move_id": cls.outgoing_move.id,
-            "unit_cost": 10,
-            "description": "Capa de salida",
-        })
+        cls.outgoing_move.picked = True
+        cls.outgoing_move._action_done()
 
     def test_download_stock_book_returns_action(self):
         wizard = self.env["wizard.stock.book.report"].create({
@@ -142,15 +134,15 @@ class TestWizardStockBookReport(TransactionCase):
     def test_get_domain_stock_move_filters_by_dates_and_company(self):
         domain = self.wizard._get_domain_stock_move()
         self.assertIn(("company_id", "=", self.company.id), domain)
-        self.assertIn(("create_date", ">=", self.today), domain)
-        self.assertIn(("create_date", "<=", self.tomorrow), domain)
-        self.assertIn(("stock_move_id.state", "=", "done"), domain)
+        self.assertIn(("state", "=", "done"), domain)
+        date_fields = [term for term in domain if term[0] == "date"]
+        self.assertEqual(len(date_fields), 2)
 
     def test_search_valuation_layers_includes_current_period(self):
-        layers = self.wizard.search_valuation_layers()
-        self.assertIn(self.incoming_layer, layers)
-        self.assertIn(self.outgoing_layer, layers)
-        self.assertNotIn(self.old_layer, layers)
+        moves = self.wizard.search_stock_moves()
+        self.assertIn(self.incoming_move, moves)
+        self.assertIn(self.outgoing_move, moves)
+        self.assertNotIn(self.old_move, moves)
 
     def test_get_old_stock_by_product_returns_previous_balances(self):
         data = self.wizard.get_old_stock_by_product(self.product.id)
@@ -163,13 +155,13 @@ class TestWizardStockBookReport(TransactionCase):
         line = lines[0]
         self.assertEqual(line["description"], self.product.name)
         self.assertEqual(line["old_stock"], 2)
-        self.assertEqual(line["incoming_stock"], 0.0)
-        self.assertEqual(line["outgoing_stock"], -0.0)
-        self.assertEqual(line["stock"], 2)
-        self.assertEqual(line["incoming_total"], 0.0)
-        self.assertEqual(line["outgoing_total"], -0.0)
-        self.assertEqual(line["old_stock_bs"], 20)
-        self.assertEqual(line["total_stock_qty_product_bs"], 20)
+        self.assertEqual(line["incoming_stock"], 5.0)
+        self.assertEqual(line["outgoing_stock"], 3.0)
+        self.assertEqual(line["stock"], 4.0)
+        self.assertEqual(line["incoming_total"], 50.0)
+        self.assertEqual(line["outgoing_total"], 30.0)
+        self.assertEqual(line["old_stock_bs"], 20.0)
+        self.assertEqual(line["total_stock_qty_product_bs"], 40.0)
 
     def test_parse_stock_book_data_returns_empty_when_no_layers(self):
         wizard = self.env["wizard.stock.book.report"].create({
@@ -234,11 +226,8 @@ class TestWizardStockBookReport(TransactionCase):
             "date_from": self.today - timedelta(days=60),
             "date_to": self.today - timedelta(days=30),
         })
-        layers = wizard.search_valuation_layers()
-        for layer in layers:
-            move = layer.stock_move_id
-            if not hasattr(move, "production_id"):
-                setattr(move, "production_id", None)
+        moves = wizard.search_stock_moves()
+        assert len(moves) == 0
         lines = wizard.parse_stock_book_data()
         assert isinstance(lines, list)
         assert len(lines) == 0

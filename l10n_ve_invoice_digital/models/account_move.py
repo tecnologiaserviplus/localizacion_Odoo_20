@@ -184,10 +184,9 @@ class AccountMove(models.Model):
 
     def get_document_identification(self, document_type, document_number, series):
         for record in self:
-            now = fields.Datetime.now()
-            user_tz = timezone(record.env.user.tz)
-            emission_time = now.astimezone(user_tz).strftime("%I:%M:%S %p").lower()
-            emission_date = now.astimezone(user_tz).date()
+            now_tz = fields.Datetime.context_timestamp(record, fields.Datetime.now())
+            emission_time = now_tz.strftime("%I:%M:%S %p").lower()
+            emission_date = now_tz.date()
             due_date_obj = record.invoice_date_due
 
             if due_date_obj:

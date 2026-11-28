@@ -87,12 +87,19 @@ class AccountPaymentAndIgtf(models.Model):
 
         for payment in self:
             if payment.partner_id:
-                customer_account = payment.partner_id.default_advance_customer_account_id.id
-                supplier_account = payment.partner_id.default_advance_supplier_account_id.id
+                company = payment.company_id or self.env.company
+                customer_account = (
+                    payment.partner_id.default_advance_customer_account_id.id
+                    or company.advance_customer_account_id.id
+                )
+                supplier_account = (
+                    payment.partner_id.default_advance_supplier_account_id.id
+                    or company.advance_supplier_account_id.id
+                )
 
                 if payment.is_advance_payment:
                     if payment.partner_type == "customer" and customer_account:
-                        payment.destination_account_id = customer_account 
+                        payment.destination_account_id = customer_account
                         return
                     elif payment.partner_type == "supplier" and supplier_account:
                         payment.destination_account_id = supplier_account

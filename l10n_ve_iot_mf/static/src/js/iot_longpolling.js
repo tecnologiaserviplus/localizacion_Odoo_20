@@ -1,21 +1,22 @@
 /** @odoo-module **/
 
 import { registry } from '@web/core/registry';
-import { IoTConnectionErrorDialog } from '@iot/iot_connection_error_dialog';
-import { IoTLongpolling } from '@iot/iot_longpolling';
+import { IoTLongpolling } from '@iot/network_utils/iot_longpolling';
 
 export class ServiplusIoTLongpolling extends IoTLongpolling {
-  constructor(dialogService) {
-    super(...arguments);
+  static serviceDependencies = ['notification'];
+
+  setup(deps) {
+    super.setup(deps);
     this.POLL_TIMEOUT = 6000000;
     this.ACTION_TIMEOUT = 1600000;
   }
 }
 
 export const iotLongpollingService = {
-  dependencies: ['dialog'],
-  start(_, { dialog }) {
-    return new ServiplusIoTLongpolling(dialog);
+  dependencies: ['notification'],
+  start(_, deps) {
+    return new ServiplusIoTLongpolling(deps);
   }
 };
 

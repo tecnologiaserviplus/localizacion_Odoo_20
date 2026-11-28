@@ -6,7 +6,7 @@
 {
     "name": "Venezuela - Cierre Fiscal",
     "summary": "Asistente genérico para el cierre del año fiscal",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "category": "Accounting & Finance",
     "website": "https://github.com/OCA/account-closing",
     "author": "Tecnativa, Odoo Community Association (OCA)",
@@ -16,8 +16,8 @@
         "account",
     ],
     "data": [
-        "security/account_fiscalyear_closing_security.xml",
-        "security/ir.model.access.csv",
+        
+        "security/ir.access.csv",
         "views/account_fiscalyear_closing_views.xml",
         "views/account_fiscalyear_closing_template_views.xml",
         "views/account_move_views.xml",

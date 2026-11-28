@@ -216,12 +216,19 @@ class AccountFiscalyearClosing(models.Model):
             ("move_id.state", "!=", "cancel"),
         ]
 
-        balances = self.env["account.move.line"].read_group(
+        groups = self.env["account.move.line"]._read_group(
             domain=domain,
-            fields=["balance", "foreign_balance", "account_id"],
             groupby=["account_id"],
+            aggregates=["balance:sum", "foreign_balance:sum"],
         )
-        return balances
+        return [
+            {
+                "account_id": (acc.id, acc.display_name) if acc else False,
+                "balance": balance,
+                "foreign_balance": foreign_balance,
+            }
+            for acc, balance, foreign_balance in groups
+        ]
 
     def _create_closing_moves(self, config, balances, dest_account, currencies):
         vals = []
@@ -354,30 +361,47 @@ class AccountFiscalyearClosingMapping(models.Model):
             ("date", "<=", end),
             ("move_id.state", "!=", "cancel"),
         ]
-        return self.env["account.move.line"].read_group(
+        groups = self.env["account.move.line"]._read_group(
             domain=domain,
-            fields=[
-                "debit",
-                "credit",
-                "foreign_debit",
-                "foreign_credit",
-                "account_id",
-            ],
             groupby=["account_id"],
+            aggregates=[
+                "debit:sum",
+                "credit:sum",
+                "foreign_debit:sum",
+                "foreign_credit:sum",
+            ],
         )
+        return [
+            {
+                "account_id": (acc.id, acc.display_name) if acc else False,
+                "debit": debit,
+                "credit": credit,
+                "foreign_debit": foreign_debit,
+                "foreign_credit": foreign_credit,
+            }
+            for acc, debit, credit, foreign_debit, foreign_credit in groups
+        ]
 
     def account_partners_get(self, account):
         self.ensure_one()
         start = self.fyc_config_id.fyc_id.date_start
         end = self.fyc_config_id.fyc_id.date_end
         company_id = self.fyc_config_id.fyc_id.company_id.id
-        return self.env["account.move.line"].read_group(
+        groups = self.env["account.move.line"]._read_group(
             [
                 ("company_id", "=", company_id),
                 ("account_id", "=", account.id),
                 ("date", ">=", start),
                 ("date", "<=", end),
             ],
-            ["partner_id", "credit", "debit"],
-            ["partner_id"],
+            groupby=["partner_id"],
+            aggregates=["credit:sum", "debit:sum"],
         )
+        return [
+            {
+                "partner_id": (partner.id, partner.display_name) if partner else False,
+                "credit": credit,
+                "debit": debit,
+            }
+            for partner, credit, debit in groups
+        ]

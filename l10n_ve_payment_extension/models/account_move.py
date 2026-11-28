@@ -216,6 +216,90 @@ class AccountMoveRetention(models.Model):
                         line.onchange_economic_activity_id()
         return res
 
+    def _prepare_auto_islr_retention_lines(self):
+        """Build ISLR retention line vals grouped by product.payment_concept for service lines."""
+        self.ensure_one()
+        if self.move_type not in ("in_invoice", "in_refund"):
+            return []
+        grouped = {}
+        is_vef_base = self.company_id.currency_id == self.env.ref("base.VEF")
+        rate = self.foreign_rate or 1.0
+        for line in self.invoice_line_ids:
+            if (
+                line.display_type != "product"
+                or not line.product_id
+                or line.product_id.type != "service"
+                or not line.product_id.payment_concept
+            ):
+                continue
+            pc = line.product_id.payment_concept
+            base_amt = abs(line.balance) if line.balance else line.price_subtotal
+            if is_vef_base:
+                foreign_amt = line.foreign_subtotal if hasattr(line, "foreign_subtotal") and line.foreign_subtotal else (base_amt / rate if rate else base_amt)
+            else:
+                foreign_amt = line.foreign_subtotal if hasattr(line, "foreign_subtotal") and line.foreign_subtotal else (base_amt * rate)
+            entry = grouped.setdefault(pc.id, {"base": 0.0, "foreign": 0.0})
+            entry["base"] += base_amt
+            entry["foreign"] += foreign_amt
+        vals = []
+        move_id = self._origin.id or self.id
+        tax_totals = self.tax_totals or {}
+        inv_total = tax_totals.get("total_amount", self.amount_total)
+        for_inv_total = tax_totals.get("total_amount_foreign_currency", getattr(self, "foreign_total_billed", 0.0) or inv_total)
+        tp = self.partner_id.type_person_id
+        for pc_id, amounts in grouped.items():
+            if amounts["base"] <= 0:
+                continue
+            pc = self.env["payment.concept"].browse(pc_id)
+            cl = pc.line_payment_concept_ids.filtered(lambda l: l.type_person_id == tp)[:1]
+            if not cl and pc.line_payment_concept_ids:
+                pjdo = pc.line_payment_concept_ids.filtered(lambda l: l.type_person_id.name == "PJDO")[:1]
+                cl = pjdo or pc.line_payment_concept_ids[:1]
+            if not cl:
+                continue
+            pct_base = cl.percentage_tax_base or 100.0
+            pct_fee = cl.tariff_id.percentage or 0.0
+            sub = cl.tariff_id.amount_subtract or 0.0
+            if cl.tariff_id.accumulated_rate and cl.tariff_id.tax_unit_ids:
+                ut = cl.tariff_id.tax_unit_ids.value
+                base_vef = amounts["base"] if is_vef_base else amounts["foreign"]
+                ret_vef = (round(round(base_vef / ut, 2) * (pct_base / 100.0), 2) * (pct_fee / 100.0) - round(sub / ut, 2)) * ut if ut else 0.0
+                ret_amt = ret_vef if is_vef_base else (ret_vef / rate if rate else ret_vef)
+                for_ret_amt = abs(ret_vef / rate) if (is_vef_base and rate) else abs(ret_vef)
+            else:
+                if is_vef_base:
+                    ret_amt = (amounts["base"] * (pct_base / 100.0) * (pct_fee / 100.0)) - sub
+                    for_ret_amt = abs((amounts["foreign"] * (pct_base / 100.0) * (pct_fee / 100.0)) - (sub / rate if rate else sub))
+                else:
+                    ret_amt = (amounts["base"] * (pct_base / 100.0) * (pct_fee / 100.0)) - (sub / rate if rate else sub)
+                    for_ret_amt = abs((amounts["foreign"] * (pct_base / 100.0) * (pct_fee / 100.0)) - sub)
+            if ret_amt <= 0:
+                continue
+            vals.append({
+                "payment_concept_id": pc_id,
+                "move_id": move_id,
+                "invoice_amount": amounts["base"],
+                "foreign_invoice_amount": amounts["foreign"],
+                "invoice_total": inv_total,
+                "foreign_invoice_total": for_inv_total,
+                "retention_amount": ret_amt,
+                "foreign_retention_amount": for_ret_amt,
+            })
+        return vals
+
+    @api.onchange("invoice_line_ids")
+    def _onchange_invoice_line_ids_islr(self):
+        for move in self:
+            if (
+                move.move_type in ("in_invoice", "in_refund")
+                and move.state == "draft"
+                and not move.islr_voucher_number
+                and not move.retention_islr_line_ids
+            ):
+                auto_vals = move._prepare_auto_islr_retention_lines()
+                if auto_vals:
+                    move.retention_islr_line_ids = [Command.create(v) for v in auto_vals]
+
     def action_post(self):
         """
         Override the action_post method to create the retentions payment.
@@ -225,6 +309,10 @@ class AccountMoveRetention(models.Model):
             if move.move_type not in ("in_invoice", "in_refund"):
                 continue
             company = move.company_id or self.env.company
+            if not move.retention_islr_line_ids and not move.islr_voucher_number:
+                auto_vals = move._prepare_auto_islr_retention_lines()
+                if auto_vals and company.islr_supplier_retention_journal_id:
+                    move.retention_islr_line_ids = [Command.create(v) for v in auto_vals]
             if (
                 move.retention_islr_line_ids
                 and not move.islr_voucher_number
@@ -294,7 +382,9 @@ class AccountMoveRetention(models.Model):
         )
         self._check_retention_vs_move(islr_retention)
 
-        if not self.partner_id.type_person_id:
+        if not self.partner_id.type_person_id and not any(
+            l.payment_concept_id.line_payment_concept_ids for l in islr_retention
+        ):
             raise UserError(_("The partner must have a type of person"))
         if sum_invoice_amount <= 0:
             raise UserError(

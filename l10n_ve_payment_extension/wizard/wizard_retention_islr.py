@@ -1,13 +1,13 @@
 from odoo import models, fields, api, _
-from odoo.exceptions import UserError,ValidationError
+from odoo.exceptions import UserError, ValidationError
 import xlsxwriter
 from datetime import datetime, date
 from io import BytesIO
 from dateutil.relativedelta import relativedelta
 from collections import OrderedDict
 import pandas as pd
-from odoo.http import request
 import os
+import xml.etree.ElementTree as ET
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -59,9 +59,9 @@ class RetentionIslrReport(models.TransientModel):
         report = self.report
         filecontent = "5"
 
-        report_obj = request.env["wizard.retention.islr"]
+        report_obj = self.env["wizard.retention.islr"]
 
-        table = report_obj._table_retention_islr(int(self.id))
+        table = report_obj._table_retention_islr(int(self.id), current_company)
         name = "XML Retencion de ISLR"
         start = str(self.date_start)
         end = str(self.date_end)
@@ -84,6 +84,45 @@ class RetentionIslrReport(models.TransientModel):
             ),
             "target": "self",
         }
+
+    def generate_xml(self):
+        """Return URL action to download SENIAT ISLR XML directly."""
+        self.ensure_one()
+        current_company = self.env.company
+        self._build_islr_xml(current_company=current_company)
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/web/download_islr_xml?wizard_id=%s&current_company_id=%s"
+            % (self.id, current_company.id),
+            "target": "self",
+        }
+
+    def _build_islr_xml(self, current_company=False):
+        """Build SENIAT <RelacionRetencionesISLR> XML document bytes."""
+        company = current_company or self.company_id or self.env.company
+        comp_partner = company.partner_id
+        rif_agente = ((comp_partner.prefix_vat or "") + (comp_partner.vat or "")).replace("-", "").strip().upper()
+        if comp_partner.prefix_vat and rif_agente.startswith(comp_partner.prefix_vat.upper() * 2):
+            rif_agente = rif_agente[len(comp_partner.prefix_vat):]
+        periodo = (self.date_start or fields.Date.today()).strftime("%Y%m")
+
+        table = self._table_retention_islr(current_company=company)
+        root = ET.Element(
+            "RelacionRetencionesISLR",
+            {"RifAgente": rif_agente, "Periodo": periodo},
+        )
+        for row in table.to_dict(orient="records"):
+            detalle = ET.SubElement(root, "DetalleRetencion")
+            ET.SubElement(detalle, "RifRetenido").text = str(row.get("RIF Retenido") or "").replace("-", "").strip().upper()
+            ET.SubElement(detalle, "NumeroFactura").text = str(row.get("Número factura") or "0")
+            ET.SubElement(detalle, "NumeroControl").text = str(row.get("Control Número") or "0")
+            ET.SubElement(detalle, "FechaOperacion").text = str(row.get("Fecha Operación") or "")
+            ET.SubElement(detalle, "CodigoConcepto").text = str(row.get("Código Concepto") or "")
+            ET.SubElement(detalle, "MontoOperacion").text = "{:.2f}".format(float(row.get("Monto Operación") or 0.0))
+            alicuota = row.get("Porcentaje de retención")
+            ET.SubElement(detalle, "PorcentajeRetencion").text = "{:.2f}".format(float(alicuota or 0.0))
+
+        return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
     def _excel_file_retention_islr(self, table, name, start, end, current_company):
         company = current_company
@@ -158,17 +197,17 @@ class RetentionIslrReport(models.TransientModel):
 
         new_row["ID Sec"] = row_idx
 
-        new_row["RIF Retenido"] = ret_id.partner_id.prefix_vat + ret_id.partner_id.vat
+        new_row["RIF Retenido"] = (ret_id.partner_id.prefix_vat or "") + (ret_id.partner_id.vat or "")
 
         pi = str(ret_id.date_accounting)
 
         fpi = datetime.strptime(pi, "%Y-%m-%d")
 
-        invoice_number = ret_line_id.move_id.name.replace('-', '')
+        invoice_number = (ret_line_id.move_id.name or "").replace('-', '')
         new_row["Número factura"] = invoice_number[-10:] if len(invoice_number) > 10 else invoice_number
 
-        control_number = ret_line_id.move_id.correlative.replace('-', '')
-        new_row["Control Número"] = control_number[-10:] if len(control_number) > 10 else control_number
+        control_number = (ret_line_id.move_id.correlative or "").replace('-', '')
+        new_row["Control Número"] = (control_number[-10:] if len(control_number) > 10 else control_number) or "0"
 
         new_row["Fecha Operación"] = fpi.strftime("%d/%m/%Y")
 

@@ -1,11 +1,41 @@
 /** @odoo-module **/
 
-import { Widget } from "@web/views/widgets/widget";
 import { registry } from "@web/core/registry";
-import { DeviceController } from "@iot_base/device_controller";
 import { useService } from "@web/core/utils/hooks";
 import { Component, onWillStart, xml, useState } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
+
+class DeviceController {
+  constructor(iotLongpolling, { iot_ip, identifier }) {
+    this.iotLongpolling = iotLongpolling;
+    this.iotIp = iot_ip;
+    this.identifier = identifier;
+    this._listenerId = `${Date.now()}_${Math.random()}`;
+  }
+  addListener(callback, fallback = false) {
+    return this.iotLongpolling.addListener(
+      this.iotIp,
+      [this.identifier],
+      this._listenerId,
+      callback,
+      fallback
+    );
+  }
+  removeListener() {
+    if (this.iotLongpolling?._listeners?.[this.iotIp]) {
+      return this.iotLongpolling.removeListener(this.iotIp, this.identifier);
+    }
+  }
+  async action(data, fallback = false) {
+    const result = await this.iotLongpolling.sendMessage(
+      this.iotIp,
+      { identifier: this.identifier, ...data },
+      this._listenerId,
+      fallback
+    );
+    return { result };
+  }
+}
 
 const PRINT_ACTIONS = Object.freeze({
   OUT_INVOICE: "print_out_invoice",

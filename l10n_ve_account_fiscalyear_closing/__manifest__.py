@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Localizations/Account Chart",
-    "version": "1.0",
+    "version": "20.0.1.0.0",
     "depends": [
         "account_fiscal_year_closing",
         "l10n_ve_contact",

@@ -1,6 +1,6 @@
 {
     "name": "Venezuela - Integración de Punto de Venta con Maquina Fiscal",
-    "version": "1.1",
+    "version": "20.0.1.1.0",
     "category": "Accounting",
     "summary": "Venezuela - Integración de Punto de Venta con Maquina Fiscal",
     "description": "Venezuela - Integración de Punto de Venta con Maquina Fiscal",
@@ -15,7 +15,7 @@
         "l10n_ve_iot_mf",
     ],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/pos_config.xml",
         "views/pos_order.xml",
         "views/pos_session.xml",

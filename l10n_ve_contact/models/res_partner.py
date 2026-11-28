@@ -137,35 +137,39 @@ class ResPartner(models.Model):
                 prefix_vat = vals.get("prefix_vat")
                 name = vals.get("name")
                 vat = vals.get("vat")
-                if prefix_vat == "V" and not name and prefix_vat in ["V", "E"]:
+                if prefix_vat in ["V", "E"] and not name:
                     name, flag = serviplus_cne_query.get_default_name_by_vat(
                         self, prefix_vat, vat
                     )
                     if not flag:
                         continue
                     vals["name"] = name
-            if "vat" and "prefix_vat" in vals:
+            if "vat" in vals:
                 self.check_duplicate_vat(
-                    vals.get("prefix_vat"), vals.get("vat"))
+                    vals.get("prefix_vat") or "V",
+                    vals.get("vat"),
+                    company_id=vals.get("company_id"),
+                )
             if "email" in vals:
-                self.check_duplicate_email(vals.get("email"))
+                self.check_duplicate_email(vals.get("email"), company_id=vals.get("company_id"))
         return super(ResPartner, self).create(vals_list)
 
     def write(self, vals):
         res = super().write(vals)
-        if "prefix_vat" and "vat" in vals:
+        if "prefix_vat" in vals or "vat" in vals:
             for record in self:
                 record.check_duplicate_vat(
-                    vals.get("prefix_vat"), vals.get("vat"))
+                    record.prefix_vat, record.vat, company_id=record.company_id.id
+                )
         if "email" in vals:
             for record in self:
-                record.check_duplicate_email(vals.get("email"))
+                record.check_duplicate_email(record.email, company_id=record.company_id.id)
         return res
 
-    def _check_vat(self):
+    def _check_vat(self, validation="error"):
         pattern = "^[0-9]*$"
         for record in self:
-            if record.vat:
+            if validation and record.vat:
                 if not re.match(pattern, record.vat):
                     raise MissingError(_("The vat field only accepts numbers"))
 

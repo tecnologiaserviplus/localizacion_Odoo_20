@@ -15,7 +15,7 @@ class MailTrackingValue(models.Model):
         for record in self:
             record.model = record.mail_message_id.model
 
-    @api.depends("author_id")
+    @api.depends("mail_message_id", "mail_message_id.author_id")
     def _compute_author(self):
         for record in self:
             record.author_id = record.mail_message_id.author_id
