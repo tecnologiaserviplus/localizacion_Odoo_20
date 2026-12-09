@@ -120,4 +120,22 @@ class AccountJournal(models.Model):
         seq_vals = self._prepare_sequence(vals, refund=refund)
         return self.env["ir.sequence"].sudo().create(seq_vals)
 
+    def unlink(self):
+        sequences = self.mapped("sequence_id") | self.mapped("refund_sequence_id")
+        res = super().unlink()
+        if sequences:
+            still_used = self.env["account.journal"].sudo().with_context(active_test=False).search([
+                "|",
+                ("sequence_id", "in", sequences.ids),
+                ("refund_sequence_id", "in", sequences.ids),
+            ])
+            used_seq_ids = (
+                set(still_used.mapped("sequence_id").ids)
+                | set(still_used.mapped("refund_sequence_id").ids)
+            )
+            orphan_seqs = sequences.filtered(lambda s: s.id not in used_seq_ids and not s.code)
+            if orphan_seqs:
+                orphan_seqs.sudo().unlink()
+        return res
+
 

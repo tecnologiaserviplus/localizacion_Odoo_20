@@ -26,6 +26,7 @@ class AccountJournal(models.Model):
             self.env.context.get('chart_template_load')
             or self.env.context.get('install_mode')
             or self.env.context.get('install_demo')
+            or self.env.context.get('import_file')
         ):
             return
         
