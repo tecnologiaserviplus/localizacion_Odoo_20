@@ -612,7 +612,7 @@ class StockPicking(models.Model):
 
     def get_foreign_currency_is_vef(self):
 
-        res = self.company_id.foreign_currency_id == self.env.ref("base.VEF")
+        res = self.company_id.foreign_currency_id == self.env.ref("base.VES")
         return res
 
     # === METHODS ===#
@@ -628,7 +628,7 @@ class StockPicking(models.Model):
         return [(0, 0, product) for product in grouped_products.values()]
 
     def get_digits(self):
-        return self.env.ref("base.VEF").decimal_places
+        return self.env.ref("base.VES").decimal_places
 
     def print_dispatch_guide(self):
         return self.env.ref("l10n_ve_stock_account.action_dispatch_guide").read()[0]
@@ -1300,7 +1300,7 @@ class StockPicking(models.Model):
         ]
 
     def get_foreign_currency_is_vef(self):
-        return self.env.company.foreign_currency_id == self.env.ref("base.VEF")
+        return self.env.company.foreign_currency_id == self.env.ref("base.VES")
 
     @api.depends('is_consignment', 'is_dispatch_guide', 'transfer_reason_id')
     def _compute_partner_required(self):

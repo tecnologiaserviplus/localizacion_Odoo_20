@@ -14,9 +14,12 @@ class AccountingReportsController(http.Controller):
         sale_book_model_su = env_su["wizard.accounting.reports"]
         
         company_id = int(kw.get("company_id", 1))
-        
-        sale_book = sale_book_model_su.search([], order="id desc", limit=1)
-        
+        wizard_id = kw.get("wizard_id")
+
+        sale_book = sale_book_model_su.browse(int(wizard_id)) if wizard_id else sale_book_model_su
+        if not sale_book.exists():
+            sale_book = sale_book_model_su.search([], order="id desc", limit=1)
+
         file = sale_book.generate_sales_book(company_id)
 
         return http.request.make_response(
@@ -43,9 +46,12 @@ class AccountingReportsController(http.Controller):
         purchase_book_model_su = env_su["wizard.accounting.reports"]
         
         company_id = int(kw.get("company_id", 1))
-        
-        purchase_book = purchase_book_model_su.search([], order="id desc", limit=1)
-        
+        wizard_id = kw.get("wizard_id")
+
+        purchase_book = purchase_book_model_su.browse(int(wizard_id)) if wizard_id else purchase_book_model_su
+        if not purchase_book.exists():
+            purchase_book = purchase_book_model_su.search([], order="id desc", limit=1)
+
         file = purchase_book.generate_purchases_book(company_id)
         
         return http.request.make_response(

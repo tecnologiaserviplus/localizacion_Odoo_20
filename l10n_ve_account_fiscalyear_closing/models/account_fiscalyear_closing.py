@@ -184,7 +184,7 @@ class AccountFiscalyearClosing(models.Model):
             )
         )
         currencies = {
-            "bsd_id": self.env.ref("base.VEF"),
+            "bsd_id": self.env.ref("base.VES"),
             "foreign_currency": self.env.company.foreign_currency_id,
         }
 
@@ -236,16 +236,44 @@ class AccountFiscalyearClosing(models.Model):
         for balance_dict in balances:
             balance = balance_dict.get("balance", 0)
             foreign_balance = balance_dict.get("foreign_balance", 0)
-            if (currencies["bsd_id"] == currencies["foreign_currency"] and balance == 0) or (
-                currencies["bsd_id"] != currencies["foreign_currency"] and foreign_balance == 0
-            ):
+            if balance == 0 and foreign_balance == 0:
                 continue
 
-            rate = abs(
-                foreign_balance / balance
-                if currencies["bsd_id"] == currencies["foreign_currency"]
-                else balance / foreign_balance
-            )
+            if balance != 0 and foreign_balance == 0:
+                # Cuentas con saldo solo en moneda funcional (ej. diferencial cambiario)
+                rate = 1.0
+                inverse_rate = 1.0
+                line_extra = {
+                    "not_foreign_recalculate": True,
+                    "foreign_debit": 0.0,
+                    "foreign_credit": 0.0,
+                }
+                dest_extra = dict(line_extra)
+            elif balance == 0 and foreign_balance != 0:
+                # Cuentas con saldo solo en moneda alterna
+                rate = 1.0
+                inverse_rate = 1.0
+                line_extra = {
+                    "not_foreign_recalculate": True,
+                    "foreign_debit": abs(foreign_balance) if foreign_balance < 0 else 0.0,
+                    "foreign_credit": foreign_balance if foreign_balance > 0 else 0.0,
+                }
+                dest_extra = {
+                    "not_foreign_recalculate": True,
+                    "foreign_debit": foreign_balance if foreign_balance > 0 else 0.0,
+                    "foreign_credit": abs(foreign_balance) if foreign_balance < 0 else 0.0,
+                }
+            else:
+                rate = abs(
+                    foreign_balance / balance
+                    if currencies["bsd_id"] == currencies["foreign_currency"]
+                    else balance / foreign_balance
+                )
+                inverse_rate = (
+                    rate if currencies["bsd_id"] == currencies["foreign_currency"] else (1 / rate if rate else 1.0)
+                )
+                line_extra = {}
+                dest_extra = {}
 
             vals.append(
                 {
@@ -256,9 +284,7 @@ class AccountFiscalyearClosing(models.Model):
                     "journal_id": config.journal_id.id,
                     "manually_set_rate": True,
                     "foreign_rate": rate,
-                    "foreign_inverse_rate": (
-                        rate if currencies["bsd_id"] == currencies["foreign_currency"] else (1 / rate if rate else 1.0)
-                    ),
+                    "foreign_inverse_rate": inverse_rate,
                     "line_ids": [
                         (
                             0,
@@ -268,6 +294,7 @@ class AccountFiscalyearClosing(models.Model):
                                 "balance": -balance,
                                 "name": config.name,
                                 "date": config.date,
+                                **line_extra,
                             },
                         ),
                         (
@@ -278,6 +305,7 @@ class AccountFiscalyearClosing(models.Model):
                                 "balance": balance,
                                 "name": _("Result"),
                                 "date": config.date,
+                                **dest_extra,
                             },
                         ),
                     ],
@@ -297,7 +325,7 @@ class AccountFiscalyearClosingMapping(models.Model):
         description = self.name or account.name
         date = self.fyc_config_id.fyc_id.date_end
         rate = 1.0
-        bsd_id = self.env.ref("base.VEF").id
+        bsd_id = self.env.ref("base.VES").id
         if self.fyc_config_id.move_type == "opening":
             date = self.fyc_config_id.fyc_id.date_opening
         if account_lines:
@@ -356,7 +384,7 @@ class AccountFiscalyearClosingMapping(models.Model):
         company_id = self.fyc_config_id.fyc_id.company_id.id
         domain = [
             ("company_id", "=", company_id),
-            # ("account_id", "=", account.id),
+            ("account_id", "=", account.id),
             ("date", ">=", start),
             ("date", "<=", end),
             ("move_id.state", "!=", "cancel"),

@@ -20,7 +20,7 @@ class AccountTax(models.Model):
         )
 
 
-        ves_currency = self.env.ref('base.VEF')
+        ves_currency = self.env.ref('base.VES')
         
         active_model = self.env.context.get('active_model')
         active_id = self.env.context.get('active_id')
@@ -84,7 +84,7 @@ class AccountTax(models.Model):
                 value=total_discount_amount,
                 currency_obj=currency_id
             )
-            #discount only en VEF
+            #discount only en VES
             formatted_total_discount_ves = formatLang(
                 env=self.env,
                 value=total_discount_amount_ves,
@@ -111,7 +111,7 @@ class AccountTax(models.Model):
         )
         #amounts in foreign currency
         res['foreign_currency_id'] = foreign_res['currency_id']
-        res['ves_currency_id'] = self.env.ref('base.VEF').id
+        res['ves_currency_id'] = self.env.ref('base.VES').id
         res['base_amount_foreign_currency'] = foreign_res['base_amount_currency']
         res['tax_amount_foreign_currency'] = foreign_res['tax_amount_currency']
         res['total_amount_foreign_currency'] = foreign_res['total_amount_currency']

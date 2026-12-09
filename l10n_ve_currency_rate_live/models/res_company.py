@@ -80,7 +80,7 @@ class ResCompany(models.Model):
 
         :param availible_currencies: recordset of the currencies we want to get the rates of.
         :return: dictionary with the currency codes as keys and the rate and date as values.
-                 Example: {"VEF": (1.0, '2023-01-01'), "USD": (0.025, '2023-01-01')}
+                 Example: {"VES": (1.0, '2023-01-01'), "USD": (0.025, '2023-01-01')}
                  Returns {} if it's a non-working day and all companies block updates.
                  Returns {} if there's a communication error with the provider.
         """
@@ -96,7 +96,7 @@ class ResCompany(models.Model):
         if isinstance(rates_bcv, tuple):
             return {}
 
-        final_rates = {"VEF": (1.0, current_date)}
+        final_rates = {"VES": (1.0, current_date)}
         for currency_code, rate_data in rates_bcv.items():
             rate, date = rate_data
             if str(date) == str(current_date) and rate:

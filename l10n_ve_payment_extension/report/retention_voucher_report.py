@@ -22,8 +22,8 @@ class PaymentExtensionRetentionIvaVoucher(models.AbstractModel):
         }
 
     def get_digits(self):
-        decimal_places = self.env.ref("base.VEF").decimal_places
+        decimal_places = self.env.ref("base.VES").decimal_places
         return decimal_places
 
     def get_foreign_currency_is_vef(self):
-        return self.env.company.foreign_currency_id == self.env.ref("base.VEF")
+        return self.env.company.foreign_currency_id == self.env.ref("base.VES")

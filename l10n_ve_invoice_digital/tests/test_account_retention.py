@@ -15,7 +15,7 @@ class TestAccumulatedRate(TransactionCase):
         super().setUp()
 
         self.company = self.env.company
-        self.currency = self.env.ref("base.VEF")
+        self.currency = self.env.ref("base.VES")
         self.foreign_currency = self.env.ref("base.USD")
         ve_country_id = self.env.ref('base.ve').id
         self.env.user.tz = "America/Caracas"

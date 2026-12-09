@@ -19,7 +19,7 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     _check_company_auto = True
 
     def _default_check_currency_system(self):
-        is_system_currency_bs = self.env.company.currency_id.name == "VEF"
+        is_system_currency_bs = self.env.company.currency_id.name == "VES"
         return is_system_currency_bs
 
     def _default_date_to(self):
@@ -52,7 +52,7 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     company_id = fields.Many2one("res.company", default=_default_company_id)
 
     def _default_currency_system(self):
-        return True if self.env.company.currency_id.id == self.env.ref("base.VEF").id else False
+        return True if self.env.company.currency_id.id == self.env.ref("base.VES").id else False
 
     show_field_currency_system = fields.Boolean(string="Show report in currency system", default=_default_check_currency_system)
 
@@ -749,12 +749,12 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
 
     def download_sales_book(self):
         self.ensure_one()
-        url = "/web/download_sales_book?company_id=%s" % self.company_id.id
+        url = "/web/download_sales_book?company_id=%s&wizard_id=%s" % (self.company_id.id, self.id)
         return {"type": "ir.actions.act_url", "url": url, "target": "self"}
 
     def download_purchases_book(self):
         self.ensure_one()
-        url = "/web/download_purchase_book?company_id=%s" % self.company_id.id
+        url = "/web/download_purchase_book?company_id=%s&wizard_id=%s" % (self.company_id.id, self.id)
         return {"type": "ir.actions.act_url", "url": url, "target": "self"}
 
     def _format_date(self, date):

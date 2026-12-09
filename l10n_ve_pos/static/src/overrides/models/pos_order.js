@@ -44,7 +44,7 @@ get_foreign_currency(){
 //   assert_editable() {},
 
   get init_conversion_rate() {
-    if (this.currency.name == "VEF") {
+    if (this.currency.name == "VES") {
       return this.config.foreign_inverse_rate;
     }
     if (this.currency.name == "USD") {

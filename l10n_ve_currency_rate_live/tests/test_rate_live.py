@@ -11,7 +11,7 @@ class TestRateLive(TransactionCase):
     def setUp(self):
         super().setUp()
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.currency_eur = self.env.ref("base.EUR")
         self.currency_cny = self.env.ref("base.CNY")
         
@@ -48,7 +48,7 @@ class TestRateLive(TransactionCase):
             }
             parse_data = self.company._parse_bcv_data(availible_currencies=None)
             expected_data = {
-                "VEF": (1.0, test_date),
+                "VES": (1.0, test_date),
                 "USD": (1 / 30, test_date),
                 "EUR": (1 / 35, test_date),
                 "CNY": (1.0, test_date),

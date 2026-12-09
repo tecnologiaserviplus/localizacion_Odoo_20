@@ -44,7 +44,7 @@ class RetentionLineReport(models.Model):
 
     def _select(self):
         base_vef_id = self.env["ir.model.data"]._xmlid_to_res_id(
-            "base.VEF", raise_if_not_found=False
+            "base.VES", raise_if_not_found=False
         )
         use_foreign_currency = self.env.company.currency_id.id != base_vef_id
         amounts_query = """

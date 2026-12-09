@@ -43,7 +43,7 @@
 // 	set_foreign_amount(amount, only = false) {
 // 		this.foreign_amount = amount;
 // 		if (!only) {
-// 			if (this.pos.currency.name == "VEF") {
+// 			if (this.pos.currency.name == "VES") {
 // 				if (this.payment_method.is_foreign_currency) {
 // 					this.amount=this.foreign_amount / this.pos.foreign_currency.rate
 // 					return;

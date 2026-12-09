@@ -11,7 +11,7 @@ class TestRetentionISLRTarifa2(TransactionCase):
         super(TestRetentionISLRTarifa2, cls).setUpClass()
 
         cls.company = cls.env.user.company_id
-        cls.company.currency_id = cls.env.ref('base.VEF')
+        cls.company.currency_id = cls.env.ref('base.VES')
         
         # Activar el uso de retenciones de ISLR
         cls.env['ir.config_parameter'].sudo().set_bool('l10n_ve_payment_extension.use_islr_retention', True)
@@ -129,7 +129,7 @@ class TestRetentionISLRTarifa2(TransactionCase):
             'move_type': 'in_invoice',
             'partner_id': self.partner.id,
             'invoice_date': fields.Date.context_today(self.env.user),
-            'currency_id': self.env.ref('base.VEF').id,
+            'currency_id': self.env.ref('base.VES').id,
             'invoice_line_ids': [(0, 0, {
                 'product_id': self.product.id,
                 'price_unit': 20000.0,
@@ -149,7 +149,7 @@ class TestRetentionISLRTarifa2(TransactionCase):
         })
 
         retention_line = self.env['account.retention.line'].create({
-            'name': 'Retencion ISLR VEF',
+            'name': 'Retencion ISLR VES',
             'retention_id': retention.id,
             'move_id': invoice.id,
             'payment_concept_id': self.payment_concept.id,
@@ -165,26 +165,26 @@ class TestRetentionISLRTarifa2(TransactionCase):
         retention_line._compute_retention_amount()
 
         # Verificar los cálculos
-        # Base VEF: 20000
+        # Base VES: 20000
         # Base UT: 20000 / 43 = 465.12
         # UT Aplicables (90%): 465.12 * 0.90 = 418.61 (Tramo 1: 15%)
         # Retención UT: 418.61 * 0.15 = 62.79
-        # Retención VEF: 62.79 * 43 = 2699.97
+        # Retención VES: 62.79 * 43 = 2699.97
 
         self.assertEqual(retention_line.related_percentage_fees, 15.0, "La tarifa seleccionada debe ser del 15% (Tramo 1)")
-        self.assertAlmostEqual(retention_line.retention_amount, 2699.97, places=2, msg="La retención en VEF no es la esperada.")
+        self.assertAlmostEqual(retention_line.retention_amount, 2699.97, places=2, msg="La retención en VES no es la esperada.")
 
     def test_retention_islr_tarifa_2_tramo_2(self):
         """Probar el Tramo 2 (2001 - 3000 U.T.) al 22% con sustraendo de 140 U.T."""
         # Se necesita una base retenible (90% del subtotal) que caiga entre 2001 y 3000 UT.
         # Si Base Retenible = 2500 UT -> Base Total (100%) en UT = 2500 / 0.9 = 2777.77 UT
-        # Monto VEF = 2777.77 UT * 43 Bs/UT = 119444.44 Bs
+        # Monto VES = 2777.77 UT * 43 Bs/UT = 119444.44 Bs
         
         invoice = self.env['account.move'].create({
             'move_type': 'in_invoice',
             'partner_id': self.partner.id,
             'invoice_date': fields.Date.context_today(self.env.user),
-            'currency_id': self.env.ref('base.VEF').id,
+            'currency_id': self.env.ref('base.VES').id,
             'invoice_line_ids': [(0, 0, {
                 'product_id': self.product.id,
                 'price_unit': 119444.44,
@@ -215,13 +215,13 @@ class TestRetentionISLRTarifa2(TransactionCase):
         retention_line._compute_retention_amount()
 
         # Cálculo esperado:
-        # Base VEF: 119444.44
+        # Base VES: 119444.44
         # Base UT: 119444.44 / 43 = 2777.78 UT
         # UT Aplicables (90%): 2777.78 * 0.90 = 2500.00 UT (Cae en Tramo 2: 2001 a 3000)
         # Retención UT (22%): 2500.00 * 0.22 = 550.00 UT
         # Sustraendo UT: 140.00
         # Total Retención UT: 550.00 - 140.00 = 410.00 UT
-        # Retención VEF: 410.00 * 43 = 17630.00 Bs
+        # Retención VES: 410.00 * 43 = 17630.00 Bs
         
         self.assertEqual(retention_line.related_percentage_fees, 22.0, "La tarifa debe ser 22% (Tramo 2)")
         self.assertEqual(retention_line.related_amount_subtract_fees, 140.0 * 43.0, "El sustraendo debe ser 6020 Bs (140 UT)")
@@ -231,13 +231,13 @@ class TestRetentionISLRTarifa2(TransactionCase):
         """Probar el Tramo 3 (Más de 3000 U.T.) al 34% con sustraendo de 500 U.T."""
         # Se necesita una base retenible (90% del subtotal) mayor a 3000 UT.
         # Si Base Retenible = 4000 UT -> Base Total (100%) en UT = 4000 / 0.9 = 4444.44 UT
-        # Monto VEF = 4444.44 UT * 43 Bs/UT = 191111.11 Bs
+        # Monto VES = 4444.44 UT * 43 Bs/UT = 191111.11 Bs
         
         invoice = self.env['account.move'].create({
             'move_type': 'in_invoice',
             'partner_id': self.partner.id,
             'invoice_date': fields.Date.context_today(self.env.user),
-            'currency_id': self.env.ref('base.VEF').id,
+            'currency_id': self.env.ref('base.VES').id,
             'invoice_line_ids': [(0, 0, {
                 'product_id': self.product.id,
                 'price_unit': 191111.11,
@@ -268,13 +268,13 @@ class TestRetentionISLRTarifa2(TransactionCase):
         retention_line._compute_retention_amount()
 
         # Cálculo esperado:
-        # Base VEF: 191111.11
+        # Base VES: 191111.11
         # Base UT: 191111.11 / 43 = 4444.44 UT
         # UT Aplicables (90%): 4444.44 * 0.90 = 4000.00 UT (Cae en Tramo 3: Más de 3000)
         # Retención UT (34%): 4000.00 * 0.34 = 1360.00 UT
         # Sustraendo UT: 500.00
         # Total Retención UT: 1360.00 - 500.00 = 860.00 UT
-        # Retención VEF: 860.00 * 43 = 36980.00 Bs
+        # Retención VES: 860.00 * 43 = 36980.00 Bs
         
         self.assertEqual(retention_line.related_percentage_fees, 34.0, "La tarifa debe ser 34% (Tramo 3)")
         self.assertEqual(retention_line.related_amount_subtract_fees, 500.0 * 43.0, "El sustraendo debe ser 21500 Bs (500 UT)")

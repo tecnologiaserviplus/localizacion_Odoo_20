@@ -394,7 +394,7 @@ class AccountRetentionLine(models.Model):
 
     @api.depends("invoice_amount", "foreign_invoice_amount")
     def _compute_amounts(self):
-        base_currency_is_vef = self.env.company.currency_id == self.env.ref("base.VEF")
+        base_currency_is_vef = self.env.company.currency_id == self.env.ref("base.VES")
         for line in self:
             if not base_currency_is_vef and line.invoice_amount > 0 and line.foreign_invoice_amount > 0 and line.foreign_currency_rate:
                 line.invoice_amount = line.foreign_invoice_amount * (
@@ -426,7 +426,7 @@ class AccountRetentionLine(models.Model):
         This compute is used to get the retention amount from the payment concept of the partner
         to generate the ISLR retention line.
         """
-        base_currency_is_vef = self.env.company.currency_id == self.env.ref("base.VEF")
+        base_currency_is_vef = self.env.company.currency_id == self.env.ref("base.VES")
 
         islr_supplier_retention_lines = self.filtered(
             lambda l: (not l.retention_id and l.payment_concept_id)
@@ -547,9 +547,9 @@ class AccountRetentionLine(models.Model):
         the retention amount or the invoice amount are changed on the retention line of the
         customer retentions.
 
-        This is made to be triggered only when the foreign currency is NOT VEF, as this is the only
+        This is made to be triggered only when the foreign currency is NOT VES, as this is the only
         case when the retention amount and the invoice amount are shown on the retention line,
-        because the amounts of the retention lines are always shown in VEF.
+        because the amounts of the retention lines are always shown in VES.
         """
         for line in self.filtered(
             lambda l: not l.retention_id or l.retention_id.type == "out_invoice"
@@ -575,9 +575,9 @@ class AccountRetentionLine(models.Model):
     #     retention amount or the foreign invoice amount are changed on the retention line of the
     #     customer retentions.
 
-    #     This is made to be triggered only when the foreign currency is VEF, as this is the only
+    #     This is made to be triggered only when the foreign currency is VES, as this is the only
     #     case when the foreign retention amount and the foreign iva amount are shown on the views of
-    #     the customer retentions, because the amounts of the retention lines are always shown in VEF.
+    #     the customer retentions, because the amounts of the retention lines are always shown in VES.
     #     """
     #     _logger.warning("noonchange context: %s", self.env.context)
     #     if self.env.context.get("noonchange", False):
@@ -632,7 +632,7 @@ class AccountRetentionLine(models.Model):
 
     def check_retention_amount(self):
         for record in self:
-            is_vef_the_base_currency = record.env.company.currency_id == record.env.ref("base.VEF")
+            is_vef_the_base_currency = record.env.company.currency_id == record.env.ref("base.VES")
             is_client_retention = record.retention_id and record.retention_id.type == "out_invoice"
             if (
                 is_vef_the_base_currency
@@ -697,7 +697,7 @@ class AccountRetentionLine(models.Model):
             # of the partials that are not related with the retention payments.
             invoice_paid_amount_not_related_with_retentions = sum(
                 partial.debit_amount_currency
-                if partial.debit_currency_id == self.env.ref("base.VEF")
+                if partial.debit_currency_id == self.env.ref("base.VES")
                 else partial.debit_amount_currency * partial.debit_move_id.foreign_inverse_rate
                 for partial in partials.filtered(
                     lambda p: p.debit_move_id not in retention_payments.mapped("move_id.line_ids")

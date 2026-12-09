@@ -185,7 +185,7 @@ class StockPicking(models.Model):
                 "serie": "",
                 "sucursal": "",
                 "tipoDeVenta": "Interna",
-                "moneda": "VEF",
+                "moneda": "VES",
                 "transaccionId": "",
                 "urlPdf": ""
             }
@@ -207,7 +207,7 @@ class StockPicking(models.Model):
                     taxes = sale_line.tax_id.filtered(lambda t: t.amount)
                     tax_rate = taxes[0].amount if taxes else 0.0
                     
-                    if record.sale_id.currency_id.name == "VEF":
+                    if record.sale_id.currency_id.name == "VES":
                         unit_price = round(sale_line.price_unit, 2)
                     else:
                         unit_price = round(sale_line.foreign_price, 2)

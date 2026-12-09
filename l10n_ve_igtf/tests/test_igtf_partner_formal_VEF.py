@@ -854,7 +854,7 @@ class TestIGTFNEW(IGTFTestCommon):
             f"La factura debe estar en estado 'partial' (parcialmente pagada), estado actual: {invoice.payment_state}"
         )
 
-        self.assertAlmostEqual(invoice.bi_igtf,780588.67, 2, "Bi_igtf DEbe ser 780588.67 bsf")
+        self.assertAlmostEqual(invoice.bi_igtf,780588.67, 2, "Bi_igtf DEbe ser 780588.67 Bs.")
         
         outstanding_line = payment_move.line_ids.filtered(
             lambda l: l.account_id == self.acc_receivable and l.credit > 0
@@ -892,7 +892,7 @@ class TestIGTFNEW(IGTFTestCommon):
             f"La factura debe estar en estado 'partial' (parcialmente    pagada), estado actual: {invoice.payment_state}"
         )
 
-        self.assertAlmostEqual(invoice.bi_igtf,780588.67, 2, "Bi_igtf DEbe ser 780588.67 bsf")
+        self.assertAlmostEqual(invoice.bi_igtf,780588.67, 2, "Bi_igtf DEbe ser 780588.67 Bs.")
 
     def test14_payment_from_invoice_with_igtf_journal_paiment_multi_invoice(self):
         

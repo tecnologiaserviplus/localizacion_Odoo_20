@@ -32,7 +32,7 @@ class AccountRetention(models.Model):
         default=lambda self: self.env.company.foreign_currency_id.id,
     )
     base_currency_is_vef = fields.Boolean(
-        default=lambda self: self.env.company.currency_id == self.env.ref("base.VEF"),
+        default=lambda self: self.env.company.currency_id == self.env.ref("base.VES"),
     )
 
     is_third_party_retention = fields.Boolean(
@@ -793,6 +793,25 @@ class AccountRetention(models.Model):
                     retention.get_sequence_municipal_retention().next_by_id()
                 )
             correlative = f"{retention.date_accounting.year}{retention.date_accounting.month:02d}{sequence_number}"
+            existing = self.search(
+                [
+                    ("id", "!=", retention.id),
+                    ("company_id", "=", retention.company_id.id),
+                    ("type_retention", "=", retention.type_retention),
+                    ("type", "=", retention.type),
+                    ("number", "=", correlative),
+                    ("state", "!=", "cancel"),
+                ],
+                limit=1,
+            )
+            if existing:
+                raise ValidationError(
+                    _(
+                        "No se puede generar el correlativo '%s' porque ya existe una retención activa (%s) "
+                        "con ese número en estado '%s'. Ajuste el próximo número de la secuencia al siguiente correlativo libre."
+                    )
+                    % (correlative, retention.type_retention.upper(), existing.state)
+                )
             retention.name = correlative
             retention.number = correlative
 
@@ -843,7 +862,7 @@ class AccountRetention(models.Model):
             sequence = self.env["ir.sequence"].create(
                 {
                     "name": "Numero de control retenciones Municipal",
-                    "code": "retention.iva.control.number",
+                    "code": "retention.municipal.control.number",
                     "padding": 5,
                 }
             )
@@ -855,12 +874,24 @@ class AccountRetention(models.Model):
                 if line.move_id.islr_voucher_number:
                     line.move_id.islr_voucher_number = False
 
+    def clear_retention_numbers(self):
+        for rec in self:
+            for line in rec.retention_line_ids:
+                if not line.move_id:
+                    continue
+                if rec.type_retention == "islr" and line.move_id.islr_voucher_number:
+                    line.move_id.islr_voucher_number = False
+                elif rec.type_retention == "iva" and line.move_id.iva_voucher_number:
+                    line.move_id.iva_voucher_number = False
+                elif rec.type_retention == "municipal" and line.move_id.municipal_voucher_number:
+                    line.move_id.municipal_voucher_number = False
+
     def action_cancel(self):
         for rec in self:
             if rec.payment_ids:
                 rec.payment_ids.mapped("move_id.line_ids").remove_move_reconcile()
                 rec.payment_ids.action_cancel()
-            rec.clear_islr_retention_number()
+            rec.clear_retention_numbers()
             rec.write({"state": "cancel"})
 
     def create_payment_from_retention_form(self):
@@ -1176,3 +1207,28 @@ class AccountRetention(models.Model):
                     raise ValidationError(
                         _("The number must be exactly 14 numeric digits.")
                     )
+
+    @api.constrains("number", "company_id", "type_retention", "type", "partner_id", "state")
+    def _check_unique_retention_number(self):
+        for record in self:
+            if not record.number or record.state == "cancel":
+                continue
+            domain = [
+                ("id", "!=", record.id),
+                ("company_id", "=", record.company_id.id),
+                ("type_retention", "=", record.type_retention),
+                ("type", "=", record.type),
+                ("number", "=", record.number),
+                ("state", "!=", "cancel"),
+            ]
+            if record.type == "out_invoice" and record.partner_id:
+                domain.append(("partner_id", "=", record.partner_id.id))
+            duplicate = self.search(domain, limit=1)
+            if duplicate:
+                raise ValidationError(
+                    _(
+                        "Ya existe una retención activa (%s) con el correlativo '%s' en estado '%s'. "
+                        "Solo puede reutilizar un correlativo si el comprobante anterior está Anulado."
+                    )
+                    % (record.type_retention.upper(), record.number, duplicate.state)
+                )

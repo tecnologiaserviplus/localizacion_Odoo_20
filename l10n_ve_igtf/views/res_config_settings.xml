@@ -14,7 +14,7 @@
                         <field name="advance_supplier_account_id" />
                     </setting>
 
-                    <setting help="Revalorice all payments in Bsf">
+                    <setting help="Revalorice all payments in Bs.">
                         <field name="revalorize_payments_vef" />
                     </setting>
                 </block>

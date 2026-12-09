@@ -23,7 +23,7 @@ class TestRetentionFlows(TransactionCase):
         super(TestRetentionFlows, cls).setUpClass()
 
         cls.company = cls.env.company
-        cls.currency = cls.env.ref('base.VEF')
+        cls.currency = cls.env.ref('base.VES')
         cls.foreign_currency = cls.env.ref('base.USD')
         cls.company.write({
             "currency_id": cls.currency.id,

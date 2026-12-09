@@ -14,7 +14,7 @@ class TestSaleOrderRate(TransactionCase):
         self.company = self.env.company
         
         # Ensure distinct currencies
-        self.ves = self.env.ref('base.VEF')
+        self.ves = self.env.ref('base.VES')
         self.usd = self.env.ref('base.USD')
         
         # Setup Company Currency (VES)

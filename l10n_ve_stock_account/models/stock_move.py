@@ -28,7 +28,7 @@ class StockMove(models.Model):
         - Total (after discount and tax)
 
         Args:
-            use_foreign_currency (bool): If True, use the foreign currency (VEF) for calculations.
+            use_foreign_currency (bool): If True, use the foreign currency (VES) for calculations.
                                          If False, use the default currency.
 
         Returns:

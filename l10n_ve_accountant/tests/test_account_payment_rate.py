@@ -11,12 +11,12 @@ class TestAccountPaymentRate(TransactionCase):
         super().setUp()
         self.company = self.env.ref("base.main_company")
         self.env.user.write({'company_ids': [(4, self.company.id)], 'company_id': self.company.id})
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.currency_usd = self.env.ref("base.USD")
         self.currency_eur = self.env.ref("base.EUR")
         
         # Configure Company
-        # Main currency: VEF
+        # Main currency: VES
         # Secondary currency: USD
         self.company.write({
             "currency_id": self.currency_vef.id,
@@ -28,7 +28,7 @@ class TestAccountPaymentRate(TransactionCase):
         self.today = fields.Date.today()
 
         _logger.warning(f"SETUP: Company ID: {self.company.id}")
-        _logger.warning(f"SETUP: Currency VEF: {self.currency_vef.id}")
+        _logger.warning(f"SETUP: Currency VES: {self.currency_vef.id}")
         _logger.warning(f"SETUP: Currency USD: {self.currency_usd.id}")
         _logger.warning(f"SETUP: Currency EUR: {self.currency_eur.id} (Active: {self.currency_eur.active})")
         
@@ -37,7 +37,7 @@ class TestAccountPaymentRate(TransactionCase):
              self.currency_eur.active = True
 
         # Set up Rates
-        # 1 USD = 40 VEF
+        # 1 USD = 40 VES
         self.rate_usd = self.Rate.create({
             "name": self.today,
             "currency_id": self.currency_usd.id,
@@ -46,7 +46,7 @@ class TestAccountPaymentRate(TransactionCase):
             "inverse_company_rate": 40.0,
         })
         
-        # 1 EUR = 45 VEF
+        # 1 EUR = 45 VES
         self.rate_eur = self.Rate.create({
             "name": self.today,
             "currency_id": self.currency_eur.id,
@@ -89,7 +89,7 @@ class TestAccountPaymentRate(TransactionCase):
         """
         Test that a payment in EUR gets the correct rates assigned.
         Structure:
-        1. Company Main: VEF
+        1. Company Main: VES
         2. Secondary: USD
         3. Payment: EUR
         """
@@ -133,6 +133,6 @@ class TestAccountPaymentRate(TransactionCase):
 
         _logger.info(f"Payment EUR Rates: Other Rate={payment.other_rate}, Other Inverse Rate={payment.other_rate_inverse}")
         
-        self.assertAlmostEqual(payment.other_rate, expected_other_rate, places=2, msg="Other Rate should be the inverse company rate (VEF per EUR)")
-        self.assertAlmostEqual(payment.other_rate_inverse, expected_other_inverse_rate, places=5, msg="Other Inverse Rate should be the company rate (EUR per VEF)")
+        self.assertAlmostEqual(payment.other_rate, expected_other_rate, places=2, msg="Other Rate should be the inverse company rate (VES per EUR)")
+        self.assertAlmostEqual(payment.other_rate_inverse, expected_other_inverse_rate, places=5, msg="Other Inverse Rate should be the company rate (EUR per VES)")
         

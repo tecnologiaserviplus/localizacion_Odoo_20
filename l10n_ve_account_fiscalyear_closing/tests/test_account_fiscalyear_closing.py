@@ -119,7 +119,7 @@ class TestAccountFiscalyearClosing(TransactionCase):
                     "date": "2025-06-01",
                     "foreign_debit": 100,
                     "foreign_credit": 0,
-                    "foreign_currency_id": self.env.ref("base.VEF").id,
+                    "foreign_currency_id": self.env.ref("base.VES").id,
                 }),
                 (0, 0, {
                     "account_id": self.account_equity.id,

@@ -15,7 +15,7 @@ class TestAccountMove(TransactionCase):
     def setUp(self):
         super(TestAccountMove, self).setUp()
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.country_ve = self.env.ref("base.ve")
         self.company = self.env.ref("base.main_company")
         self.company.write(
@@ -57,7 +57,7 @@ class TestAccountMove(TransactionCase):
         self.company_data = {
             'company': self.env['res.company'].create({
                 'name': 'Test Company',
-                'currency_id': self.env.ref('base.VEF').id,
+                'currency_id': self.env.ref('base.VES').id,
             }),
         }
         sequence = self.env['ir.sequence'].create({

@@ -18,7 +18,7 @@ class IGTFTestCommonPurchaseBook(TransactionCase):
         
 
         # 1. Configuración de Monedas
-        self.currency_vef = self.env.ref("base.VEF") 
+        self.currency_vef = self.env.ref("base.VES") 
         self.currency_usd = self.env.ref("base.USD")
         self.currency_eur = self.env.ref("base.EUR")
         self.currency_vef.rounding = 0.01
@@ -109,7 +109,7 @@ class IGTFTestCommonPurchaseBook(TransactionCase):
         self.acc_igtf_cli = self.get_or_create_account("236IGTF", "liability_current", "IGTF Clientes")
         self.acc_igtf_prov = self.get_or_create_account("523IGTF", "expense", "IGTF Proveedores (Gasto)")
         
-        self.account_bank_vef = self.get_or_create_account("1001", "asset_cash", "Cuenta de Banco VEF") 
+        self.account_bank_vef = self.get_or_create_account("1001", "asset_cash", "Cuenta de Banco VES") 
         self.account_bank_usd = self.get_or_create_account("1002", "asset_cash", "Cuenta de Banco USd")
         self.account_bank_eur = self.get_or_create_account("1003", "asset_cash", "Cuenta de Banco EUR")
 
@@ -167,7 +167,7 @@ class IGTFTestCommonPurchaseBook(TransactionCase):
 
         self.pm_line_in_vef = self.env["account.payment.method.line"].create(
             {
-                "name": "Manual Inbound VEF",
+                "name": "Manual Inbound VES",
                 "payment_method_id": manual_in.id,
                 "payment_type": "inbound",
                 "payment_account_id": self.account_bank_vef.id, 
@@ -176,7 +176,7 @@ class IGTFTestCommonPurchaseBook(TransactionCase):
 
         self.pm_line_out_vef = self.env["account.payment.method.line"].create(
             {
-                "name": "Manual Outbound VEF",
+                "name": "Manual Outbound VES",
                 "payment_method_id": manual_out.id,
                 "payment_type": "outbound",
                 "payment_account_id": self.account_bank_vef.id, 
@@ -223,7 +223,7 @@ class IGTFTestCommonPurchaseBook(TransactionCase):
 
         self.bank_journal_bs = self.Journal.create(
             {
-                "name": "Banco VEF (Local)",
+                "name": "Banco VES (Local)",
                 "code": "BVESL",
                 "type": "bank",
                 "company_id": self.company.id,

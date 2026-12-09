@@ -14,7 +14,7 @@ class MunicipalRetentionXlsx(models.AbstractModel):
         # --- 1. DATOS INICIALES Y WORKBOOK ---
         company = self.env.company
         retention = self.env["account.retention"].browse(retention_id)
-        currency_symbol = self.env.ref("base.VEF").symbol
+        currency_symbol = self.env.ref("base.VES").symbol
         
         data_io = BytesIO()
         workbook = xlsxwriter.Workbook(data_io, {"in_memory": True})

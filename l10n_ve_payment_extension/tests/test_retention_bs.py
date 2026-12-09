@@ -11,7 +11,7 @@ class TestAccountRetentionSequence(TransactionCase):
     def setUp(self):
         super().setUp()
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.company = self.env.ref("base.main_company")
         iva_sequence = self.env["ir.sequence"].create(
             {

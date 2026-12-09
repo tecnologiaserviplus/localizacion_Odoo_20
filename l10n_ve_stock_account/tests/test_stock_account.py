@@ -18,7 +18,7 @@ class TestStockMoveDispatchGuideVES(TransactionCase):
         cls.currency_usd = cls.env.ref('base.USD')
         cls.currency_usd.active = True
         
-        cls.currency_vef = cls.env.ref('base.VEF')
+        cls.currency_vef = cls.env.ref('base.VES')
         cls.currency_vef.active = True
 
         # --- 2. Compañía ---

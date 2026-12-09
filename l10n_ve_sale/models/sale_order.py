@@ -48,7 +48,7 @@ class SaleOrder(models.Model):
             The rate of the payment
         """
         rate_values = self.env["res.currency.rate"].compute_rate(
-            self.env.company.foreign_currency_id.id or self.env.ref("base.VEF").id,
+            self.env.company.foreign_currency_id.id or self.env.ref("base.VES").id,
             self.date_order or fields.Date.today(),
         )
         return rate_values.get("foreign_rate", 0)
@@ -63,7 +63,7 @@ class SaleOrder(models.Model):
             The inverse rate of the payment
         """
         rate_values = self.env["res.currency.rate"].compute_rate(
-            self.env.company.foreign_currency_id.id or self.env.ref("base.VEF").id,
+            self.env.company.foreign_currency_id.id or self.env.ref("base.VES").id,
             self.date_order or fields.Date.today(),
         )
         return rate_values.get("foreign_inverse_rate", 0)

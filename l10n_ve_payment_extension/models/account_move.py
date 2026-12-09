@@ -198,7 +198,7 @@ class AccountMoveRetention(models.Model):
     def _compute_currency_fields(self):
         for retention in self:
             retention.base_currency_is_vef = (
-                self.env.company.currency_id == self.env.ref("base.VEF")
+                self.env.company.currency_id == self.env.ref("base.VES")
             )
 
     def write(self, vals):
@@ -222,7 +222,7 @@ class AccountMoveRetention(models.Model):
         if self.move_type not in ("in_invoice", "in_refund"):
             return []
         grouped = {}
-        is_vef_base = self.company_id.currency_id == self.env.ref("base.VEF")
+        is_vef_base = self.company_id.currency_id == self.env.ref("base.VES")
         rate = self.foreign_rate or 1.0
         for line in self.invoice_line_ids:
             if (
@@ -294,7 +294,7 @@ class AccountMoveRetention(models.Model):
                 move.move_type in ("in_invoice", "in_refund")
                 and move.state == "draft"
                 and not move.islr_voucher_number
-                and not move.retention_islr_line_ids
+                and not move.retention_islr_line_ids.filtered(lambda l: l.state != "cancel")
             ):
                 auto_vals = move._prepare_auto_islr_retention_lines()
                 if auto_vals:
@@ -309,7 +309,10 @@ class AccountMoveRetention(models.Model):
             if move.move_type not in ("in_invoice", "in_refund"):
                 continue
             company = move.company_id or self.env.company
-            if not move.retention_islr_line_ids and not move.islr_voucher_number:
+            if (
+                not move.retention_islr_line_ids.filtered(lambda l: l.state != "cancel")
+                and not move.islr_voucher_number
+            ):
                 auto_vals = move._prepare_auto_islr_retention_lines()
                 if auto_vals and company.islr_supplier_retention_journal_id:
                     move.retention_islr_line_ids = [Command.create(v) for v in auto_vals]
@@ -317,7 +320,7 @@ class AccountMoveRetention(models.Model):
                 move.retention_islr_line_ids
                 and not move.islr_voucher_number
                 and move.retention_islr_line_ids.filtered(
-                    lambda l: l.state != "emitted"
+                    lambda l: l.state not in ("emitted", "cancel")
                 )
             ):
                 move._validate_islr_retention()
@@ -331,13 +334,14 @@ class AccountMoveRetention(models.Model):
                 move.retention_municipal_line_ids
                 and not move.municipal_voucher_number
                 and move.retention_municipal_line_ids.filtered(
-                    lambda l: l.state != "emitted"
+                    lambda l: l.state not in ("emitted", "cancel")
                 )
             ):
                 move._validate_municipal_retention()
                 retention = move._create_supplier_retention("municipal")
                 if not company.create_retentions_of_suppliers_in_draft:
                     retention.action_post()
+                move.municipal_voucher_number = retention.number
 
             if (
                 move.generate_iva_retention

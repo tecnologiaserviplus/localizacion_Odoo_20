@@ -212,7 +212,7 @@ class AccountMove(models.Model):
                 if record.debit_origin_id.journal_id.series_correlative_sequence_id:
                     affected_invoice_series = record.debit_origin_id.journal_id.sequence_id.prefix if record.debit_origin_id.journal_id.sequence_id.prefix else ""
 
-                if record.company_id.currency_id.name == "VEF":
+                if record.company_id.currency_id.name == "VES":
                     affected_invoice_amount = str(record.debit_origin_id.amount_total)
                 else:
                     tax_totals = record.debit_origin_id.tax_totals
@@ -229,7 +229,7 @@ class AccountMove(models.Model):
                 if record.reversed_entry_id.journal_id.series_correlative_sequence_id:
                     affected_invoice_series = record.reversed_entry_id.journal_id.sequence_id.prefix if record.reversed_entry_id.journal_id.sequence_id.prefix else ""
 
-                if record.company_id.currency_id.name == "VEF":
+                if record.company_id.currency_id.name == "VES":
                     affected_invoice_amount = str(record.reversed_entry_id.amount_total)
                 else:
                     tax_totals = record.reversed_entry_id.tax_totals
@@ -259,7 +259,7 @@ class AccountMove(models.Model):
                 "serie": series,
                 "sucursal": "",
                 "tipoDeVenta": "Interna",
-                "moneda": "VEF",
+                "moneda": "VES",
                 "transaccionId": "",
                 "urlPdf": ""
             }
@@ -276,7 +276,7 @@ class AccountMove(models.Model):
             amounts = {}
             amounts_foreign = {}
 
-            if currency == "VEF":
+            if currency == "VES":
                 amounts["montoGravadoTotal"] = str(
                     round(
                         tax_totals.get('subtotal', 0) - 
@@ -414,7 +414,7 @@ class AccountMove(models.Model):
             "3.0 %": "3.0"
         }
         for record in self:
-            if currency == "VEF":
+            if currency == "VES":
                 for tax_totals in record.tax_totals.get('groups_by_subtotal', {}).get('Subtotal', []):
                     tax_subtotals.append({
                         "codigoTotalImp": tax_code[tax_totals.get('tax_group_name')],
@@ -468,7 +468,7 @@ class AccountMove(models.Model):
                 taxes = line.tax_ids.filtered(lambda t: t.amount)
                 tax_rate = taxes[0].amount if taxes else 0.0
 
-                if record.company_id.currency_id.name == "VEF":
+                if record.company_id.currency_id.name == "VES":
                     unit_price = round(line.price_unit, 2)
                     unit_price_discount = round(line.price_unit * (line.discount / 10), 2)
                     discount_amount = round((line.price_unit * (line.discount / 100)) * line.quantity, 2)

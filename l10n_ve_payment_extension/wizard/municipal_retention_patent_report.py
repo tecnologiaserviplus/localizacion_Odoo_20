@@ -46,7 +46,7 @@ class MunicipalRetentionPatentReport(models.TransientModel):
         worksheet2.set_row(0, 23, merge_format)
         columnas = list(table.columns.values)
         columns2 = [{"header": r} for r in columnas]
-        currency_symbol = self.env.ref("base.VEF").symbol
+        currency_symbol = self.env.ref("base.VES").symbol
         money_format = workbook.add_format({"num_format": '#,##0.00 "' + currency_symbol + '"'})
         
         

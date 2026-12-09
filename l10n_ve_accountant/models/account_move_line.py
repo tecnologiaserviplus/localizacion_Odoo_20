@@ -77,7 +77,7 @@ class AccountMoveLine(models.Model):
     @api.depends("price_unit", "foreign_inverse_rate", "currency_id")
     def _compute_price_unit_ves(self):
         for line in self:
-            if line.currency_id and line.currency_id.name == "VEF":
+            if line.currency_id and line.currency_id.name == "VES":
                 line.price_unit_ves = line.price_unit
             else:
                 line.price_unit_ves = line.price_unit / line.currency_id.rate

@@ -43,7 +43,7 @@ class SalesBookPOS(models.TransientModel):
             ]
         )
 
-        vef_base = self.company_id.currency_id.id == self.env.ref("base.VEF").id
+        vef_base = self.company_id.currency_id.id == self.env.ref("base.VES").id
 
         agrouped_by_report_z = {}
 

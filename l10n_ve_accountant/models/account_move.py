@@ -159,22 +159,7 @@ class AccountMove(models.Model):
             The rate of the payment
         """
         rate_values = self.env["res.currency.rate"].compute_rate(
-            self.currency_id.id or self.env.ref("base.VEF").id,
-            fields.Date.today(),
-        )
-        return rate_values.get("foreign_rate", 0)
-
-    def default_rate(self):
-        """
-        This method is used to get the rate of the payment.
-
-        Returns
-        -------
-        type = float
-            The rate of the payment
-        """
-        rate_values = self.env["res.currency.rate"].compute_rate(
-            self.currency_id.id or self.env.ref("base.VEF").id,
+            self.currency_id.id or self.env.ref("base.VES").id,
             fields.Date.today(),
         )
         return rate_values.get("foreign_rate", 0)
@@ -199,7 +184,7 @@ class AccountMove(models.Model):
             The inverse rate of the payment
         """
         rate_values = self.env["res.currency.rate"].compute_rate(
-            self.currency_id.id or self.env.ref("base.VEF").id,
+            self.currency_id.id or self.env.ref("base.VES").id,
             fields.Date.today(),
         )
         return rate_values.get("foreign_inverse_rate", 0)
@@ -311,11 +296,6 @@ class AccountMove(models.Model):
         return super(AccountMove, context).search_read(domain, fields, offset, limit, order)
 
     is_reset_to_draft_for_price_change = fields.Boolean(copy=False)
-
-    @api.model
-    def search_read(self, domain=None, fields=None, offset=0, limit=None, order=None):
-        context = self.with_context(active_test=False)
-        return super(AccountMove, context).search_read(domain, fields, offset, limit, order)
     
     @api.depends('tax_totals')
     def _compute_foreign_untaxed_total(self):
@@ -805,7 +785,7 @@ class AccountMove(models.Model):
                 vat = str(move.partner_id.vat) if move.partner_id.vat else ''
             move.vat = vat.upper()
 
-    @api.depends("invoice_date")
+    @api.depends("invoice_date", "date")
     def _compute_rate(self):
         """
         Compute the rate of the invoice using the compute_rate method of the res.currency.rate model.
@@ -1507,7 +1487,7 @@ class AccountMove(models.Model):
                 else:
                     # Fallback: convert company currency balance to foreign currency via _convert.
                     # Using amount_currency is wrong for company-currency invoices because
-                    # amount_currency is in VEF, not in the foreign currency (USD).
+                    # amount_currency is in VES, not in the foreign currency (USD).
                     # Use invoice_date for invoices, date for journal entries.
                     rate_date = move.invoice_date if move.is_invoice(include_receipts=True) else move.date
                     to_update['foreign_balance'] = move.company_id.currency_id._convert(

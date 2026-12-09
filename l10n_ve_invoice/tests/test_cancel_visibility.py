@@ -44,7 +44,7 @@ class TestCancelVisibility(TransactionCase):
             'property_account_payable_id': self.account_payable.id,
         })
         
-        self.currency = self.env.ref('base.VEF')
+        self.currency = self.env.ref('base.VES')
         self.foreign_currency = self.env.ref('base.USD')
         self.company.currency_id = self.currency
         self.company.foreign_currency_id = self.foreign_currency

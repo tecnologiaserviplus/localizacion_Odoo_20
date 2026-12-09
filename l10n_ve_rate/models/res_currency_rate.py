@@ -19,7 +19,7 @@ class ResCurrencyRate(models.Model):
         and the inverse rate will be the rate that will be used as factor to multiply for the
         computation of the foreign amounts.
 
-        The logic is that if the foreign currency is VEF then we will be always multiplying by the
+        The logic is that if the foreign currency is VES then we will be always multiplying by the
         value the user uses and see as the rate, but if the foreign currency is USD then we will be
         always multiplying by the inverse rate because the user will see the rate as the inverse
         rate.
@@ -48,7 +48,7 @@ class ResCurrencyRate(models.Model):
             return {}
 
         rate = rates.filtered(lambda r: r.name == rate_date) or rates[0]
-        vef = self.env.ref("base.VEF", raise_if_not_found=False) or self.env.ref("base.VES", raise_if_not_found=False)
+        vef = self.env.ref("base.VES", raise_if_not_found=False)
         vef_id = vef.id if vef else False
         if vef_id and vef_id == foreign_currency_id:
             return {

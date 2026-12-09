@@ -15,7 +15,7 @@ class TestStockPickingApiCalls(TransactionCase):
         super(TestStockPickingApiCalls, self).setUp()
 
         # Monedas
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.currency_usd = self.env.ref("base.USD")
 
         # Crear modelos necesarios

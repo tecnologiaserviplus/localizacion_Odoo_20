@@ -166,7 +166,7 @@ class AccountMoveInh(models.Model):
                         "amount": payment["amount"],
                         "payment_method": journal_id["payment_method"] or "01",
                     }
-                    if payment["currency_id"] != data.env.ref("base.VEF").id:
+                    if payment["currency_id"] != data.env.ref("base.VES").id:
                         new_payment["amount"] = payment["amount"] * data.foreign_inverse_rate
 
                     payment_lines.append(new_payment)
@@ -175,7 +175,7 @@ class AccountMoveInh(models.Model):
 
             for line in data.invoice_line_ids:
                 price_vef = line.price_unit
-                if data.company_id.currency_id.id != data.env.ref("base.VEF").id:
+                if data.company_id.currency_id.id != data.env.ref("base.VES").id:
                     price_vef = line.foreign_price
                 _invoice_lines.append(
                     {
@@ -272,7 +272,7 @@ class AccountMoveInh(models.Model):
                         "amount": payment["amount"],
                         "payment_method": journal_id["payment_method"] or "01",
                     }
-                    if payment["currency_id"] != data.env.ref("base.VEF").id:
+                    if payment["currency_id"] != data.env.ref("base.VES").id:
                         new_payment["amount"] = payment["amount"] * data.foreign_inverse_rate
 
                     payment_lines.append(new_payment)
@@ -280,7 +280,7 @@ class AccountMoveInh(models.Model):
             _invoice_lines = []
             for line in data.invoice_line_ids:
                 price_vef = line.price_unit
-                if data.company_id.currency_id.id != data.env.ref("base.VEF").id:
+                if data.company_id.currency_id.id != data.env.ref("base.VES").id:
                     price_vef = line.foreign_price
                 _invoice_lines.append(
                     {
@@ -371,7 +371,7 @@ class AccountMoveInh(models.Model):
                         "amount": payment["amount"],
                         "payment_method": journal_id["payment_method"] or "01",
                     }
-                    if payment["currency_id"] != data.env.ref("base.VEF").id:
+                    if payment["currency_id"] != data.env.ref("base.VES").id:
                         new_payment["amount"] = payment["amount"] * data.foreign_inverse_rate
 
                     payment_lines.append(new_payment)
@@ -379,7 +379,7 @@ class AccountMoveInh(models.Model):
             _invoice_lines = []
             for line in data.invoice_line_ids:
                 price_vef = line.price_unit
-                if data.company_id.currency_id.id != data.env.ref("base.VEF").id:
+                if data.company_id.currency_id.id != data.env.ref("base.VES").id:
                     price_vef = line.foreign_price
                 _invoice_lines.append(
                     {

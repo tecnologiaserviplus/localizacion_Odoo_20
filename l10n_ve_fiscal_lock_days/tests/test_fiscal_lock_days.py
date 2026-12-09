@@ -47,7 +47,7 @@ class TestFiscalLockDays(TransactionCase):
 
 
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
 
         self.company.write(
             {

@@ -68,7 +68,7 @@ class AccountPaymentRegister(models.TransientModel):
         store=True,
     )
     base_currency_is_vef = fields.Boolean(
-        default=lambda self: self.env.company.currency_id == self.env.ref("base.VEF")
+        default=lambda self: self.env.company.currency_id == self.env.ref("base.VES")
     )
     
     @api.depends("currency_id")

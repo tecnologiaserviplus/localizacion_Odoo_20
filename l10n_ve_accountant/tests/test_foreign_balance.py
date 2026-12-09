@@ -12,13 +12,13 @@ class TestForeignBalance(TransactionCase):
         super().setUp()
 
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
         self.currency_eur = self.env.ref("base.EUR")
         self.currency_eur.active = True
         self.company = self.env.ref("base.main_company")
         self.country_ve = self.env.ref("base.ve")
         
-        # Configure company: Base VEF, Foreign USD
+        # Configure company: Base VES, Foreign USD
         self.company.write(
             {
                 "currency_id": self.currency_vef.id,
@@ -29,14 +29,14 @@ class TestForeignBalance(TransactionCase):
         )
         
         # Setup rates
-        # Company Currency is now VEF.
+        # Company Currency is now VES.
         # Rates should be:
-        # VEF = 1.0 (Base)
+        # VES = 1.0 (Base)
         # USD = 0.025 (inverse of 40) if using Odoo standard rate (Unit per Base).
         # We are using `inverse_company_rate` field which implies "Company Currency per Unit".
         # If so: 
-        # VEF: 1.0
-        # USD: 40.0 (40 VEF for 1 USD)
+        # VES: 1.0
+        # USD: 40.0 (40 VES for 1 USD)
         
         self.env["res.currency.rate"].create(
             {
@@ -50,7 +50,7 @@ class TestForeignBalance(TransactionCase):
             {
                 "name": fields.Date.today(),
                 "currency_id": self.currency_usd.id,
-                "inverse_company_rate": 40.0, # 1 USD = 40 VEF
+                "inverse_company_rate": 40.0, # 1 USD = 40 VES
                 "company_id": self.company.id,
             }
         )
@@ -58,7 +58,7 @@ class TestForeignBalance(TransactionCase):
             {
                 "name": fields.Date.today(),
                 "currency_id": self.currency_eur.id,
-                "inverse_company_rate": 44.0, # 1 EUR = 44 VEF (example: 1.1 * 40 presumably) 
+                "inverse_company_rate": 44.0, # 1 EUR = 44 VES (example: 1.1 * 40 presumably) 
                 "company_id": self.company.id,
             }
         )
@@ -136,7 +136,7 @@ class TestForeignBalance(TransactionCase):
             }
         )
     
-        # Partner created with VEF company country (Venezuela)
+        # Partner created with VES company country (Venezuela)
         self.partner = self.env["res.partner"].create(
             {
                 "name": "Test Partner",
@@ -273,10 +273,10 @@ class TestForeignBalance(TransactionCase):
         
 
     def test_invoice_foreign_balance_company_currency(self):
-        """ Test foreign debit/credit balance on an invoice in Company Currency (VEF).
+        """ Test foreign debit/credit balance on an invoice in Company Currency (VES).
             Foreign Balance should be calculated based on the rate.
         """
-        # Create invoice in VEF (Company Currency now)
+        # Create invoice in VES (Company Currency now)
         invoice = self.env["account.move"].create(
             {
                 "move_type": "out_invoice",
@@ -289,7 +289,7 @@ class TestForeignBalance(TransactionCase):
                         {
                             "product_id": self.product.id,
                             "quantity": 1.0,
-                            "price_unit": 4000.0, # 4000 VEF
+                            "price_unit": 4000.0, # 4000 VES
                             "account_id": self.account_income.id,
                         }
                     )
@@ -308,8 +308,8 @@ class TestForeignBalance(TransactionCase):
         
         self.assertAlmostEqual(sum_foreign_debit, sum_foreign_credit, places=2)
         
-        # 4000 VEF + 16% Tax = 4640 VEF.
-        # Rate: 40 VEF = 1 USD.
+        # 4000 VES + 16% Tax = 4640 VES.
+        # Rate: 40 VES = 1 USD.
         # 4640 / 40 = 116.0 USD.
         self.assertAlmostEqual(sum_foreign_debit, 116.0, delta=1.0, msg="Foreign Amount (USD) should be 116")
 
@@ -350,15 +350,15 @@ class TestForeignBalance(TransactionCase):
         # Calculation:
         # 100 EUR.
         # Target Foreign Currency is USD.
-        # Base is VEF.
-        # 100 EUR -> VEF. Rate: 1 EUR = 44 VEF.
-        # 100 EUR = 4400 VEF.
-        # Then VEF -> USD. Rate: 40 VEF = 1 USD.
+        # Base is VES.
+        # 100 EUR -> VES. Rate: 1 EUR = 44 VES.
+        # 100 EUR = 4400 VES.
+        # Then VES -> USD. Rate: 40 VES = 1 USD.
         # 4400 / 40 = 110 USD.
         
         # Tax is 16%. 
-        # Base: 4400 VEF. Tax: 704 VEF. Total: 5104 VEF.
-        # 5104 VEF / 40 = 127.6 USD.
+        # Base: 4400 VES. Tax: 704 VES. Total: 5104 VES.
+        # 5104 VES / 40 = 127.6 USD.
         
         self.assertGreater(sum_foreign_debit, 0)
         self.assertAlmostEqual(sum_foreign_debit, 127.6, delta=5.0)
@@ -439,7 +439,7 @@ class TestForeignBalance(TransactionCase):
         
         for line in move.line_ids:
             if line.debit > 0:
-                # Convert VEF (Debit) -> USD (Foreign Debit)
+                # Convert VES (Debit) -> USD (Foreign Debit)
                 expected_foreign_debit = self.currency_vef._convert(
                     line.debit, 
                     self.currency_usd, 
@@ -467,9 +467,9 @@ class TestForeignBalance(TransactionCase):
 
 
     def test_payment_foreign_balance_vef(self):
-        """ Test foreign debit/credit balance on a payment in VEF (Company Currency) for a foreign currency invoice (USD). """
+        """ Test foreign debit/credit balance on a payment in VES (Company Currency) for a foreign currency invoice (USD). """
         
-        # Create Bank Journal in VEF
+        # Create Bank Journal in VES
         bank_journal = self.env['account.journal'].search([
             ('type', '=', 'bank'), 
             ('currency_id', '=', self.currency_vef.id),
@@ -478,7 +478,7 @@ class TestForeignBalance(TransactionCase):
         
         if not bank_journal:
             bank_journal = self.env['account.journal'].sudo().with_context(chart_template_load=True).create({
-                'name': 'Bank VEF',
+                'name': 'Bank VES',
                 'type': 'bank',
                 'code': 'BNKVEF',
                 'currency_id': self.currency_vef.id,
@@ -514,9 +514,9 @@ class TestForeignBalance(TransactionCase):
         self.assertEqual(invoice.state, 'posted', "Invoice failed to post")
         self.assertAlmostEqual(invoice.amount_total, 116.0, msg="Invoice Total should be 116.0 USD")
 
-        # Prepare Payment Amount in VEF
-        # Invoice is 116 USD. Rate 1 USD = 40 VEF.
-        # Payment should be 4640 VEF.
+        # Prepare Payment Amount in VES
+        # Invoice is 116 USD. Rate 1 USD = 40 VES.
+        # Payment should be 4640 VES.
         amount_vef = self.currency_usd._convert(
             116.0,
             self.currency_vef,
@@ -524,7 +524,7 @@ class TestForeignBalance(TransactionCase):
             fields.Date.today()
         )
 
-        # Register Payment in VEF
+        # Register Payment in VES
         payment_register = self.env['account.payment.register'].with_context(active_model='account.move', active_ids=invoice.ids).create({
             'journal_id': bank_journal.id,
             'amount': amount_vef,
@@ -543,17 +543,17 @@ class TestForeignBalance(TransactionCase):
         sum_foreign_debit = sum(move.line_ids.mapped('foreign_debit'))
         
         # Verification
-        # Payment is in VEF.
+        # Payment is in VES.
         # Foreign Currency is USD.
-        # Move Lines will have Debit/Credit in VEF.
-        # Foreign Debit/Credit should be the VEF amount converted to USD.
+        # Move Lines will have Debit/Credit in VES.
+        # Foreign Debit/Credit should be the VES amount converted to USD.
         
         # We expect foreign balance to match the original USD invoice amount (116.0) approximately.
         self.assertAlmostEqual(sum_foreign_debit, 116.0, delta=1.0, msg="Payment Foreign Amount should be approx 116 USD")
         
         for line in move.line_ids:
             if line.debit > 0:
-                # Convert VEF (Debit) -> USD (Foreign Debit)
+                # Convert VES (Debit) -> USD (Foreign Debit)
                 expected_foreign_debit = self.currency_vef._convert(
                     line.debit, 
                     self.currency_usd, 
@@ -623,7 +623,7 @@ class TestForeignBalance(TransactionCase):
 
         # Prepare Payment Amount in EUR
         # Invoice is 116 USD. 
-        # Convert USD -> EUR (via VEF)
+        # Convert USD -> EUR (via VES)
         amount_eur = self.currency_usd._convert(
             116.0,
             self.currency_eur,
@@ -656,7 +656,7 @@ class TestForeignBalance(TransactionCase):
         
         for line in move.line_ids:
             if line.debit > 0:
-                # Convert VEF (Debit) -> USD (Foreign Debit)
+                # Convert VES (Debit) -> USD (Foreign Debit)
                 expected_foreign_debit = self.currency_vef._convert(
                     line.debit, 
                     self.currency_usd, 
@@ -678,21 +678,21 @@ class TestForeignBalance(TransactionCase):
 
     def test_invoice_foreign_balance_low_amount_extreme_rate(self):
         """
-        Reproduces the bug: invoice in VEF (company currency) for 1 VEF with 16% tax
-        and a rate of 431.01 VEF per USD (written as 431,010000000000 in Venezuelan notation).
+        Reproduces the bug: invoice in VES (company currency) for 1 VES with 16% tax
+        and a rate of 431.01 VES per USD (written as 431,010000000000 in Venezuelan notation).
 
-        With this rate, 1 VEF = ~0.00232 USD, so the tax (0.16 VEF) converts
+        With this rate, 1 VES = ~0.00232 USD, so the tax (0.16 VES) converts
         to ~0.000371 USD which rounds to $0.00 with 2 decimal places.
 
         Without the fix, _round_base_lines_tax_details re-uses the tax line's
-        amount_currency (in VEF = -0.16) for the foreign calculation, causing
-        foreign_balance to be set to -0.16 VEF as if it were USD.
+        amount_currency (in VES = -0.16) for the foreign calculation, causing
+        foreign_balance to be set to -0.16 VES as if it were USD.
 
         Expected behavior after fix:
          - sum(foreign_debit) == sum(foreign_credit)  (internally consistent)
-         - Tax line foreign_credit must NOT equal its VEF credit value (0.16)
+         - Tax line foreign_credit must NOT equal its VES credit value (0.16)
         """
-        # 431,010000000000 in Venezuelan notation = 431.01 VEF per USD
+        # 431,010000000000 in Venezuelan notation = 431.01 VES per USD
         extreme_rate = 431.01
         rate = self.env["res.currency.rate"].search([
             ("name", "=", fields.Date.today()),
@@ -736,7 +736,7 @@ class TestForeignBalance(TransactionCase):
                 "move_type": "in_invoice",
                 "partner_id": self.partner.id,
                 "journal_id": purchase_journal.id,
-                "currency_id": self.currency_vef.id,  # Invoice in VEF (company currency)
+                "currency_id": self.currency_vef.id,  # Invoice in VES (company currency)
                 "date": fields.Date.today(),
                 "invoice_date": fields.Date.today(),
                 "invoice_line_ids": [
@@ -744,7 +744,7 @@ class TestForeignBalance(TransactionCase):
                         {
                             "product_id": self.product.id,
                             "quantity": 1.0,
-                            "price_unit": 1.0,  # 1 VEF — small amount that exposes the bug
+                            "price_unit": 1.0,  # 1 VES — small amount that exposes the bug
                             "account_id": self.account_income.id,
                             "tax_ids": [(6, 0, [purchase_tax.id])],
                         }
@@ -774,8 +774,8 @@ class TestForeignBalance(TransactionCase):
             msg="Foreign Debit/Credit must balance even with extreme rates",
         )
 
-        # 2. No tax line should show its VEF credit as if it were USD.
-        #    0.16 VEF tax line must NOT have foreign_credit == 0.16 (USD).
+        # 2. No tax line should show its VES credit as if it were USD.
+        #    0.16 VES tax line must NOT have foreign_credit == 0.16 (USD).
         for line in invoice.line_ids:
             if line.display_type == "tax" and line.credit > 0:
                 self.assertNotAlmostEqual(
@@ -784,16 +784,16 @@ class TestForeignBalance(TransactionCase):
                     places=2,
                     msg=(
                         f"Tax line foreign_credit ({line.foreign_credit}) must not equal "
-                        f"its VEF credit ({line.credit}). VEF value was used as USD (bug)."
+                        f"its VES credit ({line.credit}). VES value was used as USD (bug)."
                     ),
                 )
     
     def test_invoice_pricelist_vef_two_products(self):
         """
-        CASO REAL DEL BUG: Factura en VEF con tasa 402,3343 VEF/USD.
-          Producto 1: 23.200,00 VEF + IVA 16% (3.712,00 VEF)
-          Producto 2: 56.200,00 VEF EXENTO
-          Total:      83.112,00 VEF → ≈ 206,57 USD
+        CASO REAL DEL BUG: Factura en VES con tasa 402,3343 VES/USD.
+          Producto 1: 23.200,00 VES + IVA 16% (3.712,00 VES)
+          Producto 2: 56.200,00 VES EXENTO
+          Total:      83.112,00 VES → ≈ 206,57 USD
 
         Antes del fix, la línea CxC convertía 83.112 / 402,3343 = 206,58 (redondeo),
         mientras los créditos sumaban 206,57 → descuadre de $0,01.
@@ -843,10 +843,10 @@ class TestForeignBalance(TransactionCase):
         invoice.with_context(move_action_post_alert=True).action_post()
         self.assertEqual(invoice.state, "posted", "La factura no se publicó")
 
-        # Total VEF: 23.200 + 56.200 + 3.712 (IVA) = 83.112,00
+        # Total VES: 23.200 + 56.200 + 3.712 (IVA) = 83.112,00
         self.assertAlmostEqual(
             invoice.amount_total, 83112.0, places=2,
-            msg="Total factura VEF debe ser 83.112,00",
+            msg="Total factura VES debe ser 83.112,00",
         )
 
         # Cuadre exacto (este assert detecta el bug de $0,01)

@@ -151,7 +151,7 @@ class AccountMove(models.Model):
                         amount = abs(line.amount_residual_currency)
                     else:
                         
-                        if line.currency_id.id == line.move_id.company_currency_id.id: ##pago VEF
+                        if line.currency_id.id == line.move_id.company_currency_id.id: ##pago VES
                             
                             if line.date < move.invoice_date:
                                 if line.payment_id.keep_alter_value_vef:
@@ -252,7 +252,7 @@ class AccountMove(models.Model):
                         amount = abs(line.amount_residual_currency)
                     else:
                         
-                        if line.currency_id.id == line.move_id.company_currency_id.id: ##pago VEF
+                        if line.currency_id.id == line.move_id.company_currency_id.id: ##pago VES
                             
                             if line.date < move.invoice_date:
                                 if line.payment_id.keep_alter_value_vef:
@@ -526,7 +526,7 @@ class AccountMove(models.Model):
             **common_vals
         }))
 
-        # 3. Línea IGTF (Sólo si hay valor en VEF para evitar líneas en 0)
+        # 3. Línea IGTF (Sólo si hay valor en VES para evitar líneas en 0)
         if not self.company_currency_id.is_zero(vef_igtf) and is_igtf_journal:
             line_vals.append(Command.create({
                 "name": "IGTF",
@@ -871,7 +871,7 @@ class AccountMove(models.Model):
         
         if not payment_move:
             return False
-        if payment_move.currency_id == self.env.ref("base.VEF") and not payment_move.origin_payment_advanced_payment_id:
+        if payment_move.currency_id == self.env.ref("base.VES") and not payment_move.origin_payment_advanced_payment_id:
             return 
         
 

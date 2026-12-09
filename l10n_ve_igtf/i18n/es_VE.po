@@ -713,7 +713,7 @@ msgstr "¿Es cuenta de anticipo?"
 
 #. module: l10n_ve_igtf
 #: model_terms:ir.ui.view,arch_db:l10n_ve_igtf.res_config_settings_l10n_ve_igtf
-msgid "Revalorice all payments in Bsf"
+msgid "Revalorice all payments in Bs."
 msgstr "" 
 "Al marcar esta opción, todos los nuevos pagos/anticipos registrados se calcularan segun su valor en divisas de forma automática." 
 " Podrá desactivarlo manualmente en cada transacción si lo desea."

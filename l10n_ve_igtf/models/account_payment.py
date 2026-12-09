@@ -148,7 +148,7 @@ class AccountPaymentAndIgtf(models.Model):
     def _compute_is_igtf(self):
         for payment in self:
             payment.is_igtf_on_foreign_exchange = False
-            if payment.journal_id.is_igtf and payment.journal_id.currency_id and payment.journal_id.currency_id != self.env.ref("base.VEF"):
+            if payment.journal_id.is_igtf and payment.journal_id.currency_id and payment.journal_id.currency_id != self.env.ref("base.VES"):
                 payment.is_igtf_on_foreign_exchange = True
                    
     def _prepare_move_line_default_vals(self, write_off_line_vals=None, force_balance=None):
@@ -404,15 +404,16 @@ class AccountPaymentAndIgtf(models.Model):
                 igtf_amount_currency = abs(igtf_amount_curr)
                 
                 final_igtf_balance = float(float_repr(current_net_balance, precision_digits=currency.decimal_places))
-                credit = abs(final_igtf_balance) 
+                debit = abs(final_igtf_balance)
                 vals.append({
                     "name": "IGTF",
                     "currency_id": currency.id,
                     "amount_currency": igtf_amount_currency,
                     "account_id": igtf_account,
                     "partner_id": rec.partner_id.id,
-                    "credit": credit,
-                    "balance": credit,
+                    "debit": debit,
+                    "credit": 0.0,
+                    "balance": debit,
                 })
         return vals
     
@@ -496,7 +497,7 @@ class AccountPaymentAndIgtf(models.Model):
                 if write_off_line_vals:
                     actual_value = vals[2]["amount_currency"] + rec.igtf_amount
                     balance =  currency._convert(
-                        rec.actual_value, 
+                        actual_value, 
                         rec.company_id.currency_id, 
                         rec.company_id, 
                         rec.date,
@@ -567,7 +568,7 @@ class AccountPaymentAndIgtf(models.Model):
                 if write_off_line_vals:
                     actual_value = vals[2]["amount_currency"] - rec.igtf_amount
                     balance =  currency._convert(
-                        rec.actual_value, 
+                        actual_value, 
                         rec.company_id.currency_id, 
                         rec.company_id, 
                         rec.date,
@@ -770,12 +771,12 @@ class AccountPaymentAndIgtf(models.Model):
             else:
                 if rec.partner_type == 'supplier':
                     domain = company_domain + [
-                        ('account_type', '=', 'asset_receivable'),
+                        ('account_type', '=', 'liability_payable'),
                         ('is_advance_account', '=', False)
                     ]
                 else:
                     domain = company_domain + [
-                        ('account_type', '=', 'liability_payable'),
+                        ('account_type', '=', 'asset_receivable'),
                         ('is_advance_account', '=', False)
                     ]
             

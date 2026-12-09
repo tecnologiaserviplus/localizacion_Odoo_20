@@ -11,10 +11,10 @@ class TestSuggestedCustomAmount(TransactionCase):
     """
     Tests for the suggested_custom_amount computed field on account.payment.register.
 
-    Scenario: company base currency = VEF.
+    Scenario: company base currency = VES.
     The field must only be non-zero when all three currencies are distinct:
-      - Invoice currency  (source_currency_id)  ≠ company currency (VEF)
-      - Payment currency  (currency_id)          ≠ company currency (VEF)
+      - Invoice currency  (source_currency_id)  ≠ company currency (VES)
+      - Payment currency  (currency_id)          ≠ company currency (VES)
       - Invoice currency  ≠ payment currency
     """
 
@@ -25,8 +25,8 @@ class TestSuggestedCustomAmount(TransactionCase):
     def _create_rate(self, currency, date_str, company_rate):
         """
         Create a res.currency.rate using Odoo's internal company_rate convention:
-            company_rate = 1 / (VEF per foreign unit)
-        e.g. 421.8772 VEF/USD → company_rate = 1/421.8772 ≈ 0.002370358009
+            company_rate = 1 / (VES per foreign unit)
+        e.g. 421.8772 VES/USD → company_rate = 1/421.8772 ≈ 0.002370358009
         inverse_company_rate is derived automatically by Odoo.
         """
         return self.env["res.currency.rate"].create({
@@ -51,7 +51,7 @@ class TestSuggestedCustomAmount(TransactionCase):
         mock_line = self.env["account.move.line"].new({"move_id": mock_move})
 
         # We must pass the correct placeholder source_amount to perfectly
-        # test the same-day VEF-based calculation and future-day foreign-based calculation
+        # test the same-day VES-based calculation and future-day foreign-based calculation
         # Since the test tests the foreign currency cross-rates primarily, 
         # passing 1.0 isn't enough anymore if the dates match.
         # But for tests, we can simply say invoice_date is always yesterday unless specified, 
@@ -88,11 +88,11 @@ class TestSuggestedCustomAmount(TransactionCase):
         })
 
         # --- Currencies ---
-        self.vef = self.env.ref("base.VEF")
+        self.vef = self.env.ref("base.VES")
         self.usd = self.env.ref("base.USD")
         self.eur = self.env.ref("base.EUR")
 
-        # Set VEF as company base currency
+        # Set VES as company base currency
         self.company.write({"currency_id": self.vef.id})
 
         # Ensure USD and EUR are active
@@ -101,12 +101,12 @@ class TestSuggestedCustomAmount(TransactionCase):
 
         # --- Exchange rates ---
         # 2026-03-03
-        self._create_rate(self.usd, "2026-03-03", 0.002370358009)  # 421.8772 VEF/USD
-        self._create_rate(self.eur, "2026-03-03", 0.002026189467)  # 493.5372 VEF/EUR
+        self._create_rate(self.usd, "2026-03-03", 0.002370358009)  # 421.8772 VES/USD
+        self._create_rate(self.eur, "2026-03-03", 0.002026189467)  # 493.5372 VES/EUR
 
         # 2026-03-05
-        self._create_rate(self.usd, "2026-03-05", 0.002336829698)  # 427.9302 VEF/USD
-        self._create_rate(self.eur, "2026-03-05", 0.002010366312)  # 497.4217 VEF/EUR
+        self._create_rate(self.usd, "2026-03-05", 0.002336829698)  # 427.9302 VES/USD
+        self._create_rate(self.eur, "2026-03-05", 0.002010366312)  # 497.4217 VES/EUR
 
     # ------------------------------------------------------------------
     # Test cases
@@ -114,11 +114,11 @@ class TestSuggestedCustomAmount(TransactionCase):
 
     def test_01_eur_invoice_paid_in_usd(self):
         """
-        Invoice in EUR, payment in USD, company base = VEF → three distinct currencies.
+        Invoice in EUR, payment in USD, company base = VES → three distinct currencies.
 
         Rates on 2026-03-05:
-          EUR: 497.4217 VEF/EUR
-          USD: 427.9302 VEF/USD
+          EUR: 497.4217 VES/EUR
+          USD: 427.9302 VES/USD
 
         Expected (cross-rate): 1000 EUR × (497.4217 / 427.9302) ≈ 1162.39 USD
         """
@@ -137,11 +137,11 @@ class TestSuggestedCustomAmount(TransactionCase):
 
     def test_02_usd_invoice_paid_in_eur(self):
         """
-        Invoice in USD, payment in EUR, company base = VEF → three distinct currencies.
+        Invoice in USD, payment in EUR, company base = VES → three distinct currencies.
 
         Rates on 2026-03-05:
-          USD: 427.9302 VEF/USD
-          EUR: 497.4217 VEF/EUR
+          USD: 427.9302 VES/USD
+          EUR: 497.4217 VES/EUR
 
         Expected (cross-rate): 1000 USD × (427.9302 / 497.4217) ≈ 860.30 EUR
         """
@@ -177,7 +177,7 @@ class TestSuggestedCustomAmount(TransactionCase):
 
     def test_04_payment_in_company_base_currency(self):
         """
-        Invoice in EUR, payment in VEF (company base) → condition not met.
+        Invoice in EUR, payment in VES (company base) → condition not met.
         Expected: suggested_custom_amount == 0.0
         """
         wizard = self._make_wizard(
@@ -189,12 +189,12 @@ class TestSuggestedCustomAmount(TransactionCase):
         self.assertEqual(
             wizard.suggested_custom_amount,
             0.0,
-            msg="Payment in company base currency (VEF) must return 0.0",
+            msg="Payment in company base currency (VES) must return 0.0",
         )
 
     def test_05_invoice_in_company_base_currency(self):
         """
-        Invoice in VEF (company base), payment in USD → source == company, condition not met.
+        Invoice in VES (company base), payment in USD → source == company, condition not met.
         This closes the third 'zero' branch: source_currency_id == company_currency_id.
         Expected: suggested_custom_amount == 0.0
         """
@@ -207,7 +207,7 @@ class TestSuggestedCustomAmount(TransactionCase):
         self.assertEqual(
             wizard.suggested_custom_amount,
             0.0,
-            msg="Invoice in company base currency (VEF) must return 0.0",
+            msg="Invoice in company base currency (VES) must return 0.0",
         )
 
     def test_06_result_changes_with_payment_date(self):
@@ -216,8 +216,8 @@ class TestSuggestedCustomAmount(TransactionCase):
         must produce two different results, proving that payment_date is actually
         used to look up exchange rates and is not ignored.
 
-        Rates EUR on 2026-03-03: 493.5372 VEF/EUR  → cross ≈ 1169.72 USD
-        Rates EUR on 2026-03-05: 497.4217 VEF/EUR  → cross ≈ 1162.39 USD
+        Rates EUR on 2026-03-03: 493.5372 VES/EUR  → cross ≈ 1169.72 USD
+        Rates EUR on 2026-03-05: 497.4217 VES/EUR  → cross ≈ 1162.39 USD
         """
         wizard_mar3 = self._make_wizard(
             source_currency=self.eur,

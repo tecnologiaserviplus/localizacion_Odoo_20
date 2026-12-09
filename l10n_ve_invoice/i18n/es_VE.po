@@ -647,7 +647,7 @@ msgstr ""
 
 #. module: l10n_ve_invoice
 #: model_terms:ir.ui.view,arch_db:l10n_ve_invoice.report_freeform_document
-msgid "Total en Bs.F"
+msgid "Total en Bs."
 msgstr ""
 
 #. module: l10n_ve_invoice

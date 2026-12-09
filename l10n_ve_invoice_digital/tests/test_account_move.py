@@ -20,7 +20,7 @@ class TestAccountMoveApiCalls(TransactionCase):
         # ───────────────────────────────────────────────────── monedas
         self.company = self.env.ref("base.main_company")
         self.currency_usd = self.env.ref("base.USD")
-        self.currency_vef = self.env.ref("base.VEF")
+        self.currency_vef = self.env.ref("base.VES")
 
         self.company.write(
             {

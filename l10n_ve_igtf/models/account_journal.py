@@ -10,7 +10,7 @@ class AccountJournal(models.Model):
     def _check_igtf_currency(self):
         for journal in self:
 
-            if journal.is_igtf and journal.currency_id and journal.currency_id == self.env.ref("base.VEF"):
+            if journal.is_igtf and journal.currency_id and journal.currency_id == self.env.ref("base.VES"):
                 raise UserError(_(
                         "IGTF journals require a foreign currency."
                     ))

@@ -11,7 +11,7 @@ class TestSeniatExports(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.country_ve = cls.env.ref("base.ve")
-        cls.currency_vef = cls.env.ref("base.VEF")
+        cls.currency_vef = cls.env.ref("base.VES")
         cls.currency_usd = cls.env.ref("base.USD")
         cls.company = cls.env.ref("base.main_company")
         cls.company.write({

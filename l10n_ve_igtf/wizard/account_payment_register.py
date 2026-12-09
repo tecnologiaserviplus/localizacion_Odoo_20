@@ -179,7 +179,7 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
                         continue
                     if (
                         payment.partner_id._check_igtf_apply_improved(move_id.move_type)
-                        and payment.currency_id != self.env.ref("base.VEF")
+                        and payment.currency_id != self.env.ref("base.VES")
                     ):
                         payment.is_igtf = True
             
@@ -301,7 +301,7 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
     @api.onchange('journal_id')
     def _compute_is_igtf_journal(self):
         for record in self:
-            if record.journal_id.currency_id and record.journal_id.currency_id != self.env.ref("base.VEF"):
+            if record.journal_id.currency_id and record.journal_id.currency_id != self.env.ref("base.VES"):
                 record.is_igtf_on_foreign_exchange = True
             else:
                 record.is_igtf_on_foreign_exchange = False
@@ -378,7 +378,7 @@ class AccountPaymentRegisterIgtf(models.TransientModel):
         total_igtf_amount = 0.0
         if create and create.is_igtf:
             
-            if currency != self.env.ref("base.VEF").id:
+            if currency != self.env.ref("base.VES").id:
                
                 igtf_for_invoice = self.calculate_igtf_for_payment(
                     invoice_ids, 
