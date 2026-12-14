@@ -108,7 +108,42 @@
             <!-- Ciudad de emisión -->
             <t t-set="issue_city" t-value="o.company_id.city or 'Caracas'"/>
 
-            <div class="page" style="font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000000; position: relative;">
+            <div class="page dapreca_page" style="font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000000; position: relative;">
+                <style type="text/css">
+                    .dapreca_page table,
+                    .dapreca_page thead,
+                    .dapreca_page tbody,
+                    .dapreca_page tr,
+                    .dapreca_page th,
+                    .dapreca_page td {
+                        border: 0 none !important;
+                        border-top: 0 none !important;
+                        border-right: 0 none !important;
+                        border-bottom: 0 none !important;
+                        border-left: 0 none !important;
+                        box-shadow: none !important;
+                    }
+                    .dapreca_page table.dapreca_items_table th {
+                        background-color: #e6e6e6 !important;
+                        border-top: 1px solid #000000 !important;
+                        border-bottom: 1px solid #000000 !important;
+                    }
+                    .dapreca_page table.dapreca_items_table tbody tr td {
+                        border-bottom: 1px solid #999999 !important;
+                    }
+                    .dapreca_page table.dapreca_totals_table tr.dapreca_total_row td {
+                        border-top: 1.5px solid #000000 !important;
+                    }
+                    .dapreca_page .dapreca_bimoneda_box {
+                        margin-top: 14px;
+                        border-top: 1px solid #999999 !important;
+                        padding-top: 8px;
+                    }
+                    .dapreca_page .dapreca_obra_text p {
+                        margin: 0 !important;
+                        display: inline !important;
+                    }
+                </style>
 
                 <!-- Marca de agua en Borrador -->
                 <div t-if="o.state == 'draft'" style="position: absolute; top: 140px; left: 80px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.08; transform: rotate(-25deg); z-index: 0;">
@@ -116,11 +151,11 @@
                 </div>
 
                 <!-- BLOQUE SUPERIOR DERECHO: N° DE DOCUMENTO Y FECHA DE EMISIÓN -->
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+                <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
                     <tr>
                         <td style="width: 60%;"/>
                         <td style="width: 40%; vertical-align: top;">
-                            <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt;">
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; font-size: 10.5pt;">
                                 <t t-if="o.move_type in ['out_refund', 'in_refund']">
                                     <tr>
                                         <td style="font-weight: bold; padding: 2px 4px;">NOTA DE CRÉDITO N°</td>
@@ -176,43 +211,43 @@
                 </table>
 
                 <!-- DATOS DEL CLIENTE -->
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt;">
+                <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 9.5pt;">
                     <tr>
-                        <td style="width: 24%; font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">NOMBRE O RAZON SOCIAL:</td>
-                        <td style="width: 76%; padding: 4px 0; vertical-align: top; text-transform: uppercase;">
+                        <td style="width: 24%; font-weight: bold; padding: 3px 4px 3px 0; vertical-align: top;">NOMBRE O RAZON SOCIAL:</td>
+                        <td style="width: 76%; padding: 3px 0; vertical-align: top; text-transform: uppercase;">
                             <t t-out="o.partner_id.name or ''"/>
                         </td>
                     </tr>
                     <tr>
-                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">C.I. / RIF.:</td>
-                        <td style="padding: 4px 0; vertical-align: top; text-transform: uppercase;">
+                        <td style="font-weight: bold; padding: 3px 4px 3px 0; vertical-align: top;">C.I. / RIF.:</td>
+                        <td style="padding: 3px 0; vertical-align: top; text-transform: uppercase;">
                             <t t-out="partner_rif"/>
                         </td>
                     </tr>
                     <tr t-if="o.partner_id.phone">
-                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">Teléfono:</td>
-                        <td style="padding: 4px 0; vertical-align: top;">
+                        <td style="font-weight: bold; padding: 3px 4px 3px 0; vertical-align: top;">Teléfono:</td>
+                        <td style="padding: 3px 0; vertical-align: top;">
                             <t t-out="o.partner_id.phone"/>
                         </td>
                     </tr>
                     <tr>
-                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">Direccion Fiscal:</td>
-                        <td style="padding: 4px 0; vertical-align: top; text-transform: uppercase; line-height: 1.35;">
+                        <td style="font-weight: bold; padding: 3px 4px 3px 0; vertical-align: top;">Direccion Fiscal:</td>
+                        <td style="padding: 3px 0; vertical-align: top; text-transform: uppercase; line-height: 1.35;">
                             <t t-out="full_address"/>
                         </td>
                     </tr>
                 </table>
 
-                <!-- TABLA PRINCIPAL DE ÍTEMS + PIE DE OBRA Y TOTALES INTEGRADO -->
-                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000000; font-size: 9.5pt;">
+                <!-- TABLA PRINCIPAL DE ÍTEMS (SOLO LÍNEAS HORIZONTALES ENTRE FILAS) -->
+                <table class="table-borderless dapreca_items_table" style="width: 100%; border-collapse: collapse; font-size: 9.5pt;">
                     <thead>
-                        <tr style="background-color: #d9d9d9;">
-                            <th style="width: 8%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Part No.</th>
-                            <th style="width: 44%; border: 1px solid #000000; text-align: center; padding: 7px 6px; font-weight: bold;">Descripcion</th>
-                            <th style="width: 10%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Cantidad</th>
-                            <th style="width: 12%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Presentación</th>
-                            <th style="width: 13%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Precio<br/>Unitario</th>
-                            <th style="width: 13%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Total</th>
+                        <tr>
+                            <th style="width: 8%; text-align: center; padding: 7px 4px; font-weight: bold;">Part No.</th>
+                            <th style="width: 44%; text-align: left; padding: 7px 6px; font-weight: bold;">Descripcion</th>
+                            <th style="width: 10%; text-align: center; padding: 7px 4px; font-weight: bold;">Cantidad</th>
+                            <th style="width: 12%; text-align: center; padding: 7px 4px; font-weight: bold;">Presentación</th>
+                            <th style="width: 13%; text-align: right; padding: 7px 6px; font-weight: bold;">Precio<br/>Unitario</th>
+                            <th style="width: 13%; text-align: right; padding: 7px 6px; font-weight: bold;">Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -220,103 +255,100 @@
                         <t t-foreach="product_lines" t-as="line">
                             <t t-set="item_idx" t-value="item_idx + 1"/>
                             <t t-set="line_sub_ves" t-value="line.price_subtotal if is_ves else (abs(line.balance) if line.balance else line.price_subtotal * bcv_rate)"/>
-                            <t t-set="line_unit_ves" t-value="line.price_unit if is_ves else ((line_sub_ves / line.quantity) if line.quantity else line.price_unit * bcv_rate)"/>
+                            <t t-set="line_unit_ves" t-value="(line_sub_ves / line.quantity) if line.quantity else line.price_unit"/>
                             <t t-set="line_sub_usd" t-value="line.price_subtotal if is_usd else (line.foreign_subtotal if ('foreign_subtotal' in line._fields and line.foreign_subtotal) else (line_sub_ves / bcv_rate if bcv_rate else 0.0))"/>
-                            <t t-set="line_unit_usd" t-value="line.price_unit if is_usd else ((line_sub_usd / line.quantity) if line.quantity else (line_unit_ves / bcv_rate if bcv_rate else 0.0))"/>
+                            <t t-set="line_unit_usd" t-value="(line_sub_usd / line.quantity) if line.quantity else (line_unit_ves / bcv_rate if bcv_rate else 0.0)"/>
 
                             <t t-set="disp_unit" t-value="line_unit_usd if main_is_usd else line_unit_ves"/>
                             <t t-set="disp_sub" t-value="line_sub_usd if main_is_usd else line_sub_ves"/>
                             <t t-set="disp_exempt" t-value="(not line.tax_ids) or all(t.amount == 0.0 for t in line.tax_ids)"/>
 
                             <tr>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px;">
+                                <td style="text-align: center; vertical-align: middle; padding: 12px 4px;">
                                     <t t-out="item_idx"/>
                                 </td>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: left; vertical-align: middle; padding: 14px 6px; line-height: 1.35;">
-                                    <span t-field="line.name" t-options="{'widget': 'text'}"/>
+                                <td style="text-align: left; vertical-align: middle; padding: 12px 6px; line-height: 1.35;">
+                                    <t t-if="line.label">
+                                        <span t-field="line.label" t-options="{'widget': 'text'}"/>
+                                    </t>
+                                    <t t-elif="line.name">
+                                        <span t-field="line.name" t-options="{'widget': 'text'}"/>
+                                    </t>
+                                    <t t-elif="line.product_id">
+                                        <t t-out="line.product_id.display_name"/>
+                                    </t>
                                     <span t-if="disp_exempt"> (E)</span>
                                 </td>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px;">
+                                <td style="text-align: center; vertical-align: middle; padding: 12px 4px;">
                                     <t t-out="'{:,.2f}'.format(line.quantity)"/>
                                 </td>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px; text-transform: uppercase;">
+                                <td style="text-align: center; vertical-align: middle; padding: 12px 4px; text-transform: uppercase;">
                                     <t t-out="line.product_uom_id.name if line.product_uom_id else 'UNIDAD'"/>
                                 </td>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: right; vertical-align: middle; padding: 14px 6px; white-space: nowrap;">
+                                <td style="text-align: right; vertical-align: middle; padding: 12px 6px; white-space: nowrap;">
                                     <t t-out="'{:,.2f}'.format(disp_unit)"/>
                                 </td>
-                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: right; vertical-align: middle; padding: 14px 6px; white-space: nowrap;">
+                                <td style="text-align: right; vertical-align: middle; padding: 12px 6px; white-space: nowrap;">
                                     <t t-out="'{:,.2f}'.format(disp_sub)"/>
                                 </td>
                             </tr>
                         </t>
-
-                        <!-- FILA INFERIOR INTEGRADA: OBRA + ORDEN DE SERVICIO (IZQ) Y TOTALES (DER) -->
-                        <tr>
-                            <td colspan="4" style="border-top: 1.5px solid #000000; border-right: 1.5px solid #000000; vertical-align: top; padding: 8px 8px 6px 8px;">
-                                <div style="min-height: 75px;">
-                                    <t t-if="not is_html_empty(o.narration)">
-                                        <table style="width: 100%; border-collapse: collapse;">
-                                            <tr>
-                                                <t t-if="'OBRA' not in (o.narration or '').upper()">
-                                                    <td style="width: 12%; font-weight: bold; vertical-align: top; padding-right: 4px; font-size: 9pt;">OBRA:</td>
-                                                    <td style="width: 88%; vertical-align: top; font-size: 9pt; line-height: 1.35;">
-                                                        <span t-field="o.narration"/>
-                                                    </td>
-                                                </t>
-                                                <t t-else="">
-                                                    <td colspan="2" style="vertical-align: top; font-size: 9pt; line-height: 1.35;">
-                                                        <span t-field="o.narration"/>
-                                                    </td>
-                                                </t>
-                                            </tr>
-                                        </table>
-                                    </t>
-                                </div>
-                                <div t-if="service_order_ref" style="margin-top: 8px; font-weight: bold; font-size: 9pt; text-transform: uppercase;">
-                                    ORDEN DE SERVICIO NRO. <t t-out="service_order_ref"/>
-                                </div>
-                            </td>
-                            <td colspan="2" style="border-top: 1.5px solid #000000; vertical-align: top; padding: 6px 6px 4px 6px;">
-                                <table style="width: 100%; border-collapse: collapse; font-size: 9.2pt;">
-                                    <tr>
-                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Sub-Total</td>
-                                        <td style="width: 24px; text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
-                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_subtotal)"/></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Exenta</td>
-                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
-                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
-                                            <t t-if="main_exenta &gt; 0" t-out="'{:,.2f}'.format(main_exenta)"/>
-                                            <t t-else="">-</t>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Base Imponible</td>
-                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
-                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
-                                            <t t-if="main_base &gt; 0" t-out="'{:,.2f}'.format(main_base)"/>
-                                            <t t-else="">-</t>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">IVA 16%</td>
-                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
-                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
-                                            <t t-if="main_iva &gt; 0" t-out="'{:,.2f}'.format(main_iva)"/>
-                                            <t t-else="">-</t>
-                                        </td>
-                                    </tr>
-                                    <tr style="border-top: 1px solid #000000;">
-                                        <td style="text-align: right; padding: 4px 4px 2px 4px; font-weight: bold; font-size: 9.8pt;">Total</td>
-                                        <td style="text-align: left; padding: 4px 2px 2px 2px; font-weight: bold; font-size: 9.8pt;"><t t-out="main_symbol"/></td>
-                                        <td style="text-align: right; padding: 4px 2px 2px 2px; font-weight: bold; font-size: 9.8pt; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_total)"/></td>
-                                    </tr>
-                                </table>
-                            </td>
-                        </tr>
                     </tbody>
+                </table>
+
+                <!-- SEPARACIÓN ENTRE ÍTEMS Y PIE (OBRA + ORDEN DE SERVICIO / TOTALES) -->
+                <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 9.5pt;">
+                    <tr>
+                        <td style="width: 66%; vertical-align: top; padding: 4px 14px 4px 0;">
+                            <div class="dapreca_obra_text" style="min-height: 58px; font-size: 9pt; line-height: 1.4;">
+                                <t t-if="not is_html_empty(o.narration)">
+                                    <strong t-if="'OBRA' not in (o.narration or '').upper()">OBRA: </strong>
+                                    <span t-field="o.narration"/>
+                                </t>
+                            </div>
+                            <div t-if="service_order_ref" style="margin-top: 8px; font-weight: bold; font-size: 9pt; text-transform: uppercase;">
+                                ORDEN DE SERVICIO NRO. <t t-out="service_order_ref"/>
+                            </div>
+                        </td>
+                        <td style="width: 34%; vertical-align: top; padding: 2px 0;">
+                            <table class="table-borderless dapreca_totals_table" style="width: 100%; border-collapse: collapse; font-size: 9.3pt;">
+                                <tr>
+                                    <td style="text-align: right; padding: 3px 6px; font-weight: bold;">Sub-Total</td>
+                                    <td style="width: 26px; text-align: left; padding: 3px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                    <td style="text-align: right; padding: 3px 2px; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_subtotal)"/></td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: right; padding: 3px 6px; font-weight: bold;">Exenta</td>
+                                    <td style="text-align: left; padding: 3px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                    <td style="text-align: right; padding: 3px 2px; white-space: nowrap;">
+                                        <t t-if="main_exenta &gt; 0" t-out="'{:,.2f}'.format(main_exenta)"/>
+                                        <t t-else="">-</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: right; padding: 3px 6px; font-weight: bold;">Base Imponible</td>
+                                    <td style="text-align: left; padding: 3px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                    <td style="text-align: right; padding: 3px 2px; white-space: nowrap;">
+                                        <t t-if="main_base &gt; 0" t-out="'{:,.2f}'.format(main_base)"/>
+                                        <t t-else="">-</t>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align: right; padding: 3px 6px; font-weight: bold;">IVA 16%</td>
+                                    <td style="text-align: left; padding: 3px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                    <td style="text-align: right; padding: 3px 2px; white-space: nowrap;">
+                                        <t t-if="main_iva &gt; 0" t-out="'{:,.2f}'.format(main_iva)"/>
+                                        <t t-else="">-</t>
+                                    </td>
+                                </tr>
+                                <tr class="dapreca_total_row">
+                                    <td style="text-align: right; padding: 5px 6px 2px 6px; font-weight: bold; font-size: 10pt;">Total</td>
+                                    <td style="text-align: left; padding: 5px 2px 2px 2px; font-weight: bold; font-size: 10pt;"><t t-out="main_symbol"/></td>
+                                    <td style="text-align: right; padding: 5px 2px 2px 2px; font-weight: bold; font-size: 10pt; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_total)"/></td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
                 </table>
 
                 <!-- ============================================================== -->
@@ -324,32 +356,32 @@
                 <!-- ============================================================== -->
 
                 <!-- Formato 2: Bs. con Referencia en USD -->
-                <div t-if="mode == 'ves_usd'" style="margin-top: 12px; border: 1px solid #000000; padding: 8px 10px; font-size: 8.8pt;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                <div t-if="mode == 'ves_usd'" class="dapreca_bimoneda_box" style="font-size: 8.8pt;">
+                    <table class="table-borderless" style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 58%; vertical-align: middle; padding-right: 10px; line-height: 1.35;">
+                            <td style="width: 58%; vertical-align: middle; padding-right: 12px; line-height: 1.35;">
                                 <strong>REFERENCIA EN DIVISAS (USD):</strong><br/>
                                 A los efectos de lo previsto en el Art. 25 de la Ley del Impuesto al Valor Agregado,
                                 se expresa el monto referencial en dólares estadounidenses (USD) calculado a la tasa
                                 oficial BCV de <strong>1 USD = Bs. <t t-out="'{:,.4f}'.format(bcv_rate)"/></strong>.
                             </td>
-                            <td style="width: 42%; vertical-align: top; border-left: 1px solid #000000; padding-left: 10px;">
-                                <table style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
+                            <td style="width: 42%; vertical-align: top; padding-left: 12px;">
+                                <table class="table-borderless dapreca_totals_table" style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
                                     <tr>
-                                        <td style="font-weight: bold;">Base Imponible Ref.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(base_usd)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">Base Imponible Ref.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(base_usd)"/></td>
                                     </tr>
                                     <tr t-if="exenta_usd &gt; 0">
-                                        <td style="font-weight: bold;">Exenta Ref.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(exenta_usd)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">Exenta Ref.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(exenta_usd)"/></td>
                                     </tr>
                                     <tr>
-                                        <td style="font-weight: bold;">IVA 16% Ref.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(iva_usd)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">IVA 16% Ref.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(iva_usd)"/></td>
                                     </tr>
-                                    <tr style="border-top: 1px solid #000000;">
-                                        <td style="font-weight: bold; padding-top: 2px;">Total Referencial USD:</td>
-                                        <td style="text-align: right; font-weight: bold; padding-top: 2px; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(total_usd)"/></td>
+                                    <tr class="dapreca_total_row">
+                                        <td style="font-weight: bold; padding-top: 3px;">Total Referencial USD:</td>
+                                        <td style="text-align: right; font-weight: bold; padding-top: 3px; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(total_usd)"/></td>
                                     </tr>
                                 </table>
                             </td>
@@ -358,37 +390,37 @@
                 </div>
 
                 <!-- Formato 3: USD con Referencia / Contravalor en Bs. -->
-                <div t-if="mode == 'usd_ves'" style="margin-top: 12px; border: 1px solid #000000; padding: 8px 10px; font-size: 8.8pt;">
-                    <table style="width: 100%; border-collapse: collapse;">
+                <div t-if="mode == 'usd_ves'" class="dapreca_bimoneda_box" style="font-size: 8.8pt;">
+                    <table class="table-borderless" style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="width: 56%; vertical-align: middle; padding-right: 10px; line-height: 1.35;">
+                            <td style="width: 56%; vertical-align: middle; padding-right: 12px; line-height: 1.35;">
                                 <strong>CONTRAVALOR EN BOLÍVARES (Bs.):</strong><br/>
                                 A los efectos de lo previsto en el Art. 25 de la Ley del Impuesto al Valor Agregado,
                                 el monto total de esta factura expresado en Bolívares a la tasa oficial del BCV
                                 (<strong>1 USD = Bs. <t t-out="'{:,.4f}'.format(bcv_rate)"/></strong>) equivale a
                                 <strong>Bs. <t t-out="'{:,.2f}'.format(total_ves)"/></strong>.
                             </td>
-                            <td style="width: 44%; vertical-align: top; border-left: 1px solid #000000; padding-left: 10px;">
-                                <table style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
+                            <td style="width: 44%; vertical-align: top; padding-left: 12px;">
+                                <table class="table-borderless dapreca_totals_table" style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
                                     <tr>
-                                        <td style="font-weight: bold;">Sub-Total Bs.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(subtotal_ves)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">Sub-Total Bs.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(subtotal_ves)"/></td>
                                     </tr>
                                     <tr t-if="exenta_ves &gt; 0">
-                                        <td style="font-weight: bold;">Exenta Bs.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(exenta_ves)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">Exenta Bs.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(exenta_ves)"/></td>
                                     </tr>
                                     <tr>
-                                        <td style="font-weight: bold;">Base Imponible Bs.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(base_ves)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">Base Imponible Bs.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(base_ves)"/></td>
                                     </tr>
                                     <tr>
-                                        <td style="font-weight: bold;">IVA 16% Bs.:</td>
-                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(iva_ves)"/></td>
+                                        <td style="font-weight: bold; padding: 2px 0;">IVA 16% Bs.:</td>
+                                        <td style="text-align: right; padding: 2px 0; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(iva_ves)"/></td>
                                     </tr>
-                                    <tr style="border-top: 1px solid #000000;">
-                                        <td style="font-weight: bold; padding-top: 2px;">Total en Bs.:</td>
-                                        <td style="text-align: right; font-weight: bold; padding-top: 2px; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(total_ves)"/></td>
+                                    <tr class="dapreca_total_row">
+                                        <td style="font-weight: bold; padding-top: 3px;">Total en Bs.:</td>
+                                        <td style="text-align: right; font-weight: bold; padding-top: 3px; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(total_ves)"/></td>
                                     </tr>
                                 </table>
                             </td>
