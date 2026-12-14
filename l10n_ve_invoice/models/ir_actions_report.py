@@ -1,4 +1,5 @@
 from odoo import api, fields, models
+from odoo.tools.sql import table_exists
 
 
 class IrActionsReport(models.Model):
@@ -30,6 +31,10 @@ class IrActionsActions(models.Model):
 
         report_ids = [r["id"] for r in reports if r.get("id")]
         if not report_ids:
+            return result
+
+        # Evitar error si el código ya se cargó pero aún no se ha actualizado el módulo (-u l10n_ve_invoice)
+        if not table_exists(self.env.cr, "ir_actions_report_res_company_rel"):
             return result
 
         active_company_id = self.env.company.id
