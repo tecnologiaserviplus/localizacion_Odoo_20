@@ -32,6 +32,7 @@
         "views/menu.xml",
         "wizard/accounting_reports_views.xml",
         "views/account_debit_note_view.xml",
+        "views/ir_actions_report_views.xml",
     ],
     "images": ["static/description/icon.png"],
     "application": True,
