@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ================================================================== -->
+        <!-- 3 ACCIONES DE REPORTE: FORMA LIBRE DAPRECA (PAPEL CARTA)           -->
+        <!-- ================================================================== -->
+
+        <record id="action_invoice_free_form_dapreca_ves" model="ir.actions.report">
+            <field name="name">Forma Libre Dapreca (Bs.)</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_ve_invoice.template_invoice_free_form_dapreca_ves</field>
+            <field name="report_file">l10n_ve_invoice.template_invoice_free_form_dapreca_ves</field>
+            <field name="paperformat_id" ref="l10n_ve_invoice.paperformat_invoice_free_form_dapreca_letter"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Forma_Libre_Bs_' + ((object.name or 'BORRADOR').replace('/', '_'))</field>
+        </record>
+
+        <record id="action_invoice_free_form_dapreca_ves_usd" model="ir.actions.report">
+            <field name="name">Forma Libre Dapreca (Bs. / Ref. USD)</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_ve_invoice.template_invoice_free_form_dapreca_ves_usd</field>
+            <field name="report_file">l10n_ve_invoice.template_invoice_free_form_dapreca_ves_usd</field>
+            <field name="paperformat_id" ref="l10n_ve_invoice.paperformat_invoice_free_form_dapreca_letter"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Forma_Libre_Bs_RefUSD_' + ((object.name or 'BORRADOR').replace('/', '_'))</field>
+        </record>
+
+        <record id="action_invoice_free_form_dapreca_usd_ves" model="ir.actions.report">
+            <field name="name">Forma Libre Dapreca (USD / Ref. Bs.)</field>
+            <field name="model">account.move</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_ve_invoice.template_invoice_free_form_dapreca_usd_ves</field>
+            <field name="report_file">l10n_ve_invoice.template_invoice_free_form_dapreca_usd_ves</field>
+            <field name="paperformat_id" ref="l10n_ve_invoice.paperformat_invoice_free_form_dapreca_letter"/>
+            <field name="binding_model_id" ref="account.model_account_move"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Forma_Libre_USD_RefBs_' + ((object.name or 'BORRADOR').replace('/', '_'))</field>
+        </record>
+
+        <!-- ================================================================== -->
+        <!-- PLANTILLA BASE COMPARTIDA (mode: 'ves' | 'ves_usd' | 'usd_ves')    -->
+        <!-- ================================================================== -->
+
+        <template id="report_dapreca_freeform_document">
+            <t t-set="ves_currency" t-value="o.env.ref('base.VES')"/>
+            <t t-set="usd_currency" t-value="o.env.ref('base.USD')"/>
+            <t t-set="is_ves" t-value="o.currency_id == ves_currency"/>
+            <t t-set="is_usd" t-value="o.currency_id == usd_currency"/>
+            <t t-set="doc_date" t-value="o.invoice_date or o.date"/>
+
+            <!-- Tasa BCV (Bs. por 1 USD) -->
+            <t t-set="bcv_rate" t-value="o.foreign_rate if ('foreign_rate' in o._fields and o.foreign_rate and o.foreign_rate &gt; 0) else 0.0"/>
+            <t t-if="not bcv_rate">
+                <t t-set="bcv_rate" t-value="usd_currency._convert(1.0, ves_currency, o.company_id, doc_date) if doc_date else 1.0"/>
+            </t>
+
+            <!-- Líneas de productos/servicios ordenadas -->
+            <t t-set="product_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product').sorted(key=lambda l: (l.sequence, l.id))"/>
+
+            <!-- Cálculo exacto de totales en VES y USD -->
+            <t t-set="exenta_ves" t-value="0.0"/>
+            <t t-set="base_ves" t-value="0.0"/>
+            <t t-set="exenta_usd" t-value="0.0"/>
+            <t t-set="base_usd" t-value="0.0"/>
+
+            <t t-foreach="product_lines" t-as="l">
+                <t t-set="l_sub_ves" t-value="l.price_subtotal if is_ves else (abs(l.balance) if l.balance else l.price_subtotal * bcv_rate)"/>
+                <t t-set="l_sub_usd" t-value="l.price_subtotal if is_usd else (l.foreign_subtotal if ('foreign_subtotal' in l._fields and l.foreign_subtotal) else (l_sub_ves / bcv_rate if bcv_rate else 0.0))"/>
+                <t t-set="l_is_exempt" t-value="(not l.tax_ids) or all(t.amount == 0.0 for t in l.tax_ids)"/>
+                <t t-if="l_is_exempt">
+                    <t t-set="exenta_ves" t-value="exenta_ves + l_sub_ves"/>
+                    <t t-set="exenta_usd" t-value="exenta_usd + l_sub_usd"/>
+                </t>
+                <t t-else="">
+                    <t t-set="base_ves" t-value="base_ves + l_sub_ves"/>
+                    <t t-set="base_usd" t-value="base_usd + l_sub_usd"/>
+                </t>
+            </t>
+
+            <t t-set="subtotal_ves" t-value="exenta_ves + base_ves"/>
+            <t t-set="total_ves" t-value="o.amount_total if is_ves else (abs(o.amount_total_signed) if o.amount_total_signed else (subtotal_ves + o.amount_tax * bcv_rate))"/>
+            <t t-set="iva_ves" t-value="o.amount_tax if is_ves else max(0.0, total_ves - subtotal_ves)"/>
+
+            <t t-set="subtotal_usd" t-value="exenta_usd + base_usd"/>
+            <t t-set="total_usd" t-value="o.amount_total if is_usd else (o.foreign_total_billed if ('foreign_total_billed' in o._fields and o.foreign_total_billed) else (total_ves / bcv_rate if bcv_rate else 0.0))"/>
+            <t t-set="iva_usd" t-value="o.amount_tax if is_usd else max(0.0, total_usd - subtotal_usd)"/>
+
+            <!-- Moneda principal del cuerpo según el formato seleccionado -->
+            <t t-set="main_is_usd" t-value="mode == 'usd_ves'"/>
+            <t t-set="main_symbol" t-value="'$' if main_is_usd else 'Bs.'"/>
+            <t t-set="main_subtotal" t-value="subtotal_usd if main_is_usd else subtotal_ves"/>
+            <t t-set="main_exenta" t-value="exenta_usd if main_is_usd else exenta_ves"/>
+            <t t-set="main_base" t-value="base_usd if main_is_usd else base_ves"/>
+            <t t-set="main_iva" t-value="iva_usd if main_is_usd else iva_ves"/>
+            <t t-set="main_total" t-value="total_usd if main_is_usd else total_ves"/>
+
+            <!-- Dirección fiscal completa del cliente -->
+            <t t-set="addr_parts" t-value="[p for p in [o.partner_id.street, o.partner_id.street2, o.partner_id.city, o.partner_id.state_id.name if o.partner_id.state_id else '', ('ZONA POSTAL ' + o.partner_id.zip) if o.partner_id.zip else ''] if p]"/>
+            <t t-set="full_address" t-value="' '.join(addr_parts)"/>
+
+            <!-- RIF / CI del cliente -->
+            <t t-set="partner_rif" t-value="((o.partner_id.prefix_vat or '') + ' ' + (o.partner_id.vat or '')).strip() if ('prefix_vat' in o.partner_id._fields and o.partner_id.prefix_vat) else (o.partner_id.vat or '')"/>
+
+            <!-- Referencia de Orden de Servicio -->
+            <t t-set="service_order_ref" t-value="o.ref or o.invoice_origin or ''"/>
+
+            <!-- Ciudad de emisión -->
+            <t t-set="issue_city" t-value="o.company_id.city or 'Caracas'"/>
+
+            <div class="page" style="font-family: Arial, Helvetica, sans-serif; font-size: 10pt; color: #000000; position: relative;">
+
+                <!-- Marca de agua en Borrador -->
+                <div t-if="o.state == 'draft'" style="position: absolute; top: 140px; left: 80px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.08; transform: rotate(-25deg); z-index: 0;">
+                    BORRADOR
+                </div>
+
+                <!-- BLOQUE SUPERIOR DERECHO: N° DE DOCUMENTO Y FECHA DE EMISIÓN -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 18px;">
+                    <tr>
+                        <td style="width: 60%;"/>
+                        <td style="width: 40%; vertical-align: top;">
+                            <table style="width: 100%; border-collapse: collapse; font-size: 10.5pt;">
+                                <t t-if="o.move_type in ['out_refund', 'in_refund']">
+                                    <tr>
+                                        <td style="font-weight: bold; padding: 2px 4px;">NOTA DE CRÉDITO N°</td>
+                                        <td style="font-weight: bold; text-align: right; padding: 2px 4px;">
+                                            <t t-out="o.name if o.name != '/' else ''"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="o.reversed_entry_id">
+                                        <td style="font-weight: bold; font-size: 9.5pt; padding: 2px 4px;">FACTURA AFECTADA N°</td>
+                                        <td style="font-weight: bold; font-size: 9.5pt; text-align: right; padding: 2px 4px;">
+                                            <t t-out="o.reversed_entry_id.name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-elif="o.journal_id.is_debit">
+                                    <tr>
+                                        <td style="font-weight: bold; padding: 2px 4px;">NOTA DE DÉBITO N°</td>
+                                        <td style="font-weight: bold; text-align: right; padding: 2px 4px;">
+                                            <t t-out="o.name if o.name != '/' else ''"/>
+                                        </td>
+                                    </tr>
+                                    <tr t-if="o.debit_origin_id">
+                                        <td style="font-weight: bold; font-size: 9.5pt; padding: 2px 4px;">FACTURA AFECTADA N°</td>
+                                        <td style="font-weight: bold; font-size: 9.5pt; text-align: right; padding: 2px 4px;">
+                                            <t t-out="o.debit_origin_id.name"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <t t-else="">
+                                    <tr>
+                                        <td style="font-weight: bold; font-size: 11.5pt; padding: 2px 4px;">FACTURA N°</td>
+                                        <td style="font-weight: bold; font-size: 11.5pt; text-align: right; padding: 2px 4px;">
+                                            <t t-out="o.name if o.name != '/' else ''"/>
+                                        </td>
+                                    </tr>
+                                </t>
+                                <tr>
+                                    <td colspan="2" style="font-weight: bold; font-size: 9.5pt; padding: 4px 4px 1px 4px;">
+                                        Fecha de Emisión :
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-size: 9.5pt; padding: 1px 4px;">
+                                        En <t t-out="issue_city"/>,
+                                    </td>
+                                    <td style="font-weight: bold; font-size: 9.5pt; text-align: right; padding: 1px 4px;">
+                                        <t t-if="doc_date" t-out="doc_date.strftime('%d/%m/%Y')"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- DATOS DEL CLIENTE -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 9.5pt;">
+                    <tr>
+                        <td style="width: 24%; font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">NOMBRE O RAZON SOCIAL:</td>
+                        <td style="width: 76%; padding: 4px 0; vertical-align: top; text-transform: uppercase;">
+                            <t t-out="o.partner_id.name or ''"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">C.I. / RIF.:</td>
+                        <td style="padding: 4px 0; vertical-align: top; text-transform: uppercase;">
+                            <t t-out="partner_rif"/>
+                        </td>
+                    </tr>
+                    <tr t-if="o.partner_id.phone">
+                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">Teléfono:</td>
+                        <td style="padding: 4px 0; vertical-align: top;">
+                            <t t-out="o.partner_id.phone"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: bold; padding: 4px 4px 4px 0; vertical-align: top;">Direccion Fiscal:</td>
+                        <td style="padding: 4px 0; vertical-align: top; text-transform: uppercase; line-height: 1.35;">
+                            <t t-out="full_address"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- TABLA PRINCIPAL DE ÍTEMS + PIE DE OBRA Y TOTALES INTEGRADO -->
+                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000000; font-size: 9.5pt;">
+                    <thead>
+                        <tr style="background-color: #d9d9d9;">
+                            <th style="width: 8%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Part No.</th>
+                            <th style="width: 44%; border: 1px solid #000000; text-align: center; padding: 7px 6px; font-weight: bold;">Descripcion</th>
+                            <th style="width: 10%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Cantidad</th>
+                            <th style="width: 12%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Presentación</th>
+                            <th style="width: 13%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Precio<br/>Unitario</th>
+                            <th style="width: 13%; border: 1px solid #000000; text-align: center; padding: 7px 4px; font-weight: bold;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="item_idx" t-value="0"/>
+                        <t t-foreach="product_lines" t-as="line">
+                            <t t-set="item_idx" t-value="item_idx + 1"/>
+                            <t t-set="line_sub_ves" t-value="line.price_subtotal if is_ves else (abs(line.balance) if line.balance else line.price_subtotal * bcv_rate)"/>
+                            <t t-set="line_unit_ves" t-value="line.price_unit if is_ves else ((line_sub_ves / line.quantity) if line.quantity else line.price_unit * bcv_rate)"/>
+                            <t t-set="line_sub_usd" t-value="line.price_subtotal if is_usd else (line.foreign_subtotal if ('foreign_subtotal' in line._fields and line.foreign_subtotal) else (line_sub_ves / bcv_rate if bcv_rate else 0.0))"/>
+                            <t t-set="line_unit_usd" t-value="line.price_unit if is_usd else ((line_sub_usd / line.quantity) if line.quantity else (line_unit_ves / bcv_rate if bcv_rate else 0.0))"/>
+
+                            <t t-set="disp_unit" t-value="line_unit_usd if main_is_usd else line_unit_ves"/>
+                            <t t-set="disp_sub" t-value="line_sub_usd if main_is_usd else line_sub_ves"/>
+                            <t t-set="disp_exempt" t-value="(not line.tax_ids) or all(t.amount == 0.0 for t in line.tax_ids)"/>
+
+                            <tr>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px;">
+                                    <t t-out="item_idx"/>
+                                </td>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: left; vertical-align: middle; padding: 14px 6px; line-height: 1.35;">
+                                    <span t-field="line.name" t-options="{'widget': 'text'}"/>
+                                    <span t-if="disp_exempt"> (E)</span>
+                                </td>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px;">
+                                    <t t-out="'{:,.2f}'.format(line.quantity)"/>
+                                </td>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: center; vertical-align: middle; padding: 14px 4px; text-transform: uppercase;">
+                                    <t t-out="line.product_uom_id.name if line.product_uom_id else 'UNIDAD'"/>
+                                </td>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: right; vertical-align: middle; padding: 14px 6px; white-space: nowrap;">
+                                    <t t-out="'{:,.2f}'.format(disp_unit)"/>
+                                </td>
+                                <td style="border-left: 1px solid #000000; border-right: 1px solid #000000; border-bottom: 1px solid #000000; text-align: right; vertical-align: middle; padding: 14px 6px; white-space: nowrap;">
+                                    <t t-out="'{:,.2f}'.format(disp_sub)"/>
+                                </td>
+                            </tr>
+                        </t>
+
+                        <!-- FILA INFERIOR INTEGRADA: OBRA + ORDEN DE SERVICIO (IZQ) Y TOTALES (DER) -->
+                        <tr>
+                            <td colspan="4" style="border-top: 1.5px solid #000000; border-right: 1.5px solid #000000; vertical-align: top; padding: 8px 8px 6px 8px;">
+                                <div style="min-height: 75px;">
+                                    <t t-if="not is_html_empty(o.narration)">
+                                        <table style="width: 100%; border-collapse: collapse;">
+                                            <tr>
+                                                <t t-if="'OBRA' not in (o.narration or '').upper()">
+                                                    <td style="width: 12%; font-weight: bold; vertical-align: top; padding-right: 4px; font-size: 9pt;">OBRA:</td>
+                                                    <td style="width: 88%; vertical-align: top; font-size: 9pt; line-height: 1.35;">
+                                                        <span t-field="o.narration"/>
+                                                    </td>
+                                                </t>
+                                                <t t-else="">
+                                                    <td colspan="2" style="vertical-align: top; font-size: 9pt; line-height: 1.35;">
+                                                        <span t-field="o.narration"/>
+                                                    </td>
+                                                </t>
+                                            </tr>
+                                        </table>
+                                    </t>
+                                </div>
+                                <div t-if="service_order_ref" style="margin-top: 8px; font-weight: bold; font-size: 9pt; text-transform: uppercase;">
+                                    ORDEN DE SERVICIO NRO. <t t-out="service_order_ref"/>
+                                </div>
+                            </td>
+                            <td colspan="2" style="border-top: 1.5px solid #000000; vertical-align: top; padding: 6px 6px 4px 6px;">
+                                <table style="width: 100%; border-collapse: collapse; font-size: 9.2pt;">
+                                    <tr>
+                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Sub-Total</td>
+                                        <td style="width: 24px; text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_subtotal)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Exenta</td>
+                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
+                                            <t t-if="main_exenta &gt; 0" t-out="'{:,.2f}'.format(main_exenta)"/>
+                                            <t t-else="">-</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">Base Imponible</td>
+                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
+                                            <t t-if="main_base &gt; 0" t-out="'{:,.2f}'.format(main_base)"/>
+                                            <t t-else="">-</t>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="text-align: right; padding: 2px 4px; font-weight: bold;">IVA 16%</td>
+                                        <td style="text-align: left; padding: 2px 2px; font-weight: bold;"><t t-out="main_symbol"/></td>
+                                        <td style="text-align: right; padding: 2px 2px; white-space: nowrap;">
+                                            <t t-if="main_iva &gt; 0" t-out="'{:,.2f}'.format(main_iva)"/>
+                                            <t t-else="">-</t>
+                                        </td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #000000;">
+                                        <td style="text-align: right; padding: 4px 4px 2px 4px; font-weight: bold; font-size: 9.8pt;">Total</td>
+                                        <td style="text-align: left; padding: 4px 2px 2px 2px; font-weight: bold; font-size: 9.8pt;"><t t-out="main_symbol"/></td>
+                                        <td style="text-align: right; padding: 4px 2px 2px 2px; font-weight: bold; font-size: 9.8pt; white-space: nowrap;"><t t-out="'{:,.2f}'.format(main_total)"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- ============================================================== -->
+                <!-- BLOQUE REFERENCIAL BIMONEDA (Formatos 2 y 3)                   -->
+                <!-- ============================================================== -->
+
+                <!-- Formato 2: Bs. con Referencia en USD -->
+                <div t-if="mode == 'ves_usd'" style="margin-top: 12px; border: 1px solid #000000; padding: 8px 10px; font-size: 8.8pt;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 58%; vertical-align: middle; padding-right: 10px; line-height: 1.35;">
+                                <strong>REFERENCIA EN DIVISAS (USD):</strong><br/>
+                                A los efectos de lo previsto en el Art. 25 de la Ley del Impuesto al Valor Agregado,
+                                se expresa el monto referencial en dólares estadounidenses (USD) calculado a la tasa
+                                oficial BCV de <strong>1 USD = Bs. <t t-out="'{:,.4f}'.format(bcv_rate)"/></strong>.
+                            </td>
+                            <td style="width: 42%; vertical-align: top; border-left: 1px solid #000000; padding-left: 10px;">
+                                <table style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
+                                    <tr>
+                                        <td style="font-weight: bold;">Base Imponible Ref.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(base_usd)"/></td>
+                                    </tr>
+                                    <tr t-if="exenta_usd &gt; 0">
+                                        <td style="font-weight: bold;">Exenta Ref.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(exenta_usd)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: bold;">IVA 16% Ref.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(iva_usd)"/></td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #000000;">
+                                        <td style="font-weight: bold; padding-top: 2px;">Total Referencial USD:</td>
+                                        <td style="text-align: right; font-weight: bold; padding-top: 2px; white-space: nowrap;">$ <t t-out="'{:,.2f}'.format(total_usd)"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Formato 3: USD con Referencia / Contravalor en Bs. -->
+                <div t-if="mode == 'usd_ves'" style="margin-top: 12px; border: 1px solid #000000; padding: 8px 10px; font-size: 8.8pt;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 56%; vertical-align: middle; padding-right: 10px; line-height: 1.35;">
+                                <strong>CONTRAVALOR EN BOLÍVARES (Bs.):</strong><br/>
+                                A los efectos de lo previsto en el Art. 25 de la Ley del Impuesto al Valor Agregado,
+                                el monto total de esta factura expresado en Bolívares a la tasa oficial del BCV
+                                (<strong>1 USD = Bs. <t t-out="'{:,.4f}'.format(bcv_rate)"/></strong>) equivale a
+                                <strong>Bs. <t t-out="'{:,.2f}'.format(total_ves)"/></strong>.
+                            </td>
+                            <td style="width: 44%; vertical-align: top; border-left: 1px solid #000000; padding-left: 10px;">
+                                <table style="width: 100%; border-collapse: collapse; font-size: 8.8pt;">
+                                    <tr>
+                                        <td style="font-weight: bold;">Sub-Total Bs.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(subtotal_ves)"/></td>
+                                    </tr>
+                                    <tr t-if="exenta_ves &gt; 0">
+                                        <td style="font-weight: bold;">Exenta Bs.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(exenta_ves)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: bold;">Base Imponible Bs.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(base_ves)"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="font-weight: bold;">IVA 16% Bs.:</td>
+                                        <td style="text-align: right; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(iva_ves)"/></td>
+                                    </tr>
+                                    <tr style="border-top: 1px solid #000000;">
+                                        <td style="font-weight: bold; padding-top: 2px;">Total en Bs.:</td>
+                                        <td style="text-align: right; font-weight: bold; padding-top: 2px; white-space: nowrap;">Bs. <t t-out="'{:,.2f}'.format(total_ves)"/></td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+        </template>
+
+        <!-- ================================================================== -->
+        <!-- 3 TEMPLATES ENTRYPOINT                                             -->
+        <!-- ================================================================== -->
+
+        <template id="template_invoice_free_form_dapreca_ves">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="invoice">
+                    <t t-set="lang" t-value="invoice.partner_id.lang"/>
+                    <t t-set="o" t-value="invoice.with_context(lang=lang)"/>
+                    <t t-set="mode" t-value="'ves'"/>
+                    <t t-call="web.basic_layout">
+                        <t t-call="l10n_ve_invoice.report_dapreca_freeform_document" t-lang="lang"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="template_invoice_free_form_dapreca_ves_usd">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="invoice">
+                    <t t-set="lang" t-value="invoice.partner_id.lang"/>
+                    <t t-set="o" t-value="invoice.with_context(lang=lang)"/>
+                    <t t-set="mode" t-value="'ves_usd'"/>
+                    <t t-call="web.basic_layout">
+                        <t t-call="l10n_ve_invoice.report_dapreca_freeform_document" t-lang="lang"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <template id="template_invoice_free_form_dapreca_usd_ves">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="invoice">
+                    <t t-set="lang" t-value="invoice.partner_id.lang"/>
+                    <t t-set="o" t-value="invoice.with_context(lang=lang)"/>
+                    <t t-set="mode" t-value="'usd_ves'"/>
+                    <t t-call="web.basic_layout">
+                        <t t-call="l10n_ve_invoice.report_dapreca_freeform_document" t-lang="lang"/>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+    </data>
+</odoo>

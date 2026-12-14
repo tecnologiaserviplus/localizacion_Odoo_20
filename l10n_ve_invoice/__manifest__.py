@@ -22,8 +22,10 @@
         
         "data/account_data.xml",
         "data/invoice_free_form_paperformat.xml",
+        "data/invoice_dapreca_paperformat.xml",
         "report/report_ir_actions_report.xml",
         "report/report_invoice_free_form.xml",
+        "report/report_invoice_dapreca.xml",
         "views/account_move.xml",
         "views/account_journal_views.xml",
         "views/res_config_settings.xml",
