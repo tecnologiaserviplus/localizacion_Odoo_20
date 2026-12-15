@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_public_contributions" model="ir.ui.view">
+        <field name="name">res.config.settings.view.public.contributions</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="l10n_ve_base.l10n_ve_base_view_res_config_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='l10n_ve_base']" position="inside">
+                <block title="Timbre Fiscal y Responsabilidad Social (CRS)" name="l10n_ve_public_contributions_block">
+                    <setting string="Diario Contable (Timbre Fiscal y CRS)" help="Diario misceláneo donde se registrarán los asientos de retenciones de Timbre Fiscal y Aportes CRS de clientes.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="public_contribution_journal_id" string="Diario Misceláneo" class="col-lg-5 o_light_label"/>
+                                <field name="public_contribution_journal_id" domain="[('type', '=', 'general'), ('company_id', '=', company_id)]" class="col-lg-7"/>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting string="Ley de Timbre Fiscal (1x1000)" help="Cuenta de gasto y alícuota por defecto aplicada a las retenciones de Timbre Fiscal de entes públicos.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="timbre_fiscal_account_id" string="Cuenta Contable" class="col-lg-5 o_light_label"/>
+                                <field name="timbre_fiscal_account_id" domain="[('company_ids', 'in', company_id), ('account_type', 'in', ('expense', 'expense_direct_cost', 'asset_current'))]" class="col-lg-7"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="timbre_fiscal_rate" string="Alícuota por defecto (%)" class="col-lg-5 o_light_label"/>
+                                <field name="timbre_fiscal_rate" class="col-lg-4"/>
+                            </div>
+                        </div>
+                    </setting>
+
+                    <setting string="Compromiso de Responsabilidad Social (CRS)" help="Cuenta de gasto y alícuota por defecto aplicada a los aportes de Responsabilidad Social (3%).">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="crs_account_id" string="Cuenta Contable" class="col-lg-5 o_light_label"/>
+                                <field name="crs_account_id" domain="[('company_ids', 'in', company_id), ('account_type', 'in', ('expense', 'expense_direct_cost', 'asset_current'))]" class="col-lg-7"/>
+                            </div>
+                            <div class="row mt8">
+                                <label for="crs_rate" string="Alícuota por defecto (%)" class="col-lg-5 o_light_label"/>
+                                <field name="crs_rate" class="col-lg-4"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

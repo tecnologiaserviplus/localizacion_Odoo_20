@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_public_contribution_timbre_fiscal"
+        name="Retenciones Timbre Fiscal (1x1000)"
+        parent="account.menu_finance_receivables"
+        action="action_public_contribution_timbre_fiscal"
+        sequence="103"
+    />
+
+    <menuitem
+        id="menu_public_contribution_crs"
+        name="Aportes Responsabilidad Social (CRS)"
+        parent="account.menu_finance_receivables"
+        action="action_public_contribution_crs"
+        sequence="104"
+    />
+</odoo>

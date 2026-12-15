@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+access_public_contribution_invoice,account.public.contribution invoice,account.public.contribution,account.group_account_invoice,crud,
+access_public_contribution_line_invoice,account.public.contribution.line invoice,account.public.contribution.line,account.group_account_invoice,crud,
+access_public_contribution_user,account.public.contribution user,account.public.contribution,account.group_account_user,crud,
+access_public_contribution_line_user,account.public.contribution.line user,account.public.contribution.line,account.group_account_user,crud,
+access_public_contribution_manager,account.public.contribution manager,account.public.contribution,account.group_account_manager,crud,
+access_public_contribution_line_manager,account.public.contribution.line manager,account.public.contribution.line,account.group_account_manager,crud,
+access_public_contribution_readonly,account.public.contribution readonly,account.public.contribution,account.group_account_readonly,r,
+access_public_contribution_line_readonly,account.public.contribution.line readonly,account.public.contribution.line,account.group_account_readonly,r,
+public_contribution_multi_company,Account Public Contribution multi-company,account.public.contribution,,crud,"['|',('company_id','=',False),('company_id','in',company_ids)]"
+public_contribution_line_multi_company,Account Public Contribution Line multi-company,account.public.contribution.line,,crud,"['|',('company_id','=',False),('company_id','in',company_ids)]"

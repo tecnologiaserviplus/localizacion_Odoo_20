@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_public_contribution_form" model="ir.ui.view">
+        <field name="name">account.public.contribution.form</field>
+        <field name="model">account.public.contribution</field>
+        <field name="arch" type="xml">
+            <form string="Comprobante de Retención / Aporte Público">
+                <header>
+                    <button name="action_post" string="Aprobar" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Anular" type="object" invisible="state != 'emitted'" confirm="¿Está seguro de anular este comprobante? Se desconciliará de la factura y se revertirá el asiento contable."/>
+                    <button name="action_draft" string="Restablecer a borrador" type="object" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,emitted,cancel"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_move" type="object" class="oe_stat_button" icon="fa-bars" invisible="not move_id" groups="account.group_account_readonly">
+                            <span class="o_stat_text">Asiento Contable</span>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <span class="o_form_label">Comprobante</span>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="foreign_currency_id" invisible="1"/>
+                            <field name="move_id" invisible="1"/>
+                            <field name="contribution_type" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="number" readonly="state != 'draft'" placeholder="Ej. 202612000000057"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="date_accounting" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Líneas del Comprobante" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list string="Facturas" editable="bottom">
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="partner_id" column_invisible="True"/>
+                                    <field name="contribution_type" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="foreign_currency_id" column_invisible="True"/>
+                                    <field name="move_id" options="{'no_create': True}" domain="[('partner_id', '=', parent.partner_id), ('move_type', 'in', ('out_invoice', 'out_refund')), ('state', '=', 'posted'), ('amount_residual', '&gt;', 0), ('company_id', '=', parent.company_id)]"/>
+                                    <field name="invoice_date" optional="show"/>
+                                    <field name="invoice_total" optional="show"/>
+                                    <field name="base_amount"/>
+                                    <field name="rate_percent"/>
+                                    <field name="retention_amount" sum="Total Retenido"/>
+                                    <field name="foreign_base_amount" optional="hide"/>
+                                    <field name="foreign_retention_amount" optional="hide"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_base_amount"/>
+                                <field name="total_retention_amount" class="oe_subtotal_footer_separator"/>
+                                <field name="foreign_total_retention_amount" groups="base.group_multi_currency"/>
+                            </group>
+                        </page>
+                        <page string="Observaciones" name="notes">
+                            <field name="notes" readonly="state != 'draft'" placeholder="Observaciones adicionales o referencia de orden de servicio..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_account_public_contribution_list" model="ir.ui.view">
+        <field name="name">account.public.contribution.list</field>
+        <field name="model">account.public.contribution</field>
+        <field name="arch" type="xml">
+            <list string="Comprobantes">
+                <field name="number" string="Nro de Comprobante"/>
+                <field name="contribution_type"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="date_accounting"/>
+                <field name="total_base_amount" sum="Total Base"/>
+                <field name="total_retention_amount" sum="Total Retenido"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'emitted'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_account_public_contribution_search" model="ir.ui.view">
+        <field name="name">account.public.contribution.search</field>
+        <field name="model">account.public.contribution</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Comprobantes">
+                <field name="number" string="Nro de Comprobante"/>
+                <field name="partner_id" string="Razón Social"/>
+                <filter string="Borrador" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Emitido" name="emitted" domain="[('state', '=', 'emitted')]"/>
+                <filter string="Anulado" name="cancel" domain="[('state', '=', 'cancel')]"/>
+                <separator/>
+                <group>
+                    <filter string="Cliente" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Estado" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="Fecha Contable" name="group_date" context="{'group_by': 'date_accounting'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_public_contribution_timbre_fiscal" model="ir.actions.act_window">
+        <field name="name">Retenciones Timbre Fiscal (1x1000)</field>
+        <field name="res_model">account.public.contribution</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('contribution_type', '=', 'timbre_fiscal')]</field>
+        <field name="context">{'default_contribution_type': 'timbre_fiscal'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registre un comprobante de retención de Ley de Timbre Fiscal (1x1000) emitido por un ente público.
+            </p>
+        </field>
+    </record>
+
+    <record id="action_public_contribution_crs" model="ir.actions.act_window">
+        <field name="name">Aportes Responsabilidad Social (CRS)</field>
+        <field name="res_model">account.public.contribution</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('contribution_type', '=', 'crs')]</field>
+        <field name="context">{'default_contribution_type': 'crs'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Registre un comprobante de Aporte de Compromiso de Responsabilidad Social (CRS 3%) retenido por un ente público.
+            </p>
+        </field>
+    </record>
+</odoo>
