@@ -29,7 +29,7 @@
                             <field name="currency_id" invisible="1"/>
                             <field name="foreign_currency_id" invisible="1"/>
                             <field name="move_id" invisible="1"/>
-                            <field name="contribution_type" readonly="state != 'draft'"/>
+                            <field name="contribution_type" invisible="1" force_save="1"/>
                             <field name="partner_id" readonly="state != 'draft'" options="{'no_create': True}"/>
                             <field name="number" readonly="state != 'draft'" placeholder="Ej. 202612000000057"/>
                         </group>
@@ -79,7 +79,7 @@
         <field name="arch" type="xml">
             <list string="Comprobantes">
                 <field name="number" string="Nro de Comprobante"/>
-                <field name="contribution_type"/>
+                <field name="contribution_type" optional="hide"/>
                 <field name="partner_id"/>
                 <field name="date"/>
                 <field name="date_accounting"/>

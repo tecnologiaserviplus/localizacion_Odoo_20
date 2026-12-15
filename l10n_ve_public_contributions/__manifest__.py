@@ -1,7 +1,7 @@
 {
     "name": "Venezuela - Timbre Fiscal y Responsabilidad Social (CRS)",
     "summary": "Registro y contabilización automática de retenciones de Ley de Timbre Fiscal (1x1000) y Aportes de Compromiso de Responsabilidad Social (CRS 3%) de clientes/entes públicos.",
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "license": "LGPL-3",
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
