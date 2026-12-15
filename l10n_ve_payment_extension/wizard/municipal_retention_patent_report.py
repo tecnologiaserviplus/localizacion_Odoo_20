@@ -1,4 +1,5 @@
 from odoo import models, fields, _
+from odoo.exceptions import UserError
 from datetime import date
 import xlsxwriter
 from io import BytesIO
@@ -39,7 +40,13 @@ class MunicipalRetentionPatentReport(models.TransientModel):
             }
         )
         if len(table) == 0:
-            return _("There is no data to show")
+            raise UserError(
+                _(
+                    "No hay datos que mostrar para el rango de fechas seleccionado. "
+                    "Verifique que las facturas de venta publicadas tengan productos/servicios "
+                    "con Actividad Económica asignada."
+                )
+            )
         worksheet2 = workbook.add_worksheet(nombre)
         worksheet2.set_column("A:Z", 20)
         worksheet2.set_row(0, 23, merge_format)

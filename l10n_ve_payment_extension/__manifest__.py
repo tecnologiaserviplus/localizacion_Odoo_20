@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accountant/Accountant",
-    "version": "20.0.2.0.3",
+    "version": "20.0.2.0.4",
     "depends": [
         "base",
         "account",
@@ -33,6 +33,7 @@
         "report/retention_line_report_views.xml",
         "report/retention_voucher_templates.xml",
         "report/retention_voucher_reports.xml",
+        "report/report_islr_dapreca.xml",
         "report/arcv_report.xml",
         "views/ir_sequence.xml",
         "views/res_config_settings.xml",
