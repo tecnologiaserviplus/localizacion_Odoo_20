@@ -3,7 +3,7 @@
     "summary": """
         Módulo de Facturación Venezuela
     """,
-    "version": "20.0.1.0.5",
+    "version": "20.0.1.0.6",
     "license": "LGPL-3",
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",

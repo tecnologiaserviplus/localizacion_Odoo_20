@@ -30,6 +30,23 @@ class ResCompany(models.Model):
     show_column_default_code_free_form = fields.Boolean(default=True)
     auto_select_debit_note_journal = fields.Boolean(default=False) 
     block_invoice_display_date_upper_than_date = fields.Boolean()
+    enable_contingency_sequence_alert = fields.Boolean(
+        string="Alertar duplicidad con Diario de Contingencia",
+        default=False,
+    )
+    contingency_check_journal_id = fields.Many2one(
+        "account.journal",
+        string="Diario de Contingencia de Ventas",
+        domain="[('type', '=', 'sale'), ('is_contingency', '=', True)]",
+    )
+    contingency_sequence_alert_mode = fields.Selection(
+        [
+            ("warning", "Solo alerta informativa"),
+            ("block", "Alerta y bloquear confirmación"),
+        ],
+        string="Modo de alerta de contingencia",
+        default="warning",
+    )
 
     def _create_missing_company_sequences(self, sequence_specs):
         """Create missing ir.sequence records per company from the given specs."""

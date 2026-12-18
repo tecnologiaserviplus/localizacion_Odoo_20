@@ -34,6 +34,19 @@ class ResConfigSettings(models.TransientModel):
         related="company_id.block_invoice_display_date_upper_than_date", 
         readonly=False
     )
+    enable_contingency_sequence_alert = fields.Boolean(
+        related="company_id.enable_contingency_sequence_alert",
+        readonly=False,
+    )
+    contingency_check_journal_id = fields.Many2one(
+        related="company_id.contingency_check_journal_id",
+        readonly=False,
+        domain="[('type', '=', 'sale'), ('is_contingency', '=', True), ('company_id', '=', company_id)]",
+    )
+    contingency_sequence_alert_mode = fields.Selection(
+        related="company_id.contingency_sequence_alert_mode",
+        readonly=False,
+    )
 
     @api.onchange("group_sales_invoicing_series")
     def onchange_group_sales_invoicing_series(self):

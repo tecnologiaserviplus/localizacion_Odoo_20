@@ -85,6 +85,32 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="col-12 col-lg-12 o_setting_box" id="l10n_ve_invoice_div_contingency_sequence_alert">
+                            <div class="o_setting_left_pane">
+                                <field name="enable_contingency_sequence_alert" class="oe_inline"/>
+                            </div>
+                            <div class="o_setting_right_pane">
+                                <label for="enable_contingency_sequence_alert" class="oe_inline"/>
+                                <div class="text-muted">
+                                    <span>Verifica si el próximo N° de Factura o N° de Control de un diario de ventas normal ya existe (en borrador o publicado) en el diario de contingencia configurado.</span>
+                                </div>
+                                <div class="content-group mt-2" invisible="not enable_contingency_sequence_alert">
+                                    <div class="row mt-2">
+                                        <label for="contingency_check_journal_id" class="col-lg-4 o_light_label"/>
+                                        <field name="contingency_check_journal_id"
+                                               class="col-lg-8"
+                                               required="enable_contingency_sequence_alert"
+                                               options="{'no_create': True}"/>
+                                    </div>
+                                    <div class="row mt-2">
+                                        <label for="contingency_sequence_alert_mode" class="col-lg-4 o_light_label"/>
+                                        <field name="contingency_sequence_alert_mode"
+                                               class="col-lg-8"
+                                               required="enable_contingency_sequence_alert"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </block>
                 </xpath>
             </field>

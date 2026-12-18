@@ -2,6 +2,7 @@ from datetime import datetime, date, timedelta
 import json
 import logging
 import calendar
+import re
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError, UserError
 from odoo.tools import format_date
@@ -53,10 +54,137 @@ class AccountMove(models.Model):
         compute="_compute_can_edit_sale_accounting_date",
     )
 
+    contingency_sequence_warning = fields.Text(
+        compute="_compute_contingency_sequence_warning",
+    )
+
     def _compute_can_edit_sale_accounting_date(self):
         can_edit = self.env.user.has_group("l10n_ve_invoice.group_edit_sale_accounting_date")
         for move in self:
             move.can_edit_sale_accounting_date = can_edit
+
+    @api.model
+    def _extract_sequence_number_key(self, value):
+        """Return (raw_clean, trailing_int_or_None) to compare invoice/control numbers regardless of zero padding."""
+        if not value or value == "/":
+            return ("", None)
+        cleaned = str(value).strip()
+        match = re.search(r"(\d+)$", cleaned)
+        return (cleaned, int(match.group(1)) if match else None)
+
+    @api.depends("state", "move_type", "journal_id", "company_id", "name", "correlative")
+    def _compute_contingency_sequence_warning(self):
+        state_labels = {"draft": _("Borrador"), "posted": _("Publicado")}
+        for move in self:
+            move.contingency_sequence_warning = False
+            company = move.company_id or self.env.company
+            contingency_journal = company.contingency_check_journal_id
+            if (
+                move.state != "draft"
+                or move.move_type != "out_invoice"
+                or not move.journal_id
+                or move.journal_id.type != "sale"
+                or move.journal_id.is_contingency
+                or move.journal_id.is_debit
+                or not company.enable_contingency_sequence_alert
+                or not contingency_journal
+            ):
+                continue
+
+            # Preview next invoice number from sale journal sequence (without advancing it)
+            next_inv_str = False
+            if (not move.name or move.name == "/") and move.journal_id.sequence_id:
+                seq = move.journal_id.sequence_id.sudo()
+                next_inv_str = seq.get_next_char(seq.number_next_actual)
+            elif move.name and move.name != "/":
+                next_inv_str = move.name
+
+            # Preview next control number (without advancing it)
+            next_ctrl_str = False
+            if not move.correlative:
+                if company.group_sales_invoicing_series and move.journal_id.series_correlative_sequence_id:
+                    cseq = move.journal_id.series_correlative_sequence_id.sudo()
+                    next_ctrl_str = cseq.get_next_char(cseq.number_next_actual)
+                else:
+                    cseq = self.env["ir.sequence"].sudo().search(
+                        [("code", "=", "invoice.correlative"), ("company_id", "=", company.id)],
+                        limit=1,
+                    )
+                    if cseq:
+                        next_ctrl_str = cseq.get_next_char(cseq.number_next_actual)
+            else:
+                next_ctrl_str = move.correlative
+
+            if not next_inv_str and not next_ctrl_str:
+                continue
+
+            domain = [
+                ("company_id", "=", company.id),
+                ("journal_id", "=", contingency_journal.id),
+                ("move_type", "=", "out_invoice"),
+                ("state", "in", ("draft", "posted")),
+            ]
+            origin_id = move._origin.id if move._origin else (move.id if isinstance(move.id, int) else False)
+            if origin_id:
+                domain.append(("id", "!=", origin_id))
+
+            contingency_moves = self.env["account.move"].sudo().search(domain)
+            if not contingency_moves:
+                continue
+
+            next_inv_clean, next_inv_int = self._extract_sequence_number_key(next_inv_str)
+            next_ctrl_clean, next_ctrl_int = self._extract_sequence_number_key(next_ctrl_str)
+
+            warnings = []
+            for cm in contingency_moves:
+                st_label = state_labels.get(cm.state, cm.state)
+                if next_inv_clean:
+                    cm_inv_clean, cm_inv_int = self._extract_sequence_number_key(cm.name)
+                    if cm_inv_clean and (
+                        cm_inv_clean == next_inv_clean
+                        or (next_inv_int is not None and cm_inv_int == next_inv_int)
+                    ):
+                        warnings.append(
+                            _(
+                                "El próximo N° de Factura (%(next_num)s) ya existe en el diario de contingencia "
+                                "'%(journal)s' (factura %(existing)s en estado %(state)s)."
+                            )
+                            % {
+                                "next_num": next_inv_str,
+                                "journal": contingency_journal.name,
+                                "existing": cm.name,
+                                "state": st_label,
+                            }
+                        )
+                        next_inv_clean = ""
+                if next_ctrl_clean:
+                    cm_ctrl_clean, cm_ctrl_int = self._extract_sequence_number_key(cm.correlative)
+                    if cm_ctrl_clean and (
+                        cm_ctrl_clean == next_ctrl_clean
+                        or (next_ctrl_int is not None and cm_ctrl_int == next_ctrl_int)
+                    ):
+                        warnings.append(
+                            _(
+                                "El próximo N° de Control (%(next_ctrl)s) ya existe en el diario de contingencia "
+                                "'%(journal)s' (control %(existing)s en estado %(state)s)."
+                            )
+                            % {
+                                "next_ctrl": next_ctrl_str,
+                                "journal": contingency_journal.name,
+                                "existing": cm.correlative,
+                                "state": st_label,
+                            }
+                        )
+                        next_ctrl_clean = ""
+                if not next_inv_clean and not next_ctrl_clean:
+                    break
+
+            if warnings:
+                move.contingency_sequence_warning = (
+                    " ".join(warnings)
+                    + " "
+                    + _("Modifique el 'Próximo número' de la secuencia correspondiente antes de confirmar para evitar duplicidad de correlativos.")
+                )
 
 
     @api.constrains('invoice_date_display', 'date')
@@ -127,6 +255,12 @@ class AccountMove(models.Model):
             return super().action_post()
             
         for record in self:
+            if (
+                record.company_id.enable_contingency_sequence_alert
+                and record.company_id.contingency_sequence_alert_mode == "block"
+                and record.contingency_sequence_warning
+            ):
+                raise ValidationError(record.contingency_sequence_warning)
             if record.company_id.account_fiscal_country_id.code != 'VE':
                 continue
             if record.move_type in ("out_invoice", "in_invoice", "out_refund", "in_refund"):
