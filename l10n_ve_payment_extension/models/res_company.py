@@ -1,5 +1,23 @@
 from odoo import api, fields, models
 
+RETENTION_CONTROL_SEQUENCES = (
+    {
+        "name": "Numero de control retenciones IVA",
+        "code": "retention.iva.control.number",
+        "padding": 8,
+    },
+    {
+        "name": "Numero de control retenciones ISLR",
+        "code": "retention.islr.control.number",
+        "padding": 5,
+    },
+    {
+        "name": "Numero de control retenciones Municipal",
+        "code": "retention.municipal.control.number",
+        "padding": 5,
+    },
+)
+
 
 class ResCompany(models.Model):
     _inherit = "res.company"
@@ -60,3 +78,18 @@ class ResCompany(models.Model):
         string="Header 2 for voucher of municipal retention", 
         default="Industria, Comercio, Servicios o de Índole Similar en el Municipio Libertador del Distrito Capital, publicada en la Gaceta Municipal N° 5030 del 08/02/2024."
     )
+
+    def _create_retention_control_sequences(self):
+        """Ensure retention control sequences exist for each company in self."""
+        return self._create_missing_company_sequences(RETENTION_CONTROL_SEQUENCES)
+
+    @api.model
+    def create_missing_retention_control_sequences(self):
+        """Create missing retention control sequences for all existing companies."""
+        return self.sudo().search([])._create_retention_control_sequences()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        companies = super().create(vals_list)
+        companies._create_retention_control_sequences()
+        return companies

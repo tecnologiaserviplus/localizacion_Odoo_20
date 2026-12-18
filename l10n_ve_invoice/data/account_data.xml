@@ -16,4 +16,6 @@
         </record>
     </data>
 
+    <function model="res.company" name="create_missing_invoice_control_sequences"/>
+
 </odoo>
