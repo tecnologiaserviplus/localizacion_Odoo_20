@@ -14,4 +14,9 @@
             <field name="name">Edit Taxes on Invoice Lines</field>
         </record>
     </data>
+    <data noupdate="1">
+        <record id="group_edit_sale_accounting_date" model="res.groups">
+            <field name="name">Modificar Fecha Contable en Facturas de Venta</field>
+        </record>
+    </data>
 </odoo>

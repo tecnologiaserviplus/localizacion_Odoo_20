@@ -49,6 +49,15 @@ class AccountMove(models.Model):
         compute="_compute_entry_in_period",
     )
 
+    can_edit_sale_accounting_date = fields.Boolean(
+        compute="_compute_can_edit_sale_accounting_date",
+    )
+
+    def _compute_can_edit_sale_accounting_date(self):
+        can_edit = self.env.user.has_group("l10n_ve_invoice.group_edit_sale_accounting_date")
+        for move in self:
+            move.can_edit_sale_accounting_date = can_edit
+
 
     @api.constrains('invoice_date_display', 'date')
     def _check_invoice_date_display_purchases(self):
