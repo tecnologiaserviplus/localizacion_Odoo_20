@@ -1182,16 +1182,16 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
     def _get_book_column_width(self, field):
         field_key = field.get("field", "")
         width_map = {
-            "index": 6,
+            "index": 10,
             "document_date": 11,
             "vat": 13,
             "partner_name": 32,
-            "move_type": 8,
+            "move_type": 14,
             "invoice_number": 13,
             "credit_note_number": 13,
             "debit_note_number": 13,
             "correlative": 14,
-            "transaction_type": 9,
+            "transaction_type": 13,
             "number_invoice_affected": 13,
             "reduced_aliquot": 8,
             "general_aliquot": 8,
