@@ -22,7 +22,7 @@
             <field name="model">account.retention</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">l10n_ve_payment_extension.template_islr_inversiones</field>
-            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_portrait_letter"/>
+            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_dapreca_landscape"/>
             <field name="binding_model_id" ref="model_account_retention"/>
             <field name="binding_type">report</field>
             <field name="print_report_name">'Comprobante_ISLR_Inversiones_' + ((object.number or 'BORRADOR').replace('/', '_'))</field>
@@ -33,7 +33,7 @@
             <field name="model">account.retention</field>
             <field name="report_type">qweb-pdf</field>
             <field name="report_name">l10n_ve_payment_extension.template_islr_galpego</field>
-            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_portrait_letter"/>
+            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_dapreca_landscape"/>
             <field name="binding_model_id" ref="model_account_retention"/>
             <field name="binding_type">report</field>
             <field name="print_report_name">'Comprobante_ISLR_Galpego_' + ((object.number or 'BORRADOR').replace('/', '_'))</field>
@@ -134,10 +134,10 @@
                             </style>
 
                             <!-- Marca de agua Anulada / Borrador -->
-                            <div t-if="retention.state == 'cancel'" style="position: absolute; top: 260px; left: 95px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.08; transform: rotate(-25deg); z-index: 0;">
+                            <div t-if="retention.state == 'cancel'" style="position: absolute; top: 150px; left: 220px; font-size: 95pt; font-weight: bold; color: #000000; opacity: 0.08; transform: rotate(-20deg); z-index: 0;">
                                 ANULADA
                             </div>
-                            <div t-elif="retention.state == 'draft'" style="position: absolute; top: 260px; left: 75px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.07; transform: rotate(-25deg); z-index: 0;">
+                            <div t-elif="retention.state == 'draft'" style="position: absolute; top: 150px; left: 200px; font-size: 95pt; font-weight: bold; color: #000000; opacity: 0.07; transform: rotate(-20deg); z-index: 0;">
                                 BORRADOR
                             </div>
 
@@ -326,15 +326,15 @@
                             </table>
 
                             <!-- FIRMAS Y SELLO HÚMEDO -->
-                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-top: 50px; page-break-inside: avoid;">
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-top: 24px; page-break-inside: avoid;">
                                 <tr>
                                     <td style="width: 44%; text-align: center; vertical-align: bottom; padding: 0 18px;">
-                                        <div style="height: 105px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px;">
+                                        <div style="height: 92px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px;">
                                             <t t-if="retention.get_signature()">
-                                                <img t-att-src="'data:image/png;base64,%s' % retention.get_signature()" style="max-height: 100px; max-width: 220px;" alt="Firma y Sello"/>
+                                                <img t-att-src="'data:image/png;base64,%s' % retention.get_signature()" style="max-height: 90px; max-width: 220px;" alt="Firma y Sello"/>
                                             </t>
                                             <t t-else="">
-                                                <img t-att-src="fallback_stamp_path" style="max-height: 100px; max-width: 220px;" alt="Sello Húmedo"/>
+                                                <img t-att-src="fallback_stamp_path" style="max-height: 90px; max-width: 220px;" alt="Sello Húmedo"/>
                                             </t>
                                         </div>
                                         <div class="islr_sign_line">
@@ -343,7 +343,7 @@
                                     </td>
                                     <td style="width: 12%;"/>
                                     <td style="width: 44%; text-align: center; vertical-align: bottom; padding: 0 18px;">
-                                        <div style="height: 105px; margin-bottom: 4px;"/>
+                                        <div style="height: 92px; margin-bottom: 4px;"/>
                                         <div class="islr_sign_line">
                                             Firma Del Beneficiario
                                         </div>
