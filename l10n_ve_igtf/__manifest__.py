@@ -19,7 +19,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accounting/Accounting",
-    "version": "20.0.1.2.2",
+    "version": "20.0.1.2.3",
 
     "depends": [
         "base",
