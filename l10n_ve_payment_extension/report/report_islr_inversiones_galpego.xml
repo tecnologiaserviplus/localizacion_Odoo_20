@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="paperformat_islr_portrait_letter" model="report.paperformat">
+            <field name="name">Comprobante ISLR (Carta Vertical)</field>
+            <field name="default" eval="False"/>
+            <field name="format">Letter</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">10</field>
+            <field name="margin_bottom">10</field>
+            <field name="margin_left">12</field>
+            <field name="margin_right">12</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">96</field>
+        </record>
+    </data>
+
+    <data>
+        <record id="action_report_islr_inversiones" model="ir.actions.report">
+            <field name="name">Comprobante ISLR Inversiones Ghalmaca</field>
+            <field name="model">account.retention</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_ve_payment_extension.template_islr_inversiones</field>
+            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_portrait_letter"/>
+            <field name="binding_model_id" ref="model_account_retention"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Comprobante_ISLR_Inversiones_' + ((object.number or 'BORRADOR').replace('/', '_'))</field>
+        </record>
+
+        <record id="action_report_islr_galpego" model="ir.actions.report">
+            <field name="name">Comprobante ISLR Galpego</field>
+            <field name="model">account.retention</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">l10n_ve_payment_extension.template_islr_galpego</field>
+            <field name="paperformat_id" ref="l10n_ve_payment_extension.paperformat_islr_portrait_letter"/>
+            <field name="binding_model_id" ref="model_account_retention"/>
+            <field name="binding_type">report</field>
+            <field name="print_report_name">'Comprobante_ISLR_Galpego_' + ((object.number or 'BORRADOR').replace('/', '_'))</field>
+        </record>
+
+        <!-- PLANTILLA BASE COMPARTIDA (Inversiones Ghalmaca / Galpego) -->
+        <template id="template_islr_portrait_base">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="retention">
+                    <t t-set="company" t-value="retention.company_id"/>
+                    <t t-set="partner" t-value="retention.partner_id"/>
+                    <t t-set="ves_currency" t-value="retention.env.ref('base.VES')"/>
+                    <t t-set="foreign_is_ves" t-value="company.foreign_currency_id == ves_currency"/>
+
+                    <t t-set="company_addr_parts" t-value="[p for p in [company.street, company.street2, company.city, company.state_id.name if company.state_id else '', company.zip] if p]"/>
+                    <t t-set="company_addr" t-value="', '.join(company_addr_parts)"/>
+
+                    <t t-set="partner_addr_parts" t-value="[p for p in [partner.street, partner.street2, partner.city, partner.state_id.name if partner.state_id else '', partner.zip] if p]"/>
+                    <t t-set="partner_addr" t-value="', '.join(partner_addr_parts)"/>
+
+                    <t t-set="partner_rif" t-value="((partner.prefix_vat or '') + '-' + (partner.vat or '')).strip('-') if ('prefix_vat' in partner._fields and partner.prefix_vat) else (partner.vat or '')"/>
+                    <t t-set="company_rif" t-value="company.vat or ''"/>
+
+                    <t t-set="meses_es" t-value="{1: 'enero', 2: 'febrero', 3: 'marzo', 4: 'abril', 5: 'mayo', 6: 'junio', 7: 'julio', 8: 'agosto', 9: 'septiembre', 10: 'octubre', 11: 'noviembre', 12: 'diciembre'}"/>
+                    <t t-set="fecha_ret_larga" t-value="('%02d de %s del %d' % (retention.date.day, meses_es.get(retention.date.month, ''), retention.date.year)) if retention.date else ''"/>
+                    <t t-set="periodo_ret" t-value="retention.date.strftime('%Y%m') if retention.date else ''"/>
+                    <t t-set="num_comp" t-value="retention.number or ''"/>
+                    <t t-set="num_correlativo" t-value="num_comp[6:] if (num_comp and len(num_comp) &gt; 6 and num_comp[:6].isdigit()) else num_comp"/>
+
+                    <t t-call="web.basic_layout">
+                        <div class="page ve_islr_portrait_page" style="font-family: Arial, Helvetica, sans-serif; font-size: 9.5pt; color: #000000; position: relative;">
+                            <style type="text/css">
+                                .ve_islr_portrait_page table,
+                                .ve_islr_portrait_page thead,
+                                .ve_islr_portrait_page tbody,
+                                .ve_islr_portrait_page tr,
+                                .ve_islr_portrait_page th,
+                                .ve_islr_portrait_page td {
+                                    border: 0 none !important;
+                                    border-top: 0 none !important;
+                                    border-right: 0 none !important;
+                                    border-bottom: 0 none !important;
+                                    border-left: 0 none !important;
+                                    box-shadow: none !important;
+                                }
+                                .ve_islr_portrait_page .islr_main_title {
+                                    text-align: center;
+                                    font-size: 12pt;
+                                    font-weight: bold;
+                                    letter-spacing: 0.4px;
+                                    padding: 6px 0;
+                                    margin: 10px 0 8px 0;
+                                    border-top: 1.5px solid #000000 !important;
+                                    border-bottom: 1.5px solid #000000 !important;
+                                }
+                                .ve_islr_portrait_page .islr_section_bar {
+                                    font-weight: bold;
+                                    font-size: 9.5pt;
+                                    background-color: #e6e6e6 !important;
+                                    padding: 4px 8px;
+                                    border-top: 1px solid #000000 !important;
+                                    border-bottom: 1px solid #000000 !important;
+                                    margin-top: 10px;
+                                    margin-bottom: 6px;
+                                }
+                                .ve_islr_portrait_page table.islr_detail_table th {
+                                    background-color: #e6e6e6 !important;
+                                    border-top: 1.5px solid #000000 !important;
+                                    border-bottom: 1.5px solid #000000 !important;
+                                    padding: 6px 5px;
+                                    font-weight: bold;
+                                    font-size: 8.6pt;
+                                }
+                                .ve_islr_portrait_page table.islr_detail_table tbody td {
+                                    border-bottom: 1px solid #bfbfbf !important;
+                                    padding: 7px 5px;
+                                    font-size: 8.6pt;
+                                    vertical-align: middle;
+                                }
+                                .ve_islr_portrait_page table.islr_summary_table td {
+                                    padding: 5px 6px;
+                                    font-size: 9.2pt;
+                                }
+                                .ve_islr_portrait_page table.islr_summary_table tr.summary_total_row td {
+                                    border-top: 1.5px solid #000000 !important;
+                                    border-bottom: 1.5px solid #000000 !important;
+                                    background-color: #f2f2f2 !important;
+                                    font-weight: bold;
+                                    font-size: 9.8pt;
+                                }
+                                .ve_islr_portrait_page .islr_sign_line {
+                                    border-top: 1px solid #000000 !important;
+                                    padding-top: 5px;
+                                    text-align: center;
+                                    font-weight: bold;
+                                    font-size: 9pt;
+                                }
+                            </style>
+
+                            <!-- Marca de agua Anulada / Borrador -->
+                            <div t-if="retention.state == 'cancel'" style="position: absolute; top: 260px; left: 95px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.08; transform: rotate(-25deg); z-index: 0;">
+                                ANULADA
+                            </div>
+                            <div t-elif="retention.state == 'draft'" style="position: absolute; top: 260px; left: 75px; font-size: 90pt; font-weight: bold; color: #000000; opacity: 0.07; transform: rotate(-25deg); z-index: 0;">
+                                BORRADOR
+                            </div>
+
+                            <!-- ENCABEZADO: DATOS EMPRESA IZQUIERDA + LOGO DERECHA -->
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-bottom: 4px;">
+                                <tr>
+                                    <td style="width: 66%; vertical-align: top; padding-right: 10px;">
+                                        <div style="font-size: 12.5pt; font-weight: bold; text-transform: uppercase; margin-bottom: 4px;">
+                                            <t t-out="company.name or ''"/>
+                                        </div>
+                                        <div style="font-size: 8.5pt; text-transform: uppercase; line-height: 1.35; margin-bottom: 3px;">
+                                            <t t-out="company_addr"/>
+                                        </div>
+                                        <div style="font-size: 9pt; font-weight: bold; text-transform: uppercase;">
+                                            R.I.F: <t t-out="company_rif"/>
+                                        </div>
+                                    </td>
+                                    <td style="width: 34%; vertical-align: middle; text-align: right;">
+                                        <t t-if="company.logo">
+                                            <img t-att-src="image_data_uri(company.logo)" style="max-height: 76px; max-width: 210px;" alt="Logo Empresa"/>
+                                        </t>
+                                        <t t-else="">
+                                            <img t-att-src="fallback_logo_path" style="max-height: 76px; max-width: 210px;" alt="Logo Empresa"/>
+                                        </t>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- TÍTULO PRINCIPAL -->
+                            <div class="islr_main_title">
+                                COMPROBANTE DE RETENCION DE IMPUESTO SOBRE LA RENTA
+                            </div>
+
+                            <!-- N° COMPROBANTE Y FECHA DE RETENCIÓN -->
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9.2pt;">
+                                <tr>
+                                    <td style="width: 24%; font-weight: bold; padding: 3px 4px;">Comprobante Nº:</td>
+                                    <td style="width: 36%; font-weight: bold; font-size: 10.2pt; padding: 3px 4px;">
+                                        <t t-if="num_comp">
+                                            <t t-out="num_comp"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-out="periodo_ret"/>
+                                        </t>
+                                    </td>
+                                    <td style="width: 18%; font-weight: bold; text-align: right; padding: 3px 6px;">Período:</td>
+                                    <td style="width: 22%; text-align: right; padding: 3px 4px;">
+                                        <t t-out="periodo_ret"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 3px 4px;">Fecha de Retención:</td>
+                                    <td colspan="3" style="padding: 3px 4px;">
+                                        <t t-out="fecha_ret_larga"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- DATOS DEL BENEFICIARIO -->
+                            <div class="islr_section_bar">DATOS DEL BENEFICIARIO</div>
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 9pt;">
+                                <tr>
+                                    <td style="width: 20%; font-weight: bold; padding: 3px 6px 3px 4px; vertical-align: top;">Razón Social:</td>
+                                    <td style="width: 80%; padding: 3px 4px; vertical-align: top; text-transform: uppercase;">
+                                        <t t-out="partner.name or ''"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 3px 6px 3px 4px; vertical-align: top;">R.I.F.:</td>
+                                    <td style="padding: 3px 4px; vertical-align: top; text-transform: uppercase;">
+                                        <t t-out="partner_rif"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 3px 6px 3px 4px; vertical-align: top;">Dirección:</td>
+                                    <td style="padding: 3px 4px; vertical-align: top; text-transform: uppercase; line-height: 1.35;">
+                                        <t t-out="partner_addr"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 3px 6px 3px 4px; vertical-align: top;">Teléfonos:</td>
+                                    <td style="padding: 3px 4px; vertical-align: top;">
+                                        <t t-out="partner.phone or ''"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- DATOS DE LA RETENCIÓN -->
+                            <div class="islr_section_bar">DATOS DE LA RETENCION</div>
+                            <table class="table-borderless islr_detail_table" style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%; text-align: center;">Tipo Doc.</th>
+                                        <th style="width: 22%; text-align: center;">Detalle del Documento</th>
+                                        <th style="width: 8%; text-align: center;">Código</th>
+                                        <th style="width: 30%; text-align: left;">Detalle de la Retención</th>
+                                        <th style="width: 15%; text-align: right;">Base de la Retención</th>
+                                        <th style="width: 15%; text-align: right;">Impuesto Retenido</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="sum_base" t-value="0.0"/>
+                                    <t t-set="sum_sub" t-value="0.0"/>
+                                    <t t-set="sum_ret" t-value="0.0"/>
+                                    <t t-set="last_pct" t-value="0.0"/>
+
+                                    <t t-foreach="retention.retention_line_ids" t-as="line">
+                                        <t t-set="inv" t-value="line.move_id"/>
+                                        <t t-set="is_refund" t-value="inv.move_type in ('in_refund', 'out_refund')"/>
+                                        <t t-set="sign" t-value="-1.0 if is_refund else 1.0"/>
+
+                                        <t t-set="doc_base" t-value="(line.foreign_invoice_amount if foreign_is_ves else line.invoice_amount) * sign"/>
+                                        <t t-set="doc_ret" t-value="(line.foreign_retention_amount if foreign_is_ves else line.retention_amount) * sign"/>
+                                        <t t-set="doc_sub" t-value="line.related_amount_subtract_fees or 0.0"/>
+                                        <t t-set="doc_pct" t-value="line.related_percentage_fees or 0.0"/>
+
+                                        <t t-set="sum_base" t-value="sum_base + doc_base"/>
+                                        <t t-set="sum_sub" t-value="sum_sub + doc_sub"/>
+                                        <t t-set="sum_ret" t-value="sum_ret + doc_ret"/>
+                                        <t t-set="last_pct" t-value="doc_pct"/>
+
+                                        <t t-set="ret_code" t-value="line._get_code_of_retention() or ''"/>
+                                        <t t-set="concept_name" t-value="line.payment_concept_id.name or ''"/>
+                                        <t t-set="doc_type_lbl" t-value="'N/C' if is_refund else ('N/D' if (inv.journal_id and 'is_debit' in inv.journal_id._fields and inv.journal_id.is_debit) else 'FAC')"/>
+                                        <t t-set="doc_num" t-value="inv.ref or inv.name or ''"/>
+                                        <t t-set="doc_ctrl" t-value="inv.correlative or ''"/>
+                                        <t t-set="doc_detail" t-value="(doc_num + (' / ' + doc_ctrl if doc_ctrl else '')).strip(' /')"/>
+
+                                        <tr>
+                                            <td style="text-align: center; white-space: nowrap;">
+                                                <t t-out="doc_type_lbl"/>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <t t-out="doc_detail"/>
+                                            </td>
+                                            <td style="text-align: center; white-space: nowrap;">
+                                                <t t-out="ret_code"/>
+                                            </td>
+                                            <td style="text-align: left;">
+                                                <t t-out="concept_name"/>
+                                            </td>
+                                            <td style="text-align: right; white-space: nowrap;">
+                                                <t t-out="'{:,.2f}'.format(doc_base)"/>
+                                            </td>
+                                            <td style="text-align: right; white-space: nowrap; font-weight: bold;">
+                                                <t t-out="'{:,.2f}'.format(doc_ret)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+
+                            <!-- RESUMEN DE RETENCIÓN -->
+                            <table class="table-borderless islr_summary_table" style="width: 100%; border-collapse: collapse; margin-top: 12px; margin-bottom: 24px;">
+                                <tr>
+                                    <td style="width: 18%; font-weight: bold;">Conceptos:</td>
+                                    <td style="width: 52%;">
+                                        <t t-out="'{:,.2f}%'.format(last_pct)"/> de Retención sobre la base
+                                    </td>
+                                    <td style="width: 15%; text-align: right; font-weight: bold;">
+                                        <t t-out="'{:,.2f}'.format(sum_base)"/>
+                                    </td>
+                                    <td style="width: 15%;"/>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="font-weight: bold; padding-top: 10px;">Base de la Retención</td>
+                                    <td style="text-align: right; padding-top: 10px;">
+                                        <t t-out="'{:,.2f}'.format(sum_base)"/>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="font-weight: bold;">Menos: Sustraendo</td>
+                                    <td style="text-align: right;">
+                                        <t t-out="'{:,.2f}'.format(sum_sub)"/>
+                                    </td>
+                                    <td/>
+                                </tr>
+                                <tr class="summary_total_row">
+                                    <td colspan="2">Impuesto Retenido</td>
+                                    <td/>
+                                    <td style="text-align: right; white-space: nowrap;">
+                                        <t t-out="'{:,.2f}'.format(sum_ret)"/>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- FIRMAS Y SELLO HÚMEDO -->
+                            <table class="table-borderless" style="width: 100%; border-collapse: collapse; margin-top: 50px; page-break-inside: avoid;">
+                                <tr>
+                                    <td style="width: 44%; text-align: center; vertical-align: bottom; padding: 0 18px;">
+                                        <div style="height: 105px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 4px;">
+                                            <t t-if="retention.get_signature()">
+                                                <img t-att-src="'data:image/png;base64,%s' % retention.get_signature()" style="max-height: 100px; max-width: 220px;" alt="Firma y Sello"/>
+                                            </t>
+                                            <t t-else="">
+                                                <img t-att-src="fallback_stamp_path" style="max-height: 100px; max-width: 220px;" alt="Sello Húmedo"/>
+                                            </t>
+                                        </div>
+                                        <div class="islr_sign_line">
+                                            Firma Agente de Retención
+                                        </div>
+                                    </td>
+                                    <td style="width: 12%;"/>
+                                    <td style="width: 44%; text-align: center; vertical-align: bottom; padding: 0 18px;">
+                                        <div style="height: 105px; margin-bottom: 4px;"/>
+                                        <div class="islr_sign_line">
+                                            Firma Del Beneficiario
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </template>
+
+        <!-- PLANTILLA INVERSIONES GHALMACA, C.A. -->
+        <template id="template_islr_inversiones">
+            <t t-set="fallback_logo_path" t-value="'/l10n_ve_payment_extension/static/src/img/inversiones_islr_logo.png'"/>
+            <t t-set="fallback_stamp_path" t-value="'/l10n_ve_payment_extension/static/src/img/inversiones_islr_sello.png'"/>
+            <t t-call="l10n_ve_payment_extension.template_islr_portrait_base"/>
+        </template>
+
+        <!-- PLANTILLA GALPEGO, C.A. -->
+        <template id="template_islr_galpego">
+            <t t-set="fallback_logo_path" t-value="'/l10n_ve_payment_extension/static/src/img/galpego_islr_logo.png'"/>
+            <t t-set="fallback_stamp_path" t-value="'/l10n_ve_payment_extension/static/src/img/galpego_islr_sello.png'"/>
+            <t t-call="l10n_ve_payment_extension.template_islr_portrait_base"/>
+        </template>
+    </data>
+</odoo>
