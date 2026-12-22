@@ -1356,8 +1356,9 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
 
             col = utility.xl_col_to_name(index)
             if field.get("format") == "number" or field_key == "igtf":
+                col_sum = sum(float(line.get(field_key) or 0.0) for line in sale_book_lines)
                 worksheet.write_formula(
-                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"]
+                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"], col_sum
                 )
         
         merge_format_base = workbook.add_format(
@@ -1510,8 +1511,9 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
 
             col = utility.xl_col_to_name(index)
             if field.get("format") == "number" or field_key == "igtf":
+                col_sum = sum(float(line.get(field_key) or 0.0) for line in purchase_book_lines)
                 worksheet.write_formula(
-                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"]
+                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"], col_sum
                 )
         
         self.generate_book_resume(worksheet, total_idx, merge_format, cell_formats, last_col_index)
@@ -1556,6 +1558,9 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
             else self._resume_sale_book_fields(moves)
         )
 
+        col_totals = [0.0, 0.0, 0.0, 0.0]
+        seen_total_row = False
+
         for idx, resume in enumerate(resume_columns):
             row_resume = (index_to_start + 4) + idx
             excel_row = row_resume + 1
@@ -1565,22 +1570,34 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
             worksheet.write(row_resume, 0, idx + 1, text_center_fmt)
             worksheet.merge_range(row_resume, 1, row_resume, 3, resume.get("name"), text_wrap_fmt)
 
-            for idx_line, line in enumerate(resume.get("values")):
-                worksheet.write(row_resume, 4 + idx_line, line, row_num_fmt)
+            raw_vals = [float(v or 0.0) for v in (resume.get("values") or [0.0, 0.0, 0.0, 0.0])]
+            while len(raw_vals) < 4:
+                raw_vals.append(0.0)
 
             if is_total_row:
+                seen_total_row = True
                 first_excel_row = index_to_start + 5
                 prev_excel_row = row_resume
-                for col_i, col_letter in ((4, "E"), (5, "F"), (6, "G"), (7, "H")):
+                for i, (col_i, col_letter) in enumerate(((4, "E"), (5, "F"), (6, "G"), (7, "H"))):
                     worksheet.write_formula(
                         row_resume,
                         col_i,
                         f"=SUM({col_letter}{first_excel_row}:{col_letter}{prev_excel_row})",
                         row_num_fmt,
+                        col_totals[i],
                     )
+                net_base = col_totals[0] + col_totals[2]
+                net_tax = col_totals[1] + col_totals[3]
+            else:
+                for idx_line, val in enumerate(raw_vals[:4]):
+                    worksheet.write(row_resume, 4 + idx_line, val, row_num_fmt)
+                    if not seen_total_row:
+                        col_totals[idx_line] += val
+                net_base = raw_vals[0] + raw_vals[2]
+                net_tax = raw_vals[1] + raw_vals[3]
 
-            worksheet.write_formula(row_resume, 8, f"=E{excel_row}+G{excel_row}", row_num_fmt)
-            worksheet.write_formula(row_resume, 9, f"=F{excel_row}+H{excel_row}", row_num_fmt)
+            worksheet.write_formula(row_resume, 8, f"=E{excel_row}+G{excel_row}", row_num_fmt, net_base)
+            worksheet.write_formula(row_resume, 9, f"=F{excel_row}+H{excel_row}", row_num_fmt, net_tax)
 
     def _get_sale_book_field_groups(self):
         company = self.company_id
