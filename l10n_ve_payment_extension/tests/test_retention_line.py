@@ -158,6 +158,47 @@ class TestRetentionFlows(TransactionCase):
         if "foreign_amount_untaxed" in (invoice.tax_totals or {}):
             self.assertAlmostEqual(line.foreign_invoice_amount, 500.0, places=2)
 
+    def test_islr_mixed_invoice_excludes_non_islr_services(self):
+        """
+        Mixed supplier invoice with one service without ISLR payment_concept
+        and one service with ISLR payment_concept must compute invoice_amount
+        and retention_amount ONLY on the service carrying the payment_concept.
+        """
+        exempt_service = self.env["product.product"].create({
+            "name": "Cesta Ticket Alimentacion (Exento)",
+            "type": "service",
+            "payment_concept": False,
+        })
+        commission_service = self.env["product.product"].create({
+            "name": "Comision de Cestaticket",
+            "type": "service",
+            "payment_concept": self.payment_concept.id,
+        })
+
+        invoice = self.env["account.move"].create({
+            "partner_id": self.partner.id,
+            "move_type": "in_invoice",
+            "journal_id": self.journal.id,
+            "currency_id": self.currency.id,
+            "invoice_line_ids": [
+                (0, 0, {"product_id": exempt_service.id, "quantity": 1, "price_unit": 89854.80}),
+                (0, 0, {"product_id": commission_service.id, "quantity": 1, "price_unit": 898.55}),
+            ],
+        })
+        self._ensure_tax_totals(invoice)
+
+        auto_vals = invoice._prepare_auto_islr_retention_lines()
+        self.assertEqual(len(auto_vals), 1)
+        self.assertAlmostEqual(auto_vals[0]["invoice_amount"], 898.55, places=2)
+
+        line = self.env["account.retention.line"].create(auto_vals[0])
+        line.flush_recordset()
+        line.invalidate_recordset()
+
+        # Tariff in setUpClass is 3% -> 898.55 * 0.03 = 26.9565
+        self.assertAlmostEqual(line.invoice_amount, 898.55, places=2)
+        self.assertAlmostEqual(line.retention_amount, 898.55 * 0.03, places=2)
+
     def _ensure_tax_totals(self, move):
         """
         Gets/updates tax_totals in a way compatible across Odoo versions.

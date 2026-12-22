@@ -122,7 +122,6 @@ class AccountRetentionLine(models.Model):
     )
     foreign_invoice_total = fields.Float(string="Foreign total invoiced")
     foreign_iva_amount = fields.Float(string="Foreign IVA")
-    foreign_retention_amount = fields.Float()
     foreign_currency_rate = fields.Float(string="Rate")
 
     @api.onchange("move_id")
@@ -252,6 +251,78 @@ class AccountRetentionLine(models.Model):
 
         return type_person
 
+    def _get_islr_concept_invoice_amounts(self, move):
+        """Return (base_amount, foreign_base_amount) summed ONLY from service
+        invoice lines whose product has this line's ISLR payment_concept.
+
+        Returns None if the invoice has no service lines matching
+        self.payment_concept_id (manual ISLR retention flow).
+        """
+        self.ensure_one()
+        if not move or not self.payment_concept_id:
+            return None
+        matching_lines = move.invoice_line_ids.filtered(
+            lambda l: (
+                l.display_type == "product"
+                and l.product_id
+                and l.product_id.type == "service"
+                and l.product_id.payment_concept == self.payment_concept_id
+            )
+        )
+        if not matching_lines:
+            return None
+
+        company = move.company_id or self.company_id or self.env.company
+        is_vef_base = company.currency_id == self.env.ref("base.VES")
+        rate = move.foreign_rate or 1.0
+        base_total = 0.0
+        foreign_total = 0.0
+        for inv_line in matching_lines:
+            if inv_line.balance:
+                base_amt = abs(inv_line.balance)
+            elif inv_line.currency_id and inv_line.currency_id != company.currency_id:
+                base_amt = inv_line.currency_id._convert(
+                    inv_line.price_subtotal,
+                    company.currency_id,
+                    company,
+                    move.invoice_date or move.date or fields.Date.context_today(self),
+                )
+            else:
+                base_amt = inv_line.price_subtotal
+
+            if hasattr(inv_line, "foreign_subtotal") and inv_line.foreign_subtotal:
+                foreign_amt = abs(inv_line.foreign_subtotal)
+            elif is_vef_base:
+                foreign_amt = base_amt / rate if rate else base_amt
+            else:
+                foreign_amt = base_amt * rate
+
+            base_total += base_amt
+            foreign_total += foreign_amt
+        return base_total, foreign_total
+
+    def _assign_islr_invoice_amounts(self, move, islr_retention_lines):
+        """Assign invoice_amount and foreign_invoice_amount for supplier ISLR lines.
+
+        When the invoice contains service lines configured with this line's
+        payment concept, always restrict the taxable base to those lines so
+        exempt/non-ISLR items are never included. Otherwise fall back to the
+        manual single-line behavior.
+        """
+        self.ensure_one()
+        concept_amounts = self._get_islr_concept_invoice_amounts(self.move_id)
+        if concept_amounts is None and move and move != self.move_id:
+            concept_amounts = self._get_islr_concept_invoice_amounts(move)
+        if concept_amounts is not None:
+            self.invoice_amount, self.foreign_invoice_amount = concept_amounts
+        elif islr_retention_lines <= 1:
+            tax_totals = (move.tax_totals if move else None) or self.move_id.tax_totals or {}
+            self.invoice_amount = tax_totals.get("base_amount", 0.0)
+            self.foreign_invoice_amount = tax_totals.get("base_amount_foreign_currency", 0.0)
+        else:
+            self.invoice_amount = self.invoice_amount or 0
+            self.foreign_invoice_amount = self.foreign_invoice_amount or 0
+
     @api.depends("payment_concept_id", "move_id")
     def _compute_related_fields(self):
         """
@@ -275,7 +346,9 @@ class AccountRetentionLine(models.Model):
             for line in payment_concept:
                 if type_person.id == line.type_person_id.id:
                     move = record.move_id._origin or record.move_id
-                    islr_retention_lines = len(move.retention_islr_line_ids)
+                    islr_retention_lines = len(
+                        move.retention_islr_line_ids.filtered(lambda l: l.state != "cancel")
+                    )
                     if not line.tariff_id.accumulated_rate:
                         # compare the type_person_id of the partner with the type_person_id of the
                         # payment concept and set the related fields.
@@ -290,14 +363,7 @@ class AccountRetentionLine(models.Model):
                         if not record.retention_id or record.retention_id.type == "in_invoice":
                             # We don't want this fields to be computed when the retention is
                             # created from a customer invoice since they are filled by the user.
-                            if islr_retention_lines <= 1:
-                                record.invoice_amount = move.tax_totals["base_amount"]
-                                record.foreign_invoice_amount = move.tax_totals[
-                                "base_amount_foreign_currency"
-                                ]
-                            else:
-                                record.invoice_amount = record.invoice_amount or 0
-                                record.foreign_invoice_amount = record.foreign_invoice_amount or 0
+                            record._assign_islr_invoice_amounts(move, islr_retention_lines)
                     else:
                         invoice_date = record.move_id.invoice_date_display or fields.Date.today()
 
@@ -330,26 +396,55 @@ class AccountRetentionLine(models.Model):
                             lambda inv: bool(inv.retention_islr_line_ids)
                         )
 
+                        concept_amounts = record._get_islr_concept_invoice_amounts(record.move_id)
+                        if concept_amounts is None and move and move != record.move_id:
+                            concept_amounts = record._get_islr_concept_invoice_amounts(move)
+
                         sum_total_taxable_foreign = 0.0
                         total_taxable_base = 0.0
                         if record.company_id.currency_id == self.env.ref("base.USD"):
                             for invoice in previous_invoices:
-                                tax_totals = invoice.tax_totals
-                                groups_by_subtotal = tax_totals.get("groups_by_foreign_subtotal", {})
-                                for subtotal in tax_totals.get("subtotals", []):
+                                active_islr = invoice.retention_islr_line_ids.filtered(
+                                    lambda l: l.state != "cancel"
+                                )
+                                if active_islr:
+                                    sum_total_taxable_foreign += sum(
+                                        active_islr.mapped("foreign_invoice_amount")
+                                    )
+                                else:
+                                    tax_totals = invoice.tax_totals
+                                    groups_by_subtotal = tax_totals.get("groups_by_foreign_subtotal", {})
+                                    for subtotal in tax_totals.get("subtotals", []):
+                                        for group in groups_by_subtotal.get(subtotal.get("name"), []):
+                                            amount = float(group.get("tax_group_base_amount", 0.0))
+                                            sum_total_taxable_foreign += amount
+
+                            if concept_amounts is not None:
+                                sum_total_taxable_foreign += concept_amounts[1]
+                            else:
+                                current_tax_totals = record.move_id.tax_totals
+                                groups_by_subtotal = current_tax_totals.get("groups_by_foreign_subtotal", {})
+                                for subtotal in current_tax_totals.get("subtotals", []):
                                     for group in groups_by_subtotal.get(subtotal.get("name"), []):
-                                        amount = float(group.get("tax_group_base_amount", 0.0))
-                                        sum_total_taxable_foreign += amount
-                            
-                            current_tax_totals = record.move_id.tax_totals
-                            groups_by_subtotal = current_tax_totals.get("groups_by_foreign_subtotal", {})
-                            for subtotal in current_tax_totals.get("subtotals", []):
-                                for group in groups_by_subtotal.get(subtotal.get("name"), []):
-                                    sum_total_taxable_foreign += float(group.get("tax_group_base_amount", 0.0))
+                                        sum_total_taxable_foreign += float(group.get("tax_group_base_amount", 0.0))
 
                             total_taxable_base = sum_total_taxable_foreign / current_ut.value
                         else:
-                            total_taxable_base = (sum(previous_invoices.mapped('amount_untaxed'), record.move_id.amount_untaxed) or 0.0) / current_ut.value
+                            prev_base = 0.0
+                            for invoice in previous_invoices:
+                                active_islr = invoice.retention_islr_line_ids.filtered(
+                                    lambda l: l.state != "cancel"
+                                )
+                                if active_islr:
+                                    prev_base += sum(active_islr.mapped("invoice_amount"))
+                                else:
+                                    prev_base += invoice.amount_untaxed
+                            current_base = (
+                                concept_amounts[0]
+                                if concept_amounts is not None
+                                else (record.move_id.amount_untaxed or 0.0)
+                            )
+                            total_taxable_base = (prev_base + current_base) / current_ut.value
 
                         total_taxable_base = total_taxable_base * (line.percentage_tax_base / 100.0)
 
@@ -385,12 +480,7 @@ class AccountRetentionLine(models.Model):
                         if not record.retention_id or record.retention_id.type == "in_invoice":
                             # We don't want this fields to be computed when the retention is
                             # created from a customer invoice since they are filled by the user.
-                            if islr_retention_lines <= 1:
-                                record.invoice_amount = record.move_id.tax_totals["base_amount"]
-                                record.foreign_invoice_amount = record.move_id.tax_totals["base_amount_foreign_currency"]
-                            else:
-                                record.invoice_amount = record.invoice_amount or 0
-                                record.foreign_invoice_amount = record.foreign_invoice_amount or 0
+                            record._assign_islr_invoice_amounts(move, islr_retention_lines)
 
     @api.depends("invoice_amount", "foreign_invoice_amount")
     def _compute_amounts(self):
@@ -458,13 +548,19 @@ class AccountRetentionLine(models.Model):
                     if is_accumulated and concept_line[0].tariff_id.tax_unit_ids:
                         ut_value = concept_line[0].tariff_id.tax_unit_ids.value
 
+            # Ensure related fields (and concept-scoped invoice_amount) are computed
+            # before reading invoice_amount/foreign_invoice_amount.
+            pct_tax_base = record.related_percentage_tax_base
+            pct_fees = record.related_percentage_fees
+            amount_subtract_fees = record.related_amount_subtract_fees
+
             if is_accumulated and ut_value:
                 if not base_currency_is_vef:
                     base_vef = record.foreign_invoice_amount
                     base_ut = round(base_vef / ut_value, 2)
-                    aplicable_ut = round(base_ut * (record.related_percentage_tax_base / 100.0), 2)
-                    retention_ut = round(aplicable_ut * (record.related_percentage_fees / 100.0), 2)
-                    subtract_ut = round(record.related_amount_subtract_fees / ut_value, 2) if ut_value else 0.0
+                    aplicable_ut = round(base_ut * (pct_tax_base / 100.0), 2)
+                    retention_ut = round(aplicable_ut * (pct_fees / 100.0), 2)
+                    subtract_ut = round(amount_subtract_fees / ut_value, 2) if ut_value else 0.0
                     final_retention_vef = (retention_ut - subtract_ut) * ut_value
 
                     record.foreign_retention_amount = abs(final_retention_vef)
@@ -472,9 +568,9 @@ class AccountRetentionLine(models.Model):
                 else:
                     base_vef = record.invoice_amount
                     base_ut = round(base_vef / ut_value, 2)
-                    aplicable_ut = round(base_ut * (record.related_percentage_tax_base / 100.0), 2)
-                    retention_ut = round(aplicable_ut * (record.related_percentage_fees / 100.0), 2)
-                    subtract_ut = round(record.related_amount_subtract_fees / ut_value, 2) if ut_value else 0.0
+                    aplicable_ut = round(base_ut * (pct_tax_base / 100.0), 2)
+                    retention_ut = round(aplicable_ut * (pct_fees / 100.0), 2)
+                    subtract_ut = round(amount_subtract_fees / ut_value, 2) if ut_value else 0.0
                     final_retention_vef = (retention_ut - subtract_ut) * ut_value
 
                     record.retention_amount = final_retention_vef
@@ -483,21 +579,25 @@ class AccountRetentionLine(models.Model):
                 if not base_currency_is_vef:
                     record.retention_amount = (
                         record.invoice_amount
-                        * (record.related_percentage_tax_base / 100)
-                        * (record.related_percentage_fees / 100)
-                    ) - record.related_amount_subtract_fees / foreign_rate
+                        * (pct_tax_base / 100)
+                        * (pct_fees / 100)
+                    ) - amount_subtract_fees / foreign_rate
+                    record.foreign_retention_amount = abs((
+                        record.foreign_invoice_amount
+                        * (pct_tax_base / 100)
+                        * (pct_fees / 100)
+                    ) - amount_subtract_fees)
                 else:
                     record.retention_amount = (
                         record.invoice_amount
-                        * (record.related_percentage_tax_base / 100)
-                        * (record.related_percentage_fees / 100)
-                    ) - record.related_amount_subtract_fees
-
-                record.foreign_retention_amount = abs((
-                    record.foreign_invoice_amount
-                    * (record.related_percentage_tax_base / 100)
-                    * (record.related_percentage_fees / 100)
-                ) - record.related_amount_subtract_fees)
+                        * (pct_tax_base / 100)
+                        * (pct_fees / 100)
+                    ) - amount_subtract_fees
+                    record.foreign_retention_amount = abs((
+                        record.foreign_invoice_amount
+                        * (pct_tax_base / 100)
+                        * (pct_fees / 100)
+                    ) - (amount_subtract_fees / foreign_rate if foreign_rate else amount_subtract_fees))
 
     @api.onchange("economic_activity_id", "move_id")
     def onchange_economic_activity_id(self):

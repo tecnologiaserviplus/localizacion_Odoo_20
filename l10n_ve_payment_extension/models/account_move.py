@@ -233,11 +233,23 @@ class AccountMoveRetention(models.Model):
             ):
                 continue
             pc = line.product_id.payment_concept
-            base_amt = abs(line.balance) if line.balance else line.price_subtotal
-            if is_vef_base:
-                foreign_amt = line.foreign_subtotal if hasattr(line, "foreign_subtotal") and line.foreign_subtotal else (base_amt / rate if rate else base_amt)
+            if line.balance:
+                base_amt = abs(line.balance)
+            elif line.currency_id and line.currency_id != self.company_id.currency_id:
+                base_amt = line.currency_id._convert(
+                    line.price_subtotal,
+                    self.company_id.currency_id,
+                    self.company_id,
+                    self.invoice_date or self.date or fields.Date.context_today(self),
+                )
             else:
-                foreign_amt = line.foreign_subtotal if hasattr(line, "foreign_subtotal") and line.foreign_subtotal else (base_amt * rate)
+                base_amt = line.price_subtotal
+            if hasattr(line, "foreign_subtotal") and line.foreign_subtotal:
+                foreign_amt = abs(line.foreign_subtotal)
+            elif is_vef_base:
+                foreign_amt = base_amt / rate if rate else base_amt
+            else:
+                foreign_amt = base_amt * rate
             entry = grouped.setdefault(pc.id, {"base": 0.0, "foreign": 0.0})
             entry["base"] += base_amt
             entry["foreign"] += foreign_amt
@@ -291,14 +303,38 @@ class AccountMoveRetention(models.Model):
     def _onchange_invoice_line_ids_islr(self):
         for move in self:
             if (
-                move.move_type in ("in_invoice", "in_refund")
-                and move.state == "draft"
-                and not move.islr_voucher_number
-                and not move.retention_islr_line_ids.filtered(lambda l: l.state != "cancel")
+                move.move_type not in ("in_invoice", "in_refund")
+                or move.state != "draft"
+                or move.islr_voucher_number
             ):
-                auto_vals = move._prepare_auto_islr_retention_lines()
-                if auto_vals:
-                    move.retention_islr_line_ids = [Command.create(v) for v in auto_vals]
+                continue
+            auto_vals = move._prepare_auto_islr_retention_lines()
+            if not auto_vals:
+                continue
+            existing_draft = move.retention_islr_line_ids.filtered(
+                lambda l: l.state != "cancel" and not l.retention_id
+            )
+            existing_by_concept = {
+                l.payment_concept_id.id: l
+                for l in existing_draft
+                if l.payment_concept_id
+            }
+            commands = []
+            for v in auto_vals:
+                pc_id = v["payment_concept_id"]
+                if pc_id in existing_by_concept:
+                    existing_by_concept[pc_id].update({
+                        "invoice_amount": v["invoice_amount"],
+                        "foreign_invoice_amount": v["foreign_invoice_amount"],
+                        "invoice_total": v["invoice_total"],
+                        "foreign_invoice_total": v["foreign_invoice_total"],
+                        "retention_amount": v["retention_amount"],
+                        "foreign_retention_amount": v["foreign_retention_amount"],
+                    })
+                else:
+                    commands.append(Command.create(v))
+            if commands:
+                move.retention_islr_line_ids = commands
 
     def action_post(self):
         """
@@ -531,6 +567,9 @@ class AccountMoveRetention(models.Model):
             )
 
         retention = Retention.create(retention_vals)
+        if type_retention == "islr":
+            retention.retention_line_ids.flush_recordset()
+            retention.retention_line_ids._compute_retention_amount()
         payment.compute_retention_amount_from_retention_lines()
         return retention
 

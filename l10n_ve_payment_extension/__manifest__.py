@@ -7,7 +7,7 @@
     "author": "tecnologiaserviplus",
     "website": "https://serviplusve.com/",
     "category": "Accountant/Accountant",
-    "version": "20.0.2.0.5",
+    "version": "20.0.2.0.6",
     "depends": [
         "base",
         "account",
