@@ -1179,6 +1179,57 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
 
         return tax_result
 
+    def _get_book_column_width(self, field):
+        field_key = field.get("field", "")
+        width_map = {
+            "index": 6,
+            "document_date": 11,
+            "vat": 13,
+            "partner_name": 32,
+            "move_type": 8,
+            "invoice_number": 13,
+            "credit_note_number": 13,
+            "debit_note_number": 13,
+            "correlative": 14,
+            "transaction_type": 9,
+            "number_invoice_affected": 13,
+            "reduced_aliquot": 8,
+            "general_aliquot": 8,
+            "extend_aliquot": 8,
+            "reduced_aliquot_no_deductible": 8,
+            "general_aliquot_no_deductible": 8,
+            "extend_aliquot_no_deductible": 8,
+            "retention_date": 11,
+            "retention_number": 16,
+            "iva_withheld": 14,
+            "igtf": 13,
+            "mf_reportz": 11,
+            "mf_serial": 13,
+            "declaration_unique_of_customs": 14,
+            "import_file_number_purchase_international": 14,
+        }
+        if field_key in width_map:
+            return width_map[field_key]
+        if field.get("format") == "percent":
+            return 8
+        if field.get("format") == "number":
+            return 14
+        return 14
+
+    def _configure_book_worksheet_print_and_protection(self, worksheet, password_protection):
+        worksheet.set_landscape()
+        worksheet.set_paper(1)  # Letter (Carta)
+        worksheet.set_margins(left=0.25, right=0.25, top=0.35, bottom=0.35)
+        worksheet.fit_to_pages(1, 0)
+        worksheet.repeat_rows(0, 6)
+        worksheet.protect(
+            password=password_protection,
+            options={
+                "format_columns": True,
+                "format_rows": True,
+            },
+        )
+
     def generate_sales_book(self, company_id):
 
         self.company_id = company_id
@@ -1190,10 +1241,10 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         worksheet = workbook.add_worksheet()
 
         cell_bold = workbook.add_format(
-            {"bold": True, "center_across": True, "text_wrap": True, "bottom": True, "locked": True}
+            {"bold": True, "align": "center", "valign": "vcenter", "text_wrap": True, "bottom": True, "locked": True, "font_size": 10}
         )
         
-        base_style = {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "locked": True}
+        base_style = {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "text_wrap": True, "locked": True, "font_size": 9}
         format1 = workbook.add_format(base_style); format1.set_bg_color('#D9D9D9')
         format2 = workbook.add_format(base_style); format2.set_bg_color('#F4B183')
         format3 = workbook.add_format(base_style); format3.set_bg_color('#A9D18E')
@@ -1202,35 +1253,23 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         color_formats = [format1, format1, format2, format3, format4] 
         
         cell_formats = {
-            "number": workbook.add_format({"num_format": "#,##0.00", "locked": True}),
-            "percent": workbook.add_format({"num_format": "0.00%", "locked": True}),
+            "number": workbook.add_format({"num_format": "#,##0.00", "locked": True, "font_size": 9, "valign": "vcenter"}),
+            "percent": workbook.add_format({"num_format": "0.00%", "locked": True, "font_size": 9, "align": "center", "valign": "vcenter"}),
+            "text": workbook.add_format({"locked": True, "font_size": 9, "valign": "vcenter"}),
+            "text_wrap": workbook.add_format({"locked": True, "font_size": 9, "text_wrap": True, "valign": "vcenter"}),
+            "text_center": workbook.add_format({"locked": True, "font_size": 9, "align": "center", "valign": "vcenter"}),
+            "total_number": workbook.add_format({"num_format": "#,##0.00", "bold": True, "top": 1, "bottom": 6, "locked": True, "font_size": 9, "valign": "vcenter"}),
         }
-
-        worksheet.merge_range(
-            "C1:M1",
-            f"{self.company_id.name} - {self.company_id.vat}",
-            workbook.add_format({"bold": True, "center_across": True, "font_size": 18, "locked": True}),
-        )
-        worksheet.merge_range(
-            "C2:M2",
-            f"Direccion:  {self.company_id.street}",
-            cell_bold,
-        )
-        worksheet.merge_range("C3:M3", "Libro de Ventas", cell_bold)
-        worksheet.merge_range(
-            "C4:M4",
-            (
-                f"Desde {self._format_date(self.date_from)}"
-                f" Hasta {self._format_date(self.date_to)}"
-            ),
-            cell_bold,
-        )
+        center_fields = {"index", "document_date", "vat", "move_type", "transaction_type", "retention_date"}
 
         sale_groups = self._get_sale_book_field_groups()
         flat_fields = []
         current_col_index = 0
         color_index = 0 
         last_col_index = 0 
+
+        worksheet.set_row(5, 20)
+        worksheet.set_row(6, 28)
 
         for group in sale_groups:
             group_fields = group['fields']
@@ -1262,47 +1301,71 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
                 
                 worksheet.write(6, col_index, field.get("name"), header_format) 
                 
-                worksheet.set_column(col_index, col_index, 25)
+                worksheet.set_column(col_index, col_index, self._get_book_column_width(field))
                 flat_fields.append(field)
                 
                 current_col_index += 1
             
             color_index += 1 
         
-        last_col_index = current_col_index - 1 
+        last_col_index = max(current_col_index - 1, 0)
+        last_col_name = utility.xl_col_to_name(last_col_index)
+
+        worksheet.merge_range(
+            f"A1:{last_col_name}1",
+            f"{self.company_id.name} - {self.company_id.vat}",
+            workbook.add_format({"bold": True, "align": "center", "valign": "vcenter", "font_size": 14, "locked": True}),
+        )
+        worksheet.merge_range(
+            f"A2:{last_col_name}2",
+            f"Direccion:  {self.company_id.street or ''}",
+            cell_bold,
+        )
+        worksheet.merge_range(f"A3:{last_col_name}3", "Libro de Ventas", cell_bold)
+        worksheet.merge_range(
+            f"A4:{last_col_name}4",
+            (
+                f"Desde {self._format_date(self.date_from)}"
+                f" Hasta {self._format_date(self.date_to)}"
+            ),
+            cell_bold,
+        )
                 
         name_columns = flat_fields 
-        total_idx = 0
+        total_idx = INIT_LINES
 
         for index, field in enumerate(name_columns):
-            
+            field_key = field["field"]
+            if field.get("format") in ("number", "percent"):
+                cell_format = cell_formats[field["format"]]
+            elif field_key == "partner_name":
+                cell_format = cell_formats["text_wrap"]
+            elif field_key in center_fields:
+                cell_format = cell_formats["text_center"]
+            else:
+                cell_format = cell_formats["text"]
+
             for index_line, line in enumerate(sale_book_lines):
                 total_idx = (8 + index_line)
-                if field["field"] == "index":
-                    worksheet.write(INIT_LINES + index_line, index, index_line + 1)
+                if field_key == "index":
+                    worksheet.write(INIT_LINES + index_line, index, index_line + 1, cell_format)
                 else:
-                    cell_format = cell_formats.get(field.get("format"), workbook.add_format({"locked": True}))
                     worksheet.write(
-                        INIT_LINES + index_line, index, line.get(field["field"]), cell_format
+                        INIT_LINES + index_line, index, line.get(field_key), cell_format
                     )
 
-            if field.get("format") == "number":
-                col = utility.xl_col_to_name(index)
+            col = utility.xl_col_to_name(index)
+            if field.get("format") == "number" or field_key == "igtf":
                 worksheet.write_formula(
-                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats.get("number")
+                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"]
                 )
-
-            if field.get("field") == "igtf":
-                worksheet.write(
-                total_idx, index, f'=SUM({col}8:{col}{total_idx})', cell_formats.get("number")
-            )
         
         merge_format_base = workbook.add_format(
-            {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "fg_color": "gray", "locked": True}
+            {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "text_wrap": True, "fg_color": "#D9D9D9", "locked": True, "font_size": 9}
         )
         self.generate_book_resume(worksheet, total_idx, merge_format_base, cell_formats, last_col_index)
         
-        worksheet.protect(password=password_protection)
+        self._configure_book_worksheet_print_and_protection(worksheet, password_protection)
 
         workbook.close()
         return file.getvalue()
@@ -1326,15 +1389,15 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         worksheet = workbook.add_worksheet()
 
         cell_bold = workbook.add_format(
-            {"bold": True, "center_across": True, "text_wrap": True, "bottom": True, "locked": True}
+            {"bold": True, "align": "center", "valign": "vcenter", "text_wrap": True, "bottom": True, "locked": True, "font_size": 10}
         )
 
         merge_format = workbook.add_format(
-            {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "locked": True}
+            {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "text_wrap": True, "locked": True, "font_size": 9}
         )
         merge_format.set_bg_color('#D9D9D9') 
         
-        base_style = {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "locked": True}
+        base_style = {"bold": 1, "border": 1, "align": "center", "valign": "vcenter", "text_wrap": True, "locked": True, "font_size": 9}
 
         format1 = workbook.add_format(base_style); format1.set_bg_color('#D9D9D9')
         format2 = workbook.add_format(base_style); format2.set_bg_color('#C6E0B4')
@@ -1344,35 +1407,24 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         color_formats = [format1, format1, format2, format3, format4, format4] 
         
         cell_formats = {
-            "number": workbook.add_format({"num_format": "#,##0.00","locked": True}),
-            "percent": workbook.add_format({"num_format": "0.00%", "locked": True}),
+            "number": workbook.add_format({"num_format": "#,##0.00", "locked": True, "font_size": 9, "valign": "vcenter"}),
+            "percent": workbook.add_format({"num_format": "0.00%", "locked": True, "font_size": 9, "align": "center", "valign": "vcenter"}),
+            "text": workbook.add_format({"locked": True, "font_size": 9, "valign": "vcenter"}),
+            "text_wrap": workbook.add_format({"locked": True, "font_size": 9, "text_wrap": True, "valign": "vcenter"}),
+            "text_center": workbook.add_format({"locked": True, "font_size": 9, "align": "center", "valign": "vcenter"}),
+            "total_number": workbook.add_format({"num_format": "#,##0.00", "bold": True, "top": 1, "bottom": 6, "locked": True, "font_size": 9, "valign": "vcenter"}),
         }
-
-        worksheet.merge_range(
-            "C1:M1",
-            f"{self.company_id.name} - {self.company_id.vat}",
-            workbook.add_format({"bold": True, "center_across": True, "font_size": 18, "locked": True}),
-        ) 
-        worksheet.merge_range(
-            "C2:M2",
-            f"Direccion:  {self.company_id.street}",
-            cell_bold,
-        )
-        worksheet.merge_range("C3:M3", "Libro de Compras", cell_bold)
-        worksheet.merge_range(
-            "C4:M4",
-            (
-                f"Desde {self._format_date(self.date_from)}"
-                f" Hasta {self._format_date(self.date_to)}"
-            ),
-            cell_bold,
-        )
+        center_fields = {"index", "document_date", "vat", "move_type", "transaction_type", "retention_date"}
         
         purchase_groups = self._get_purchase_book_field_groups()
         flat_fields = []
         current_col_index = 0
         color_index = 0 
         last_col_index = 0 
+
+        worksheet.set_row(5, 20)
+        worksheet.set_row(6, 28)
+
         for group in purchase_groups:
             group_fields = group['fields']
             if not group_fields:
@@ -1403,44 +1455,68 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
                 
                 worksheet.write(6, col_index, field.get("name"), header_format) 
                 
-                worksheet.set_column(col_index, col_index, 25)
+                worksheet.set_column(col_index, col_index, self._get_book_column_width(field))
                 flat_fields.append(field)
                 
                 current_col_index += 1
             
             color_index += 1 
         
-        last_col_index = current_col_index - 1
+        last_col_index = max(current_col_index - 1, 0)
+        last_col_name = utility.xl_col_to_name(last_col_index)
+
+        worksheet.merge_range(
+            f"A1:{last_col_name}1",
+            f"{self.company_id.name} - {self.company_id.vat}",
+            workbook.add_format({"bold": True, "align": "center", "valign": "vcenter", "font_size": 14, "locked": True}),
+        ) 
+        worksheet.merge_range(
+            f"A2:{last_col_name}2",
+            f"Direccion:  {self.company_id.street or ''}",
+            cell_bold,
+        )
+        worksheet.merge_range(f"A3:{last_col_name}3", "Libro de Compras", cell_bold)
+        worksheet.merge_range(
+            f"A4:{last_col_name}4",
+            (
+                f"Desde {self._format_date(self.date_from)}"
+                f" Hasta {self._format_date(self.date_to)}"
+            ),
+            cell_bold,
+        )
                 
         name_columns = flat_fields 
-        total_idx = 0
+        total_idx = INIT_LINES
 
         for index, field in enumerate(name_columns):
-            
+            field_key = field["field"]
+            if field.get("format") in ("number", "percent"):
+                cell_format = cell_formats[field["format"]]
+            elif field_key == "partner_name":
+                cell_format = cell_formats["text_wrap"]
+            elif field_key in center_fields:
+                cell_format = cell_formats["text_center"]
+            else:
+                cell_format = cell_formats["text"]
+
             for index_line, line in enumerate(purchase_book_lines):
                 total_idx = (8 + index_line)
-                if field["field"] == "index":
-                    worksheet.write(INIT_LINES + index_line, index, index_line + 1)
+                if field_key == "index":
+                    worksheet.write(INIT_LINES + index_line, index, index_line + 1, cell_format)
                 else:
-                    cell_format = cell_formats.get(field.get("format"), workbook.add_format({"locked": True}))
                     worksheet.write(
-                        INIT_LINES + index_line, index, line.get(field["field"]), cell_format
+                        INIT_LINES + index_line, index, line.get(field_key), cell_format
                     )
 
-            if field.get("format") == "number":
-                col = utility.xl_col_to_name(index)
+            col = utility.xl_col_to_name(index)
+            if field.get("format") == "number" or field_key == "igtf":
                 worksheet.write_formula(
-                total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats.get("number")
-            )
-        
-            if field.get("field") == "igtf":
-                worksheet.write(
-                total_idx, index, f'=SUM({col}8:{col}{total_idx})', cell_formats.get("number")
-            )
+                    total_idx, index, f"=SUM({col}8:{col}{total_idx})", cell_formats["total_number"]
+                )
         
         self.generate_book_resume(worksheet, total_idx, merge_format, cell_formats, last_col_index)
         
-        worksheet.protect(password=password_protection)
+        self._configure_book_worksheet_print_and_protection(worksheet, password_protection)
 
         workbook.close()
         return file.getvalue()
@@ -1454,13 +1530,25 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
         header_idx = index_to_start + 2
         resume_headers = self.resume_book_headers()
 
+        # Col 0 (A) = N°, Cols 1..3 (B:D) = Descripción del resumen (56 chars combinados para evitar cortes)
+        # Cols 4..5 (E:F) = Facturas/ND, Cols 6..7 (G:H) = Notas de Crédito, Cols 8..9 (I:J) = Total Neto
+        text_wrap_fmt = cell_formats.get("text_wrap")
+        text_center_fmt = cell_formats.get("text_center")
+        num_fmt = cell_formats.get("number")
+        total_num_fmt = cell_formats.get("total_number", num_fmt)
+
         for idx, header in enumerate(resume_headers):
-            nidx = idx * 2
-            worksheet.merge_range(
-                header_idx, nidx, header_idx, nidx + 1, header.get("name"), merge_format
-            )
-            worksheet.write(header_idx + 1, nidx, header.get("headers")[0])
-            worksheet.write(header_idx + 1, nidx + 1, header.get("headers")[1])
+            if idx == 0:
+                worksheet.merge_range(header_idx, 0, header_idx, 3, header.get("name"), merge_format)
+                worksheet.write(header_idx + 1, 0, header.get("headers")[0], merge_format)
+                worksheet.merge_range(header_idx + 1, 1, header_idx + 1, 3, header.get("headers")[1], merge_format)
+            else:
+                nidx = 4 + (idx - 1) * 2
+                worksheet.merge_range(
+                    header_idx, nidx, header_idx, nidx + 1, header.get("name"), merge_format
+                )
+                worksheet.write(header_idx + 1, nidx, header.get("headers")[0], merge_format)
+                worksheet.write(header_idx + 1, nidx + 1, header.get("headers")[1], merge_format)
 
         resume_columns = (
             self._resume_purchase_book_fields(moves)
@@ -1470,76 +1558,29 @@ class WizardAccountingReportsServiplusInvoice(models.TransientModel):
 
         for idx, resume in enumerate(resume_columns):
             row_resume = (index_to_start + 4) + idx
+            excel_row = row_resume + 1
+            is_total_row = bool(resume.get("total"))
+            row_num_fmt = total_num_fmt if is_total_row else num_fmt
 
-            worksheet.write(row_resume, 0, idx + 1)
-            worksheet.write(row_resume, 1, resume.get("name"))
+            worksheet.write(row_resume, 0, idx + 1, text_center_fmt)
+            worksheet.merge_range(row_resume, 1, row_resume, 3, resume.get("name"), text_wrap_fmt)
 
-            total_line = 0
             for idx_line, line in enumerate(resume.get("values")):
-                total_line = idx_line + 2
-                worksheet.write(row_resume, idx_line + 2, line, cell_formats.get("number"))
+                worksheet.write(row_resume, 4 + idx_line, line, row_num_fmt)
 
-            if not is_purchase:
-                if resume.get("total"):
-                    total_c_formula = f"=SUM(C{index_to_start + 5}:C{row_resume})"
-                    total_d_formula = f"=SUM(D{index_to_start + 5}:D{row_resume})"
-                    total_e_formula = f"=SUM(E{index_to_start + 5}:E{row_resume})"
-                    total_f_formula = f"=SUM(F{index_to_start + 5}:F{row_resume})"
-
+            if is_total_row:
+                first_excel_row = index_to_start + 5
+                prev_excel_row = row_resume
+                for col_i, col_letter in ((4, "E"), (5, "F"), (6, "G"), (7, "H")):
                     worksheet.write_formula(
-                        row_resume, 2, total_c_formula, cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 3, total_d_formula, cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 4, total_e_formula,cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 5, total_f_formula,cell_formats.get("number")
+                        row_resume,
+                        col_i,
+                        f"=SUM({col_letter}{first_excel_row}:{col_letter}{prev_excel_row})",
+                        row_num_fmt,
                     )
 
-            else:
-                if resume.get("total"):
-                    total_c_formula = f"=SUM(C{index_to_start + 5}:C{row_resume})"
-                    total_d_formula = f"=SUM(D{index_to_start + 5}:D{row_resume})"
-                    total_e_formula = f"=SUM(E{index_to_start + 5}:E{row_resume})"
-                    total_f_formula = f"=SUM(F{index_to_start + 5}:F{row_resume})"
-
-                    worksheet.write_formula(
-                        row_resume, 2, total_c_formula, cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 3, total_d_formula, cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 4, total_e_formula,cell_formats.get("number")
-                    )
-                    worksheet.write_formula(
-                        row_resume, 5, total_f_formula,cell_formats.get("number")
-                    )
-
-            start_col_formula = 6
-                
-            column_bi_range = (
-                f"C{row_resume + 1}:{utility.xl_col_to_name(total_line - 1)}{row_resume + 1}"
-            )
-            column_df_range = (
-                f"D{row_resume + 1}:{utility.xl_col_to_name(total_line)}{row_resume + 1}"
-            )
-            imposed_formula = (
-                f"=SUMPRODUCT(--({column_bi_range}), --(MOD(COLUMN({column_bi_range}), 2)=1))"
-            )
-            debit_formula = (
-                f"=SUMPRODUCT(--({column_df_range}), --(MOD(COLUMN({column_df_range}), 2)=0))"
-            )
-
-            worksheet.write_formula(
-                row_resume, start_col_formula, imposed_formula, cell_formats.get("number")
-            )
-            worksheet.write_formula(
-                row_resume, start_col_formula + 1, debit_formula, cell_formats.get("number")
-                    )
+            worksheet.write_formula(row_resume, 8, f"=E{excel_row}+G{excel_row}", row_num_fmt)
+            worksheet.write_formula(row_resume, 9, f"=F{excel_row}+H{excel_row}", row_num_fmt)
 
     def _get_sale_book_field_groups(self):
         company = self.company_id
